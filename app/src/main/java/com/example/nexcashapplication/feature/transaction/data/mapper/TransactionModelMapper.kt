@@ -15,6 +15,7 @@ fun TransactionEntity.toDomain() = Transaction(
     dateTime = Instant.fromEpochMilliseconds(transactionDate),
     typeTransaction = TypeCategory.valueOf(type.uppercase()),
     accountId = accountId,
+    receiptUrl = receiptUrl,
 )
 
 fun Transaction.toEntity() = TransactionEntity(
@@ -27,4 +28,5 @@ fun Transaction.toEntity() = TransactionEntity(
     type = typeTransaction.name.lowercase(),
     accountId = accountId,
     source = "",
+    receiptUrl = receiptUrl,
 )

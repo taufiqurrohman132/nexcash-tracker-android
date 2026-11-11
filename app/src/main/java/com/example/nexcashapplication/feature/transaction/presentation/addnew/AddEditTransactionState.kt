@@ -17,6 +17,7 @@ data class AddEditTransactionState(
     val selectedAccountId: String? = null,
     val transactionAt: Instant = Clock.System.now(),
     val note: String = "",
+    val attachmentPath: String? = null,
     val attachmentName: String? = null,
     val isRecurring: Boolean = false,
 

@@ -147,7 +147,25 @@ class AddEditTransactionViewModel internal constructor(
             }
 
             is AddEditTransactionEvent.OnAttachmentClick -> {
-                // Implement attachment logic
+                // UI launcher triggers photo picker
+            }
+
+            is AddEditTransactionEvent.OnAttachmentSelected -> {
+                updateState {
+                    it.copy(
+                        attachmentPath = event.filePath,
+                        attachmentName = event.fileName,
+                    )
+                }
+            }
+
+            is AddEditTransactionEvent.OnRemoveAttachmentClick -> {
+                updateState {
+                    it.copy(
+                        attachmentPath = null,
+                        attachmentName = null,
+                    )
+                }
             }
 
             is AddEditTransactionEvent.OnBackClick -> {
@@ -293,6 +311,7 @@ class AddEditTransactionViewModel internal constructor(
                 typeTransaction = currentState.type,
                 accountId = currentState.selectedAccountId,
                 dateTime = currentState.transactionAt,
+                receiptUrl = currentState.attachmentPath,
             )
 
             // runCancellable, bukan runCatching: pembatalan (mis. user segera

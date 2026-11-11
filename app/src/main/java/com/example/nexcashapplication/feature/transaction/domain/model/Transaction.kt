@@ -14,6 +14,7 @@ data class Transaction(
     val dateTime: Instant = Clock.System.now(),
     val typeTransaction: TypeCategory,
     val accountId: String?,
+    val receiptUrl: String? = null,
 ) {
     fun applyAmount(): Long {
         return when (typeTransaction) {

@@ -29,6 +29,7 @@
     <string name="tx_attachment">Attachment</string>
     <string name="tx_attachment_hint">JPG, PNG OR PDF (MAX. 5MB)</string>
     <string name="tx_take_photo">Take a photo or choose a file</string>
+    <string name="tx_change_attachment">Tap to change photo</string>
     <string name="tx_recurring">Recurring Transaction</string>
     <string name="tx_save_failed">Transaction failed to save. Try again.</string>
 

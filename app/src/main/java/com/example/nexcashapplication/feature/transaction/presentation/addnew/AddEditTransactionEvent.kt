@@ -74,6 +74,13 @@ sealed interface AddEditTransactionEvent {
 
     data object OnAttachmentClick : AddEditTransactionEvent
 
+    data class OnAttachmentSelected(
+        val filePath: String,
+        val fileName: String,
+    ) : AddEditTransactionEvent
+
+    data object OnRemoveAttachmentClick : AddEditTransactionEvent
+
     data class OnRecurringChange(
         val isRecurring: Boolean,
     ) : AddEditTransactionEvent

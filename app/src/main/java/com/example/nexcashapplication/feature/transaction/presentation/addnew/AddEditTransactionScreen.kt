@@ -1,5 +1,8 @@
 package com.example.nexcashapplication.feature.transaction.presentation.addnew
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -31,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
@@ -69,6 +73,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -89,7 +94,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.common.AttachmentStorageHelper
 import com.example.nexcashapplication.core.component.AppButton
 import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
@@ -163,6 +170,25 @@ fun AddEditTransactionContent(
     val categorySheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val accountSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sheetScope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            sheetScope.launch {
+                val saved = AttachmentStorageHelper.saveAttachmentToInternalStorage(context, uri)
+                if (saved != null) {
+                    onEvent(
+                        AddEditTransactionEvent.OnAttachmentSelected(
+                            filePath = saved.filePath,
+                            fileName = saved.fileName,
+                        )
+                    )
+                }
+            }
+        }
+    }
 
     // Menutup lewat `hide()` dulu, baru state dibalik: sheet keluar dengan animasi
     // dan SheetState kembali `Hidden`, jadi buka berikutnya juga ikut animasi.
@@ -443,7 +469,15 @@ fun AddEditTransactionContent(
             ) {
                 AttachmentBox(
                     fileName = state.attachmentName,
-                    onClick = { onEvent(AddEditTransactionEvent.OnAttachmentClick) },
+                    imagePath = state.attachmentPath,
+                    onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    onRemove = {
+                        onEvent(AddEditTransactionEvent.OnRemoveAttachmentClick)
+                    },
                 )
             }
 
@@ -855,9 +889,68 @@ private fun CompactSelector(
 }
 
 @Composable
-private fun AttachmentBox(fileName: String?, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
+private fun AttachmentBox(
+    fileName: String?,
+    imagePath: String?,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    if (imagePath != null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .border(
+                    BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                    RoundedCornerShape(14.dp),
+                )
+                .clickable { onClick() }
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = imagePath,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = fileName ?: stringResource(R.string.tx_attachment),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.tx_change_attachment),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            IconButton(onClick = onRemove) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.tx_delete),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    } else {
+        Column(
+            modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .border(
@@ -866,10 +959,10 @@ private fun AttachmentBox(fileName: String?, onClick: () -> Unit) {
                 ) // TODO: switch to a dashed border via Modifier.drawBehind + PathEffect for an exact match with the design
                 .clickable { onClick() }
                 .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
@@ -877,26 +970,27 @@ private fun AttachmentBox(fileName: String?, onClick: () -> Unit) {
                         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         CircleShape,
                     ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Outlined.AddPhotoAlternate,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Outlined.AddPhotoAlternate,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                fileName ?: stringResource(R.string.tx_take_photo),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.tx_attachment_hint),
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            fileName ?: stringResource(R.string.tx_take_photo),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            stringResource(R.string.tx_attachment_hint),
-            fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

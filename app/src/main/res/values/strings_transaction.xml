@@ -29,6 +29,7 @@
     <string name="tx_attachment">Lampiran</string>
     <string name="tx_attachment_hint">JPG, PNG ATAU PDF (MAKS. 5MB)</string>
     <string name="tx_take_photo">Ambil foto atau pilih berkas</string>
+    <string name="tx_change_attachment">Ketuk untuk ganti foto</string>
     <string name="tx_recurring">Transaksi Berulang</string>
     <string name="tx_save_failed">Transaksi gagal disimpan. Coba lagi.</string>
 

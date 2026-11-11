@@ -37,6 +37,7 @@ fun TransactionWithDetails.toAddEditTransactionState(
     note = transaction.description ?: "",
     allCategories = allCategories,
     availableAccounts = availableAccounts,
-//    attachmentName = transaction.,
+    attachmentPath = transaction.receiptUrl,
+    attachmentName = transaction.receiptUrl?.substringAfterLast('/'),
 //    isRecurring = transaction.isRecurring
 )
