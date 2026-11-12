@@ -15,14 +15,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,7 +37,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import com.example.nexcashapplication.core.component.AppSnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -58,10 +61,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.IconRounded
 import com.example.nexcashapplication.core.currency.AppCurrencyHolder
-import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.i18n.resolve
@@ -69,6 +72,7 @@ import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.feature.account.domain.model.TypeAccount
 import com.example.nexcashapplication.feature.account.presentation.addedit.form.catalog.ProviderCatalog
 import com.example.nexcashapplication.feature.account.presentation.addedit.form.model.AccountProviderUiModel
+import com.example.nexcashapplication.feature.account.presentation.addedit.typeoption.mapper.toUiItem
 import com.example.nexcashapplication.feature.account.presentation.main.mapper.labelResId
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.AmountOutlinedTextField
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
@@ -136,7 +140,10 @@ fun AddEditAccountContent(
                 },
                 navigationIcon = {
                     IconButton(onClick = { onEvent(AddEditInfoAccountEvent.BackClicked) }) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = stringResource(R.string.acct_back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.acct_back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -163,7 +170,7 @@ fun AddEditAccountContent(
                     FormFieldEdit(
                         asetName = state.namaAset,
                         saldoAwal = state.saldoAwal.toString(),
-                        typeAccountName = stringResource(state.typeAccount.labelResId),
+                        typeAccount = state.typeAccount,
                         onAsetNameChange = {
                             onEvent(AddEditInfoAccountEvent.NamaAsetChanged(it))
                         },
@@ -175,7 +182,7 @@ fun AddEditAccountContent(
 
                     FormField(
                         title = stringResource(R.string.acct_choose_provider),
-                        icon = Icons.Outlined.AccountBalanceWallet,
+                        icon = Icons.Outlined.Business,
                     ) {
                         if (state.providers.isEmpty()) {
                             Text(
@@ -266,8 +273,6 @@ private fun SimpanAsetButton(
                     fontSize = 16.sp,
                 )
             }
-            Spacer(Modifier.width(6.dp))
-            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
         }
     }
 }
@@ -277,18 +282,16 @@ private fun SimpanAsetButton(
 fun FormFieldEdit(
     asetName: String,
     saldoAwal: String,
-    typeAccountName: String,
+    typeAccount: TypeAccount,
     onAsetNameChange: (String) -> Unit,
     onSaldoAwalChange: (String) -> Unit,
     error: UiText? = null,
 ) {
-    Column(
-    ) {
+    Column {
         FormField(
             stringResource(R.string.acct_asset_name),
-            icon = Icons.Outlined.AccountBalanceWallet,
-
-            ) {
+            icon = Icons.Outlined.Edit,
+        ) {
             OutlinedTextField(
                 value = asetName,
                 onValueChange = onAsetNameChange,
@@ -319,33 +322,53 @@ fun FormFieldEdit(
 
         FormField(
             stringResource(R.string.acct_asset_type),
-            icon = Icons.Outlined.AccountBalanceWallet,
-
-            ) {
+            icon = typeAccount.toUiItem().icon,
+        ) {
             OutlinedTextField(
-                value = typeAccountName,
+                value = stringResource(typeAccount.labelResId),
                 onValueChange = {},
                 isError = error != null,
                 enabled = false,
                 singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = typeAccount.toUiItem().icon,
+                        contentDescription = null,
+                        tint = typeAccount.toUiItem().iconColor,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
                 trailingIcon = {
                     Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.padding(end = 16.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.padding(end = 12.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.acct_locked),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(12.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.acct_locked),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier
                         .height(50.dp)
@@ -395,15 +418,32 @@ fun ProviderGridItem(
                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                     shape = RoundedCornerShape(16.dp),
                 )
+                .background(
+                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f) else Color.Transparent,
+                )
                 .clickable { onSelect() }
-                .padding(20.dp),
+                .padding(horizontal = 16.dp, vertical = 18.dp),
     ) {
-        Text(
-            name,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                name,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }
 
@@ -422,7 +462,7 @@ private fun LangkahTerakhirBanner() {
         IconRounded(
             iconColor = MaterialTheme.colorScheme.primary,
             backgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-            imageVector = Icons.Outlined.Info,
+            imageVector = Icons.Outlined.TaskAlt,
         )
         Spacer(Modifier.width(12.dp))
         Column {
