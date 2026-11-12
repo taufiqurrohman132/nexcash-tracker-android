@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiModel
 
@@ -53,13 +54,24 @@ fun AccountBottomSheetContent(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
-        items(accounts) { account ->
-            AccountItem(
-                account = account,
-                isSelected = account.id == selectedAccountId,
-                onClick = { onAccountSelected(account) }
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (accounts.isEmpty()) {
+            item {
+                AppEmptyState(
+                    icon = Icons.Default.AccountBalanceWallet,
+                    title = stringResource(R.string.acct_bottom_sheet_empty),
+                    description = stringResource(R.string.acct_bottom_sheet_empty_desc),
+                    isCompact = true,
+                )
+            }
+        } else {
+            items(accounts) { account ->
+                AccountItem(
+                    account = account,
+                    isSelected = account.id == selectedAccountId,
+                    onClick = { onAccountSelected(account) }
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
     }
 }

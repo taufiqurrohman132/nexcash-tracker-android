@@ -22,6 +22,8 @@
     <string name="stat_tab_actual">Realisasi</string>
     <string name="stat_tipe_expense">Pengeluaran</string>
     <string name="stat_tipe_income">Pendapatan</string>
+    <string name="stat_allocation_empty_title">Belum ada data</string>
+    <string name="stat_allocation_empty_desc">Belum ada transaksi atau alokasi anggaran pada bulan ini</string>
 
     <!-- Kartu Tindakan Cepat -->
     <string name="stat_quick_actions">Tindakan Cepat</string>

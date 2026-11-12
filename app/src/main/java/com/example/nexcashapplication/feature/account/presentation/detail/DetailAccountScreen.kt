@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppButton
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
@@ -229,13 +230,16 @@ fun DetailAssetContent(
                     FormField(
                         title = stringResource(R.string.acct_recent_transactions),
                         icon = Icons.Default.Replay,
-                        actionText = stringResource(R.string.acct_see_all),
+                        actionText = if (state.recentTransactions.isNotEmpty()) stringResource(R.string.acct_see_all) else null,
                         onActionClick = { onEvent(DetailAccountEvent.OnLihatSemuaClick) },
                     ) {
                         RecentTransactionsSection(
                             transactions = state.recentTransactions,
                             onItemClick = { id ->
                                 onEvent(DetailAccountEvent.OnTransactionClick(id))
+                            },
+                            onAddTransactionClick = {
+                                onEvent(DetailAccountEvent.OnAddTransactionClick)
                             },
                         )
                     }
@@ -331,6 +335,7 @@ private fun SettingsRow(
 private fun RecentTransactionsSection(
     transactions: List<TransactionItemUiModel>,
     onItemClick: (String?) -> Unit,
+    onAddTransactionClick: () -> Unit,
 ) {
 
     Card(
@@ -343,19 +348,30 @@ private fun RecentTransactionsSection(
                     shape = RoundedCornerShape(16.dp),
                 ),
     ) {
-        transactions.take(5).forEachIndexed { index, transaction ->
-            TransactionItem(
-                transaction = transaction,
-                onClick = { id ->
-                    onItemClick(id)
-                },
+        if (transactions.isEmpty()) {
+            AppEmptyState(
+                icon = Icons.Default.Replay,
+                title = stringResource(R.string.acct_recent_empty),
+                description = stringResource(R.string.acct_recent_empty_desc),
+                actionText = stringResource(R.string.acct_transaction),
+                onActionClick = onAddTransactionClick,
+                isCompact = true,
             )
-
-            if (index != transactions.take(5).lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant,
+        } else {
+            transactions.take(5).forEachIndexed { index, transaction ->
+                TransactionItem(
+                    transaction = transaction,
+                    onClick = { id ->
+                        onItemClick(id)
+                    },
                 )
+
+                if (index != transactions.take(5).lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
             }
         }
     }

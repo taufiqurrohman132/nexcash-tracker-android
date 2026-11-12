@@ -48,6 +48,10 @@ class SubCategoryListViewModel internal constructor(
                 )
             }
 
+            is SubCategoryListEvent.OnAddSubCategoryClick -> viewModelScope.launch {
+                sendEffect(SubCategoryListEffect.NavigateToAddSubCategory(categoryId))
+            }
+
             is SubCategoryListEvent.OnRetryClick -> observerSubCategories()
         }
     }

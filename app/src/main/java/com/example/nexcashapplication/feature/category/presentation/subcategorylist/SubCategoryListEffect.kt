@@ -4,4 +4,5 @@ package com.example.nexcashapplication.feature.category.presentation.subcategory
 sealed interface SubCategoryListEffect {
     data object NavigateBack : SubCategoryListEffect
     data class NavigateToSubCategoryDetail(val subCategoryId: String) : SubCategoryListEffect
+    data class NavigateToAddSubCategory(val parentId: String) : SubCategoryListEffect
 }

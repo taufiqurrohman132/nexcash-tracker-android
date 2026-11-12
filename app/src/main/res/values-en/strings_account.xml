@@ -18,6 +18,10 @@
     <string name="acct_back">Back</string>
     <string name="acct_transaction">Transaction</string>
     <string name="acct_recent_transactions">Recent transactions</string>
+    <string name="acct_recent_empty">No transactions yet</string>
+    <string name="acct_recent_empty_desc">Transactions using this account will appear here</string>
+    <string name="acct_bottom_sheet_empty">No accounts yet</string>
+    <string name="acct_bottom_sheet_empty_desc">Add a new account or wallet to start tracking</string>
     <string name="acct_see_all">See all</string>
     <string name="acct_asset_settings">ASSET SETTINGS</string>
     <string name="acct_edit_asset">Edit Asset</string>

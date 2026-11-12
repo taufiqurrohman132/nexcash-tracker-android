@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppButton
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.AppSearchBar
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.feature.settings.presentation.component.LanguageItem
@@ -173,18 +174,28 @@ fun LanguageSettingsContent(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                items(
-                    state.listLanguage,
-                    key = { it.id },
-                ) {
-                    LanguageItem(
-                        iconText = it.id.uppercase(),
-                        title = stringResource(it.nameRes),
-                        onClick = {
-                            onEvent(LanguageSettingsEvent.OnItemClick(it.id))
-                        },
-                        isSelectable = it.id == state.selectedLanguageId,
-                    )
+                if (state.listLanguage.isEmpty()) {
+                    item {
+                        AppEmptyState(
+                            icon = Icons.Outlined.Info,
+                            title = stringResource(R.string.settings_search_language_empty),
+                            isCompact = true,
+                        )
+                    }
+                } else {
+                    items(
+                        state.listLanguage,
+                        key = { it.id },
+                    ) {
+                        LanguageItem(
+                            iconText = it.id.uppercase(),
+                            title = stringResource(it.nameRes),
+                            onClick = {
+                                onEvent(LanguageSettingsEvent.OnItemClick(it.id))
+                            },
+                            isSelectable = it.id == state.selectedLanguageId,
+                        )
+                    }
                 }
 
                 item {

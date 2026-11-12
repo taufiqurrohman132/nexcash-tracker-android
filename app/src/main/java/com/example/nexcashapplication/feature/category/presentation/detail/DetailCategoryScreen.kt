@@ -78,6 +78,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
@@ -484,7 +485,7 @@ fun DetailCategoryContent(
             FormField(
                 title = stringResource(R.string.cat_recent_transactions),
                 icon = Icons.Default.Replay,
-                actionText = stringResource(R.string.cat_see_all),
+                actionText = if (state.recentTransactions.isNotEmpty()) stringResource(R.string.cat_see_all) else null,
                 onActionClick = { onEvent(DetailCategoryEvent.OnLoadMoreTransactionsClick) },
             )
 
@@ -510,20 +511,29 @@ fun TransactionListCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(vertical = 4.dp)) {
-            transactions.forEachIndexed { index, transactionUi ->
-                TransactionItem(
-                    transaction = transactionUi,
-                    onClick = { onItemClick(transactionUi.id ?: "") },
-                )
-                if (index < transactions.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        thickness = 1.dp,
+        if (transactions.isEmpty()) {
+            AppEmptyState(
+                icon = Icons.Default.Replay,
+                title = stringResource(R.string.cat_no_transactions),
+                description = stringResource(R.string.cat_recent_empty_desc),
+                isCompact = true,
+            )
+        } else {
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                transactions.forEachIndexed { index, transactionUi ->
+                    TransactionItem(
+                        transaction = transactionUi,
+                        onClick = { onItemClick(transactionUi.id ?: "") },
                     )
+                    if (index < transactions.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            thickness = 1.dp,
+                        )
+                    }
                 }
             }
         }

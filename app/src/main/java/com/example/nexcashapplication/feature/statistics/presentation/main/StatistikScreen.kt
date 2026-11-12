@@ -61,6 +61,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.MonthNavigator
 import com.example.nexcashapplication.core.component.MonthPicker
 import com.example.nexcashapplication.core.component.donutchart.DonutSlice
@@ -347,27 +348,36 @@ fun AlokasiDanaCard(
             }
         }
 
-        Column {
-            InteractiveDonutChart(
-                slices = slices,
-                modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .size(220.dp),
+        if (items.isEmpty()) {
+            AppEmptyState(
+                icon = Icons.Outlined.ShoppingBag,
+                title = stringResource(R.string.stat_allocation_empty_title),
+                description = stringResource(R.string.stat_allocation_empty_desc),
+                isCompact = true,
             )
+        } else {
+            Column {
+                InteractiveDonutChart(
+                    slices = slices,
+                    modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .size(220.dp),
+                )
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(16.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // chunked tiap recomposition = alokasi list baru; ingat hasilnya
-                val rows = remember(items, mode, realisasiTipe) { items.chunked(2) }
-                rows.forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        rowItems.forEach { item ->
-                            // weight(1f) → tiap sel dapat (lebar - jarak) / 2 → kolom seimbang
-                            LegendItem(item, Modifier.weight(1f))
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // chunked tiap recomposition = alokasi list baru; ingat hasilnya
+                    val rows = remember(items, mode, realisasiTipe) { items.chunked(2) }
+                    rows.forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            rowItems.forEach { item ->
+                                // weight(1f) → tiap sel dapat (lebar - jarak) / 2 → kolom seimbang
+                                LegendItem(item, Modifier.weight(1f))
+                            }
                         }
                     }
                 }

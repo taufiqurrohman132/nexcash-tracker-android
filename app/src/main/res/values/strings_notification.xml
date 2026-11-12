@@ -29,6 +29,8 @@
     <!-- NotificationEditScreen (pengaturan notifikasi) -->
     <string name="notif_settings_title">Pengaturan Notifikasi</string>
     <string name="notif_active_budgets_label">ANGGARAN AKTIF</string>
+    <string name="notif_no_budgets_title">Belum ada anggaran</string>
+    <string name="notif_no_budgets_desc">Buat anggaran terlebih dahulu untuk mengaktifkan pengingat notifikasi.</string>
     <string name="notif_footnote">Pengingat muncul sebagai notifikasi di perangkat ini, satu kali per batas dalam setiap periode anggaran.</string>
     <string name="notif_enable_reminders">Aktifkan pengingat</string>
     <string name="notif_enable_reminders_desc">Beri tahu saat pengeluaran mendekati batas</string>

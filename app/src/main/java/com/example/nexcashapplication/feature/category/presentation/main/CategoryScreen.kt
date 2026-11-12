@@ -71,6 +71,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.i18n.asString
@@ -233,6 +234,9 @@ fun CategoryContent(
                 onCategoryClick = { id ->
                     onEvent(CategoryEvent.OnKategoriClick(id))
                 },
+                onAddCategoryClick = {
+                    onEvent(CategoryEvent.OnAddKategoriClick)
+                },
             )
 
             Spacer(Modifier.height(80.dp))
@@ -370,6 +374,7 @@ fun CategoryPager(
     pagerState: PagerState,
     onTabCategoryClick: (TypeCategory) -> Unit,
     onCategoryClick: (String) -> Unit,
+    onAddCategoryClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val tabs = TypeCategory.entries
@@ -428,7 +433,9 @@ fun CategoryPager(
 
             CategoryGrid(
                 list = displayList,
+                searchQuery = searchQuery,
                 onItemClick = { item -> onCategoryClick(item.id) },
+                onAddCategoryClick = onAddCategoryClick,
             )
         }
     }
@@ -438,20 +445,26 @@ fun CategoryPager(
 @Composable
 fun CategoryGrid(
     list: List<CategoryItem>,
+    searchQuery: String = "",
     onItemClick: (CategoryItem) -> Unit,
+    onAddCategoryClick: () -> Unit = {},
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (list.isEmpty()) {
-            Box(
-                modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.cat_empty_no_category),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp,
+            if (searchQuery.isNotBlank()) {
+                AppEmptyState(
+                    icon = Icons.Default.Search,
+                    title = stringResource(R.string.cat_search_empty_title),
+                    description = stringResource(R.string.cat_search_empty_desc, searchQuery),
+                    isCompact = true,
+                )
+            } else {
+                AppEmptyState(
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    title = stringResource(R.string.cat_empty_title),
+                    description = stringResource(R.string.cat_empty_desc),
+                    actionText = stringResource(R.string.cat_add_new_category),
+                    onActionClick = onAddCategoryClick,
                 )
             }
         }

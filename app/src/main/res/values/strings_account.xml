@@ -18,6 +18,10 @@
     <string name="acct_back">Kembali</string>
     <string name="acct_transaction">Transaksi</string>
     <string name="acct_recent_transactions">Transaksi terakhir</string>
+    <string name="acct_recent_empty">Belum ada transaksi</string>
+    <string name="acct_recent_empty_desc">Transaksi yang menggunakan akun ini akan muncul di sini</string>
+    <string name="acct_bottom_sheet_empty">Belum ada akun</string>
+    <string name="acct_bottom_sheet_empty_desc">Tambahkan akun atau dompet baru untuk mencatat transaksi</string>
     <string name="acct_see_all">Lihat Semua</string>
     <string name="acct_asset_settings">PENGATURAN ASET</string>
     <string name="acct_edit_asset">Ubah Aset</string>

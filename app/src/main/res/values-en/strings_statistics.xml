@@ -22,6 +22,8 @@
     <string name="stat_tab_actual">Actual</string>
     <string name="stat_tipe_expense">Expenses</string>
     <string name="stat_tipe_income">Revenues</string>
+    <string name="stat_allocation_empty_title">No data yet</string>
+    <string name="stat_allocation_empty_desc">There are no transactions or budget allocations for this month</string>
 
     <!-- Kartu Tindakan Cepat -->
     <string name="stat_quick_actions">Quick Actions</string>

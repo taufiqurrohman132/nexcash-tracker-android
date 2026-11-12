@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppButton
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.AppSearchBar
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.feature.settings.presentation.component.LanguageItem
@@ -142,19 +143,29 @@ fun CurrencySettingsContent(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ){
-                items(
-                    state.listCurrency,
-                    key = { it.id },
-                ) {
-                    LanguageItem(
-                        iconText = it.id,
-                        title = stringResource(it.nameRes),
-                        subtitle = it.symbol,
-                        onClick = {
-                            onEvent(CurrencySettingsEvent.OnItemClick(it.id))
-                        },
-                        isSelectable = it.id == state.selectedCurrencyId,
-                    )
+                if (state.listCurrency.isEmpty()) {
+                    item {
+                        AppEmptyState(
+                            icon = Icons.Outlined.Info,
+                            title = stringResource(R.string.settings_search_currency_empty),
+                            isCompact = true,
+                        )
+                    }
+                } else {
+                    items(
+                        state.listCurrency,
+                        key = { it.id },
+                    ) {
+                        LanguageItem(
+                            iconText = it.id,
+                            title = stringResource(it.nameRes),
+                            subtitle = it.symbol,
+                            onClick = {
+                                onEvent(CurrencySettingsEvent.OnItemClick(it.id))
+                            },
+                            isSelectable = it.id == state.selectedCurrencyId,
+                        )
+                    }
                 }
 
                 item {

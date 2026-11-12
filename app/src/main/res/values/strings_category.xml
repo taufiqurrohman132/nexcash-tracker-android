@@ -14,6 +14,10 @@
     <string name="cat_percent_format">%1$d%%</string>
     <string name="cat_used_of_budget_format">" / %1$s"</string>
     <string name="cat_empty_no_category">Tidak ada kategori</string>
+    <string name="cat_empty_title">Belum ada kategori</string>
+    <string name="cat_empty_desc">Buat kategori baru untuk mengelompokkan catatan transaksi</string>
+    <string name="cat_search_empty_title">Kategori tidak ditemukan</string>
+    <string name="cat_search_empty_desc">Tidak ada kategori yang cocok dengan \"%1$s\"</string>
     <string name="cat_add_new_category">Tambah Kategori Baru</string>
 
     <!-- Tambah / edit kategori -->
@@ -51,6 +55,7 @@
     <string name="cat_see_all">Lihat Semua</string>
     <string name="cat_recent_transactions">Transaksi Terakhir</string>
     <string name="cat_no_transactions">Belum ada transaksi</string>
+    <string name="cat_recent_empty_desc">Transaksi yang menggunakan kategori ini akan muncul di sini</string>
     <string name="cat_used_amount_format">%1$s terpakai</string>
     <string name="cat_percent_of_budget_format">%1$d%% dari %2$s</string>
     <string name="cat_budget_title_format">Anggaran %1$s</string>
@@ -69,6 +74,9 @@
 
     <!-- Daftar subkategori -->
     <string name="cat_subcategory_list_title">Subkategori · %1$s</string>
+    <string name="cat_subcategory_empty_title">Belum ada subkategori</string>
+    <string name="cat_subcategory_empty_desc">Tambahkan subkategori untuk memecah pengeluaran secara lebih spesifik</string>
+    <string name="cat_subcategory_empty_action">Tambah Subkategori</string>
 
     <!-- Hapus kategori -->
     <string name="cat_delete_title">Hapus Kategori?</string>

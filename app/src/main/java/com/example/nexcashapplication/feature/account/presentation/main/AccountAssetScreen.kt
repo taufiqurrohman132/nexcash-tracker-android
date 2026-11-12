@@ -61,6 +61,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.IconCircular
 import com.example.nexcashapplication.core.currency.AppCurrencyHolder
@@ -181,28 +182,20 @@ fun AccountAssetContent(
             }
 
             state.bankAccounts.isEmpty() && state.eWallets.isEmpty() -> {
-                // loading sudah selesai tapi tidak ada akun sama sekali —
-                // dulu halaman tampil hampa tanpa keterangan apa pun
+                // loading sudah selesai tapi tidak ada akun sama sekali
                 Box(
                     Modifier
                             .fillMaxSize()
                             .padding(padding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.acct_empty_title))
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.acct_empty_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        val onAddClick = rememberSingleClick { onEvent(AccountAssetEvent.OnAddAccountClick) }
-                        Button(onClick = onAddClick) {
-                            Text(stringResource(R.string.acct_add_account))
-                        }
-                    }
+                    AppEmptyState(
+                        icon = Icons.Outlined.AccountBalanceWallet,
+                        title = stringResource(R.string.acct_empty_title),
+                        description = stringResource(R.string.acct_empty_subtitle),
+                        actionText = stringResource(R.string.acct_add_account),
+                        onActionClick = { onEvent(AccountAssetEvent.OnAddAccountClick) },
+                    )
                 }
             }
 
@@ -282,8 +275,8 @@ fun TotalBalanceCard(
                     Brush.linearGradient(
                         listOf(
                             MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.secondary,
-
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                     ),
                 )

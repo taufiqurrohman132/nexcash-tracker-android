@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalParking
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppButton
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.domain.model.CategoryIcon
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.domain.model.TypeCategory.EXPENSE
@@ -60,6 +62,12 @@ fun SubCategoryListScreen(
                     // sebelumnya salah navigasi ke SubCategoryList tanpa args.
                     navHostController.navigate(
                         Route.CategoryRoute.Detail(effect.subCategoryId),
+                    )
+                }
+
+                is SubCategoryListEffect.NavigateToAddSubCategory -> {
+                    navHostController.navigate(
+                        Route.CategoryRoute.AddNew(parentId = effect.parentId),
                     )
                 }
             }
@@ -126,6 +134,15 @@ fun SubCategoryListContent(
                         onClick = { onEvent(SubCategoryListEvent.OnRetryClick) },
                     )
                 }
+            } else if (state.subCategories.isEmpty()) {
+                AppEmptyState(
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    title = stringResource(R.string.cat_subcategory_empty_title),
+                    description = stringResource(R.string.cat_subcategory_empty_desc),
+                    actionText = stringResource(R.string.cat_subcategory_empty_action),
+                    onActionClick = { onEvent(SubCategoryListEvent.OnAddSubCategoryClick) },
+                    modifier = Modifier.align(Alignment.Center),
+                )
             } else {
                 SubcategoryGrid(
                     subcategories = state.subCategories,

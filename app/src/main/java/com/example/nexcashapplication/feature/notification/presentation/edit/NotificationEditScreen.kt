@@ -59,6 +59,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 
 @Composable
@@ -155,28 +156,39 @@ fun NotificationSettingsContent(
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp),
                 )
             }
-            items(state.budgets, key = { it.budgetId }) { budget ->
-                BudgetAlertCard(
-                    item = budget,
-                    controlsEnabled = state.remindersActive,
-                    onToggle = {
-                        onEvent(
-                            NotificationSettingsEvent.BudgetToggled(
-                                budget.budgetId,
-                                it,
-                            ),
-                        )
-                    },
-                    onThreshold = { percent, selected ->
-                        onEvent(
-                            NotificationSettingsEvent.ThresholdToggled(
-                                budget.budgetId,
-                                percent,
-                                selected,
-                            ),
-                        )
-                    },
-                )
+            if (state.budgets.isEmpty()) {
+                item(key = "empty_budgets") {
+                    AppEmptyState(
+                        icon = Icons.Outlined.Notifications,
+                        title = stringResource(R.string.notif_no_budgets_title),
+                        description = stringResource(R.string.notif_no_budgets_desc),
+                        isCompact = true,
+                    )
+                }
+            } else {
+                items(state.budgets, key = { it.budgetId }) { budget ->
+                    BudgetAlertCard(
+                        item = budget,
+                        controlsEnabled = state.remindersActive,
+                        onToggle = {
+                            onEvent(
+                                NotificationSettingsEvent.BudgetToggled(
+                                    budget.budgetId,
+                                    it,
+                                ),
+                            )
+                        },
+                        onThreshold = { percent, selected ->
+                            onEvent(
+                                NotificationSettingsEvent.ThresholdToggled(
+                                    budget.budgetId,
+                                    percent,
+                                    selected,
+                                ),
+                            )
+                        },
+                    )
+                }
             }
             item(key = "footnote") {
                 Text(
