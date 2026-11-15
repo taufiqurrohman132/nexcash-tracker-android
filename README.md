@@ -27,6 +27,30 @@
 
 ---
 
+## 📱 Tangkapan Layar (Screenshots)
+
+### 🏠 Dashboard & Transaksi
+| Beranda | Daftar Transaksi | Detail Transaksi | Tambah Transaksi |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screen/01_beranda.webp" width="220" alt="Beranda" /> | <img src="./docs/screen/02_daftar_transaksi.webp" width="220" alt="Daftar Transaksi" /> | <img src="./docs/screen/03_detail_transaksi.webp" width="220" alt="Detail Transaksi" /> | <img src="./docs/screen/04_tambah_transaksi.webp" width="220" alt="Tambah Transaksi" /> |
+
+### 🏦 Akun & Aset
+| Daftar Aset | Detail Aset | Tambah Aset |
+| :---: | :---: | :---: |
+| <img src="./docs/screen/05_daftar_aset.webp" width="220" alt="Daftar Aset" /> | <img src="./docs/screen/06_detail_aset.webp" width="220" alt="Detail Aset" /> | <img src="./docs/screen/07_tambah_aset.webp" width="220" alt="Tambah Aset" /> |
+
+### 📁 Kategori, Anggaran & Statistik
+| Kelola Kategori | Detail Kategori & Anggaran | Statistik & Wawasan |
+| :---: | :---: | :---: |
+| <img src="./docs/screen/08_kelola_kategori.webp" width="220" alt="Kelola Kategori" /> | <img src="./docs/screen/09_detail_kategori.webp" width="220" alt="Detail Kategori & Anggaran" /> | <img src="./docs/screen/10_statistik_wawasan.webp" width="220" alt="Statistik & Wawasan" /> |
+
+### ⚙️ Notifikasi & Pengaturan
+| Notifikasi | Pengaturan | Tema & Warna |
+| :---: | :---: | :---: |
+| <img src="./docs/screen/11_notifikasi.webp" width="220" alt="Notifikasi" /> | <img src="./docs/screen/12_pengaturan.webp" width="220" alt="Pengaturan" /> | <img src="./docs/screen/13_pengaturan_tema.webp" width="220" alt="Pengaturan Tema & Warna" /> |
+
+---
+
 ## 🛠️ Tech Stack
 
 | Layer | Library / Tool |
