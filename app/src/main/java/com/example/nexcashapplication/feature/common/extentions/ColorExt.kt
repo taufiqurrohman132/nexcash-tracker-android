@@ -11,7 +11,7 @@ fun String.toColor(): Color =
     try {
         Color(this.toColorInt())
     } catch (e: IllegalArgumentException) {
-        Color.Black // fallback kalau hex string-nya invalid/corrupt
+        Color.Unspecified // fallback kalau hex string-nya invalid/corrupt
     }
 
 fun List<Color>.moveToFront(color: Color, maxSize: Int? = null): List<Color> {

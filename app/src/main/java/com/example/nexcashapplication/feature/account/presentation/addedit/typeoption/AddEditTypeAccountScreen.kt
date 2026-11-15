@@ -265,7 +265,7 @@ fun AssetTypeCard(
                 modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(Color.White)
+                        .background(MaterialTheme.colorScheme.surface)
                         .background(type.iconColor.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center,
             ) {

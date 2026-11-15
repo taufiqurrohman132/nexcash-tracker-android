@@ -25,6 +25,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -81,7 +82,7 @@ fun MonthPicker(
                     Text(stringResource(R.string.common_cancel))
                 }
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(20.dp),
             title = {
                 Text(
@@ -169,14 +170,14 @@ fun MonthPicker(
                                         modifier = Modifier
                                                 .size(animatedSize)
                                                 .background(
-                                                    color = if (month == item) Color.Blue else Color.Transparent,
+                                                    color = if (month == item) MaterialTheme.colorScheme.primary else Color.Transparent,
                                                     shape = CircleShape,
                                                 ),
                                     )
 
                                     Text(
                                         text = item,
-                                        color = if (month == item) Color.White else Color.Black,
+                                        color = if (month == item) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Medium,
                                     )
                                 }

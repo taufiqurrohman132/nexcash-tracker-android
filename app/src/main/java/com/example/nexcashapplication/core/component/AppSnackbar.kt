@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
-import com.example.nexcashapplication.ui.theme.PrimaryCyan
 
 /**
  * Host snackbar aplikasi NexCash dengan styling kustom terpusat (Option 1).
@@ -40,8 +39,8 @@ fun AppSnackbarHost(
 shape: Shape = RoundedCornerShape(16.dp),
     containerColor: Color = MaterialTheme.colorScheme.inverseSurface,
     contentColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
-    actionColor: Color = PrimaryCyan,
-    actionContentColor: Color = PrimaryCyan,
+    actionColor: Color = MaterialTheme.colorScheme.inversePrimary,
+    actionContentColor: Color = MaterialTheme.colorScheme.inversePrimary,
     dismissActionContentColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
 ) {
     SnackbarHost(
@@ -70,8 +69,8 @@ fun AppSnackbar(
     shape: Shape = RoundedCornerShape(12.dp),
     containerColor: Color = MaterialTheme.colorScheme.inverseSurface,
     contentColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
-    actionColor: Color = PrimaryCyan,
-    actionContentColor: Color = PrimaryCyan,
+    actionColor: Color = MaterialTheme.colorScheme.inversePrimary,
+    actionContentColor: Color = MaterialTheme.colorScheme.inversePrimary,
     dismissActionContentColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
 ) {
     Snackbar(

@@ -31,9 +31,7 @@ import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.domain.model.TypeCategory
-import com.example.nexcashapplication.ui.theme.AccentTealGreen
-import com.example.nexcashapplication.ui.theme.BorderGray
-import com.example.nexcashapplication.ui.theme.TextSecondary
+import com.example.nexcashapplication.feature.common.extentions.toAmountColor
 
 @Composable
 fun TransactionItem(
@@ -50,10 +48,15 @@ fun TransactionItem(
                     onClick = guardedClick,
                 ),
         leadingContent = {
+            val iconTint = if (transaction.iconColor == Color.Unspecified) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                transaction.iconColor
+            }
             Box(
                 modifier = Modifier
                         .background(
-                            color = transaction.iconColor.copy(alpha = 0.1f),
+                            color = iconTint.copy(alpha = 0.1f),
                             shape = CircleShape,
                         )
                         .size(50.dp),
@@ -61,7 +64,7 @@ fun TransactionItem(
             ) {
                 Icon(
                     imageVector = transaction.icon,
-                    tint = transaction.iconColor,
+                    tint = iconTint,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                 )
@@ -77,7 +80,7 @@ fun TransactionItem(
             Text(
                 // account null = akun sudah dihapus → teks cadangan dari resource
                 text = "${transaction.account ?: stringResource(R.string.common_account_deleted)} - ${transaction.time}",
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
         trailingContent = {
@@ -89,7 +92,7 @@ fun TransactionItem(
                         "+ ${transaction.amount.formatCurrency()}"
                     else
                         "- ${transaction.amount.formatCurrency()}",
-                    color = if (transaction.typeTransaction == TypeCategory.INCOME) AccentTealGreen else Color.Red,
+                    color = transaction.typeTransaction.toAmountColor(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -97,7 +100,7 @@ fun TransactionItem(
                     modifier = Modifier
                             .border(
                                 width = 1.dp,
-                                color = BorderGray,
+                                color = MaterialTheme.colorScheme.outlineVariant,
                                 shape = RoundedCornerShape(50.dp),
                             )
                             .padding(horizontal = 8.dp, vertical = 2.dp),
@@ -107,7 +110,7 @@ fun TransactionItem(
                         text = transaction.category
                                 ?: stringResource(R.string.common_no_category),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

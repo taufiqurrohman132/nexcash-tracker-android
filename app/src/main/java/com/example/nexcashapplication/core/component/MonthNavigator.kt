@@ -20,17 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.nexcashapplication.core.extension.rememberSingleClick
-import com.example.nexcashapplication.ui.theme.BorderGray
-import com.example.nexcashapplication.ui.theme.PrimaryCyan
-import com.example.nexcashapplication.ui.theme.TextTertiary
 import java.time.YearMonth
 import java.time.format.TextStyle
-import java.util.Locale
-import androidx.compose.ui.platform.LocalLocale
 
 
 /**
@@ -52,14 +47,14 @@ fun MonthNavigator(
     Row(
         modifier = modifier
                 .clip(RoundedCornerShape(50))
-                .border(2.dp, BorderGray, RoundedCornerShape(50))
-                .background(Color.White)
+                .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
+                .background(MaterialTheme.colorScheme.surface)
                 .height(40.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
 
         IconCircular(
-            iconColor = TextTertiary,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             iconToCountainerRatio = 2,
             onClick = { onMonthSelected(month.minusMonths(1)) },
@@ -77,7 +72,7 @@ fun MonthNavigator(
             Icon(
                 imageVector = Icons.Outlined.DateRange,
                 contentDescription = null,
-                tint = PrimaryCyan,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                         .size(20.dp)
                         .padding(end = 4.dp),
@@ -90,12 +85,13 @@ fun MonthNavigator(
                     )
                 } ${month.year}",
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
             )
 
         }
 
         IconCircular(
-            iconColor = TextTertiary,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             iconToCountainerRatio = 2,
             onClick = { onMonthSelected(month.plusMonths(1)) },

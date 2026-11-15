@@ -140,6 +140,7 @@ dependencies {
     androidTestImplementation("androidx.navigation:navigation-testing:2.9.8")
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
 }
 
 tasks.withType<Test> {

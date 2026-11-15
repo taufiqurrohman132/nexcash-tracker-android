@@ -76,6 +76,7 @@ import com.example.nexcashapplication.feature.statistics.presentation.main.model
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.SegmentedTypeToggle
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.model.ToggleOption
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
+import com.example.nexcashapplication.ui.theme.income
 import java.time.YearMonth
 
 @Composable
@@ -577,10 +578,10 @@ fun TotalPengeluaranCard(totalPengeluaran: Long, deltaPercent: Float) {
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // tren pengeluaran: naik = error (merah), turun = primary (atau hijau), datar = onSurfaceVariant
+                    // tren pengeluaran: naik = error (merah), turun = income/hijau, datar = onSurfaceVariant
                     val trendColor = when {
                         deltaPercent > 0f -> MaterialTheme.colorScheme.error
-                        deltaPercent < 0f -> Color(0xFF2E7D32)
+                        deltaPercent < 0f -> MaterialTheme.colorScheme.income
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     Icon(

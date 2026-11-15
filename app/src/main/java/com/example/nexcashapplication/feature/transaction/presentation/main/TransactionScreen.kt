@@ -84,8 +84,8 @@ import com.example.nexcashapplication.feature.transaction.presentation.main.mode
 import com.example.nexcashapplication.feature.transaction.presentation.main.model.TransactionHeaderUiModel
 import com.example.nexcashapplication.feature.transaction.presentation.main.model.TransactionUiGroupModel
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
-import com.example.nexcashapplication.ui.theme.SuccessGreen
-import com.example.nexcashapplication.ui.theme.WarningAmber
+import com.example.nexcashapplication.ui.theme.income
+import com.example.nexcashapplication.ui.theme.warning
 import java.time.YearMonth
 
 /** Durasi (ms) animasi fade in/out saat item transaksi muncul atau di-collapse. */
@@ -268,21 +268,21 @@ fun TransactionContent(
                                 amount = state.todayTotal,
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.Today,
-                                iconColor = Color.Red,
+                                iconColor = MaterialTheme.colorScheme.error,
                             )
                             SummaryCard(
                                 title = stringResource(R.string.tx_this_week),
                                 amount = state.weekTotal,
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.CalendarMonth,
-                                iconColor = WarningAmber,
+                                iconColor = MaterialTheme.colorScheme.warning,
                             )
                             SummaryCard(
                                 title = stringResource(R.string.tx_remaining_budget),
                                 amount = state.remainingBudget,
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.AccountBalanceWallet,
-                                iconColor = SuccessGreen,
+                                iconColor = MaterialTheme.colorScheme.income,
                             )
                         }
                     }

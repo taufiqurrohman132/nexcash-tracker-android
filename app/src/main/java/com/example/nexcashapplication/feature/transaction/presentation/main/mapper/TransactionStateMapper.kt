@@ -30,7 +30,7 @@ fun TransactionWithDetails.toItemUiModel() = TransactionItemUiModel(
     category = category?.name,
     account = account?.name,
     icon = CategoryIcons.fromId(category?.iconId ?: "pet").icon,
-    iconColor = category?.color?.toColor() ?: Color.Black,
+    iconColor = category?.color?.toColor() ?: Color.Unspecified,
 )
 
 fun List<TransactionWithDetails>.toGroupHeaderUiModel(localDate: LocalDate): TransactionHeaderUiModel {

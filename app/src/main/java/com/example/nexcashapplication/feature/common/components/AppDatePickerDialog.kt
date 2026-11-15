@@ -3,15 +3,13 @@ package com.example.nexcashapplication.feature.common.components
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.example.nexcashapplication.R
-import com.example.nexcashapplication.ui.theme.PrimaryCyan
-import com.example.nexcashapplication.ui.theme.SecondaryDeepPurple
 
 @Composable
 fun AppDatePickerDialog(
@@ -38,40 +36,25 @@ fun AppDatePickerDialog(
                 Text(stringResource(R.string.common_cancel))
             }
         },
-
-        ) {
+    ) {
         DatePicker(
             state = datePickerState,
             colors = DatePickerDefaults.colors(
-                containerColor = Color.White,
-
-                // Header (bulan/tahun besar di atas)
-                headlineContentColor = SecondaryDeepPurple,
-                weekdayContentColor = SecondaryDeepPurple.copy(alpha = 0.6f),
-
-                // Selected day
-                selectedDayContainerColor = PrimaryCyan,
-                selectedDayContentColor = Color.White,
-                selectedYearContainerColor = PrimaryCyan,
-                selectedYearContentColor = Color.White,
-
-                // Today (hari ini, belum diselect)
-                todayContentColor = PrimaryCyan,
-                todayDateBorderColor = PrimaryCyan,
-
-                // Day biasa
-                dayContentColor = Color(0xFF1A1A1A),
-                disabledDayContentColor = Color(0xFF1A1A1A).copy(alpha = 0.3f),
-
-                // Year biasa (di year picker mode)
-                yearContentColor = Color(0xFF1A1A1A),
-                currentYearContentColor = PrimaryCyan,
-
-                // Navigation icons (arrow prev/next month, dropdown)
-                navigationContentColor = SecondaryDeepPurple,
-
-                // Divider
-                dividerColor = Color(0xFFE6E6E6),
+                containerColor = MaterialTheme.colorScheme.surface,
+                headlineContentColor = MaterialTheme.colorScheme.onSurface,
+                weekdayContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+                selectedDayContentColor = MaterialTheme.colorScheme.onPrimary,
+                selectedYearContainerColor = MaterialTheme.colorScheme.primary,
+                selectedYearContentColor = MaterialTheme.colorScheme.onPrimary,
+                todayContentColor = MaterialTheme.colorScheme.primary,
+                todayDateBorderColor = MaterialTheme.colorScheme.primary,
+                dayContentColor = MaterialTheme.colorScheme.onSurface,
+                disabledDayContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                yearContentColor = MaterialTheme.colorScheme.onSurface,
+                currentYearContentColor = MaterialTheme.colorScheme.primary,
+                navigationContentColor = MaterialTheme.colorScheme.onSurface,
+                dividerColor = MaterialTheme.colorScheme.outlineVariant,
             ),
         )
     }

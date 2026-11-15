@@ -11,5 +11,5 @@ data class ToggleOption<T>(
     val value: T,
     val label: String,
     val icon: ImageVector? = null,
-    val selectedColor: Color = Color(0xFF003DFF),
+    val selectedColor: Color = Color.Unspecified,
 )

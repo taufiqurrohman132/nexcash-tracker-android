@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,13 +24,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nexcashapplication.ui.theme.PrimaryCyan
 
 @Composable
 fun IconCircular(
     modifier: Modifier = Modifier,
-    iconColor: Color = Color.Black,
-    backgroundColor: Color = Color.White,
+    iconColor: Color = MaterialTheme.colorScheme.onSurface,
+    backgroundColor: Color = MaterialTheme.colorScheme.surface,
     iconSize: Dp = 40.dp,
 //    iconTextSize: TextUnit = 20.sp,
     iconToCountainerRatio: Int = 3,
@@ -78,7 +78,7 @@ fun IconCircular(
 private fun IconCircularIconPreview() {
     IconCircular(
         icon = Icons.Default.Settings,
-        backgroundColor = PrimaryCyan,
+        backgroundColor = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -87,6 +87,6 @@ private fun IconCircularIconPreview() {
 private fun IconCircularTextPreview() {
     IconCircular(
         iconText = "TR",
-        backgroundColor = PrimaryCyan,
+        backgroundColor = MaterialTheme.colorScheme.primary,
     )
 }

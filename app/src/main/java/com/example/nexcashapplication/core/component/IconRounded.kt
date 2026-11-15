@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,13 +21,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.size.Size
 import com.example.nexcashapplication.R
-import com.example.nexcashapplication.ui.theme.PrimaryCyan
 
 @Composable
 fun IconRounded(
     modifier: Modifier = Modifier,
-    iconColor: Color = Color.Black,
-    backgroundColor: Color = Color.White,
+    iconColor: Color = MaterialTheme.colorScheme.onSurface,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     size: Dp = 40.dp,
     shape: Shape = RoundedCornerShape(8.dp),
     imageVector: ImageVector,

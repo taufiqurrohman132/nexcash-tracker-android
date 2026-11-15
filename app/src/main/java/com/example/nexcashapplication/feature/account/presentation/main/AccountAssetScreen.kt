@@ -405,11 +405,11 @@ private fun AccountRow(
                 .shadow(
                     elevation = 4.dp,
                     shape = RoundedCornerShape(16.dp),
-                    ambientColor = Color.Black.copy(alpha = 0.5f),
-                    spotColor = Color.Black.copy(alpha = 0.5f),
+                    ambientColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                    spotColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                 )
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(onClick = onClick),
     ) {
         Box(

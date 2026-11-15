@@ -35,10 +35,8 @@ import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.IconCircular
 import com.example.nexcashapplication.feature.settings.domain.model.AppThemeMode
-import com.example.nexcashapplication.ui.theme.BorderGray
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 import com.example.nexcashapplication.ui.theme.PrimaryCyan
-import com.example.nexcashapplication.ui.theme.TextTertiary
 
 /**
  * Bottom sheet pilih tema & warna aksen.
@@ -150,7 +148,7 @@ fun ThemeCardOption(
                 .clip(RoundedCornerShape(16.dp))
                 .border(
                     width = if (isSelected) 2.dp else 1.dp,
-                    color = if (isSelected) accent else BorderGray,
+                    color = if (isSelected) accent else MaterialTheme.colorScheme.outlineVariant,
                     shape = RoundedCornerShape(16.dp),
                 )
                 .clickable {
@@ -163,13 +161,13 @@ fun ThemeCardOption(
         Icon(
             imageVector = icon,
             contentDescription = title,
-            tint = if (isSelected) accent else BorderGray,
+            tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (isSelected) accent else BorderGray,
+            color = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -204,7 +202,7 @@ fun ColorOptionItem(
         Text(
             text = name,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = TextTertiary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

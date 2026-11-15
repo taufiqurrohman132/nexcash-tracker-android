@@ -23,14 +23,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nexcashapplication.ui.theme.PrimaryCyan
-
 
 @Composable
 fun FormField(
     title: String,
     textStyle: TextStyle = MaterialTheme.typography.titleMedium,
-    textColor: Color = Color.Black,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
     fontWeight: FontWeight= FontWeight.SemiBold,
     icon: ImageVector? = null,
     actionText: String? = null,
@@ -48,7 +46,7 @@ fun FormField(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon?.let {
-                    Icon(it, contentDescription = null, tint = PrimaryCyan, modifier = Modifier.size(18.dp))
+                    Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                 }
 
@@ -67,7 +65,7 @@ fun FormField(
             ) {
                 Text(
                     text = actionText ?: "",
-                    color = PrimaryCyan
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }

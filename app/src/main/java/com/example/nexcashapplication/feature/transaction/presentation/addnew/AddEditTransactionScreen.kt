@@ -615,7 +615,7 @@ fun <T> SegmentedTypeToggle(
         modifier = modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFFF0F0F0)),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         val totalGaps = gap * (count - 1)
         val chipWidth = ((maxWidth - inset * 2f - totalGaps) / count).coerceAtLeast(0.dp)
@@ -694,7 +694,7 @@ private fun BoxScope.ToggleIndicator(
                     bottom = safeBottom,
                 )
                 .shadow(2.dp, RoundedCornerShape(16.dp))
-                .background(Color.White, RoundedCornerShape(16.dp)),
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)),
     )
 }
 
@@ -707,9 +707,11 @@ fun ToggleChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val activeColor = if (selectedColor == Color.Unspecified) MaterialTheme.colorScheme.primary else selectedColor
+    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
     // warna ikut memudar selama pil meluncur, bukan berubah mendadak
     val tint by animateColorAsState(
-        targetValue = if (selected) selectedColor else Color.Gray,
+        targetValue = if (selected) activeColor else inactiveColor,
         label = "toggleChipTint",
     )
 

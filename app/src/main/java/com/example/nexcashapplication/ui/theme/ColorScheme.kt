@@ -1,8 +1,10 @@
 package com.example.nexcashapplication.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import java.util.Locale
 
@@ -110,3 +112,24 @@ val DarkColors = darkColorScheme(
 private val DarkBackground = Color(0xFF111827)
 private val DarkOnBackground = Color(0xFFF9FAFB)
 private val DarkOutline = Color(0xFF374151)
+
+// ============================================================================
+// Semantic Color Extensions
+//
+// Material 3 menyediakan `error` untuk expense/peringatan bahaya, tetapi tidak
+// memiliki slot standar untuk income/success dan warning. Properti ekstensi ini
+// menyesuaikan kontras secara otomatis berdasarkan luminance surface (Dark/Light).
+// ============================================================================
+
+val ColorScheme.income: Color
+    get() = if (surface.luminance() < 0.5f) Color(0xFF4ADE80) else Color(0xFF16A34A)
+
+val ColorScheme.incomeContainer: Color
+    get() = if (surface.luminance() < 0.5f) Color(0xFF064E3B) else Color(0xFFDCFCE7)
+
+val ColorScheme.warning: Color
+    get() = if (surface.luminance() < 0.5f) Color(0xFFFBBF24) else Color(0xFFD97706)
+
+val ColorScheme.warningContainer: Color
+    get() = if (surface.luminance() < 0.5f) Color(0xFF78350F) else Color(0xFFFEF3C7)
+

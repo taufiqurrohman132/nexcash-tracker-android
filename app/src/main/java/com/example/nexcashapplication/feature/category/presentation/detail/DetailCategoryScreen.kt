@@ -646,7 +646,7 @@ fun SubcategoryCard(
                     Text(
                         text = badgeText,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
