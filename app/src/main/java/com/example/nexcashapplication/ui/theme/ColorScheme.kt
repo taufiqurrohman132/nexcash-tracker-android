@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import java.util.Locale
@@ -132,4 +133,42 @@ val ColorScheme.warning: Color
 
 val ColorScheme.warningContainer: Color
     get() = if (surface.luminance() < 0.5f) Color(0xFF78350F) else Color(0xFFFEF3C7)
+
+/**
+ * Menghasilkan [ColorScheme] baru dengan menimpa warna aksen utama
+ * (`primary`, `onPrimary`, `primaryContainer`, `onPrimaryContainer`)
+ * sesuai dengan [accentColor] yang dipilih pengguna.
+ */
+fun ColorScheme.withAccentColor(accentColor: Color, isDark: Boolean): ColorScheme {
+    if (accentColor == PrimaryCyan) return this
+
+    val isBright = accentColor.luminance() > 0.5f
+
+    return if (!isDark) {
+        val container = accentColor.copy(alpha = 0.12f).compositeOver(Color.White)
+        val onContainer = if (isBright) Color(0xFF111827) else accentColor
+        val onPrimary = if (isBright) Color(0xFF111827) else Color.White
+
+        this.copy(
+            primary = accentColor,
+            onPrimary = onPrimary,
+            primaryContainer = container,
+            onPrimaryContainer = onContainer,
+            surfaceTint = accentColor,
+        )
+    } else {
+        val container = accentColor.copy(alpha = 0.25f).compositeOver(DarkBackground)
+        val onContainer = if (!isBright) Color(0xFFE5E7EB) else accentColor
+        val onPrimary = if (isBright) Color(0xFF111827) else Color.White
+
+        this.copy(
+            primary = accentColor,
+            onPrimary = onPrimary,
+            primaryContainer = container,
+            onPrimaryContainer = onContainer,
+            surfaceTint = accentColor,
+        )
+    }
+}
+
 

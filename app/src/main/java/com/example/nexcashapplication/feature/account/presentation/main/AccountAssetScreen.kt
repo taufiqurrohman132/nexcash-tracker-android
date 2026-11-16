@@ -35,8 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import com.example.nexcashapplication.core.component.AppSnackbarHost
-import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -62,10 +60,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppEmptyState
+import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.IconCircular
 import com.example.nexcashapplication.core.currency.AppCurrencyHolder
 import com.example.nexcashapplication.core.extension.formatCurrency
+import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.extension.toFormatCurrencyVisibility
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.core.i18n.asString
@@ -77,6 +77,8 @@ import com.example.nexcashapplication.feature.account.presentation.addedit.typeo
 import com.example.nexcashapplication.feature.account.presentation.main.mapper.labelResId
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiGroupModel
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiModel
+import com.example.nexcashapplication.ui.theme.DangerRed
+import com.example.nexcashapplication.ui.theme.SuccessGreen
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -141,7 +143,10 @@ fun AccountAssetContent(
                         modifier = Modifier.padding(horizontal = 8.dp),
                         onClick = { onEvent(AccountAssetEvent.OnAddAccountClick) },
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.acct_add_content_desc))
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.acct_add_content_desc),
+                        )
                     }
                 },
             )
@@ -173,7 +178,8 @@ fun AccountAssetContent(
                         // `state.error` dipastikan non-null oleh kondisi cabang di atas
                         Text(state.error.asString(), color = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.height(8.dp))
-                        val onRetryClick = rememberSingleClick { onEvent(AccountAssetEvent.OnRetry) }
+                        val onRetryClick =
+                            rememberSingleClick { onEvent(AccountAssetEvent.OnRetry) }
                         Button(onClick = onRetryClick) {
                             Text(stringResource(R.string.acct_retry))
                         }
@@ -277,7 +283,7 @@ fun TotalBalanceCard(
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
+                        ),
                     ),
                 )
                 .padding(24.dp),
@@ -348,7 +354,7 @@ fun TotalBalanceCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Naik = hijau mint, turun = merah muda; ikon & angka pakai warna yang sama
                         val isUp = monthlyChangePercent >= 0.0
-                        val changeColor = if (isUp) Color(0xFFB9F6CA) else Color(0xFFFFCDD2)
+                        val changeColor = if (isUp) SuccessGreen else DangerRed
                         Icon(
                             if (isUp) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
                             contentDescription = null,
@@ -405,8 +411,8 @@ private fun AccountRow(
                 .shadow(
                     elevation = 4.dp,
                     shape = RoundedCornerShape(16.dp),
-                    ambientColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                    spotColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                    ambientColor = MaterialTheme.colorScheme.outlineVariant,
+                    spotColor = MaterialTheme.colorScheme.outlineVariant,
                 )
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
@@ -435,7 +441,8 @@ private fun AccountRow(
                         .size(44.dp)
                         .clip(CircleShape)
                         .background(
-                            (account.provider?.color ?: MaterialTheme.colorScheme.surfaceVariant).copy(alpha = 0.1f)
+                            (account.provider?.color
+                                ?: MaterialTheme.colorScheme.surfaceVariant).copy(alpha = 0.1f),
                         ),
                 contentAlignment = Alignment.Center,
             ) {

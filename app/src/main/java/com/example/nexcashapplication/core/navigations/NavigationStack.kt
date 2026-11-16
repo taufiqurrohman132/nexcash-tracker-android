@@ -176,18 +176,13 @@ fun NavigationStack(
         // NOTIFICATION
         composable<Route.NotificationRoute.Main> {
             NotificationScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToSettings = { navController.navigate(Route.NotificationRoute.Edit) },
-                // budgetId sudah String (sama dengan Budget.id & route AddEdit)
-                onNavigateToBudget = { budgetId ->
-                    navController.navigate(Route.BudgetRoute.AddEdit(budgetId = budgetId))
-                },
+                navController = navController
             )
         }
 
         composable<Route.NotificationRoute.Edit> {
             NotificationEditScreen(
-                onNavigateBack = { navController.popBackStack() },
+                navController = navController
             )
         }
 

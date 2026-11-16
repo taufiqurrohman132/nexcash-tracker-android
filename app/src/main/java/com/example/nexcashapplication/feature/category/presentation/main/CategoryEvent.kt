@@ -10,6 +10,7 @@ sealed interface CategoryEvent {
     //    data class OnFilterSelect(val filter: CategoryFilter) : CategoryEvent
     data class OnKategoriClick(val id: String) : CategoryEvent
     data object OnAddKategoriClick : CategoryEvent
+    object OnBackClicked : CategoryEvent
 
     // tab category selected
     data class OnTabCategoryClick(val type: TypeCategory) : CategoryEvent

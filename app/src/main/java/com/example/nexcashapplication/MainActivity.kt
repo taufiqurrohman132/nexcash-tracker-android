@@ -22,6 +22,7 @@ import com.example.nexcashapplication.feature.settings.domain.model.AppSettings
 import com.example.nexcashapplication.feature.settings.domain.model.AppThemeMode
 import com.example.nexcashapplication.feature.settings.domain.repository.SettingsRepository
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
+import com.example.nexcashapplication.ui.theme.toComposeColor
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.catch
 import javax.inject.Inject
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     AppThemeMode.DARK -> true
                     AppThemeMode.SYSTEM -> isSystemInDarkTheme()
                 },
+                accentColor = settings.color.toComposeColor(),
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     NexcashApp(

@@ -67,7 +67,6 @@ private class ColorOption(val color: Color, @StringRes val labelRes: Int)
  */
 private val ColorOptions = listOf(
     ColorOption(PrimaryCyan, R.string.settings_color_primary),
-    ColorOption(Color.Blue, R.string.settings_color_blue),
     ColorOption(Color.Magenta, R.string.settings_color_magenta),
     ColorOption(Color.Green, R.string.settings_color_green),
     ColorOption(Color.Yellow, R.string.settings_color_yellow),
@@ -148,7 +147,7 @@ fun ThemeCardOption(
                 .clip(RoundedCornerShape(16.dp))
                 .border(
                     width = if (isSelected) 2.dp else 1.dp,
-                    color = if (isSelected) accent else MaterialTheme.colorScheme.outlineVariant,
+                    color = if (isSelected) accent else MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(16.dp),
                 )
                 .clickable {

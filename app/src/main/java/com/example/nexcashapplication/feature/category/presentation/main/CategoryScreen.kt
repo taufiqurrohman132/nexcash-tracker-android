@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
@@ -75,7 +76,8 @@ import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.i18n.asString
-import com.example.nexcashapplication.core.navigations.Route
+import com.example.nexcashapplication.core.navigations.Route.CategoryRoute.AddNew
+import com.example.nexcashapplication.core.navigations.Route.CategoryRoute.Detail
 import com.example.nexcashapplication.feature.category.presentation.addnew.constant.CategoryIcons
 import com.example.nexcashapplication.feature.category.presentation.main.model.CategoryItem
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
@@ -95,14 +97,14 @@ fun CategoryScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is CategoryEffect.NavigateToAddCategory -> navController.navigate(
-                    Route.CategoryRoute.AddNew(effect.categoryId, effect.parentId),
+                    AddNew(effect.categoryId, effect.parentId),
                 )
 
                 is CategoryEffect.NavigateToDetail -> navController.navigate(
-                    Route.CategoryRoute.Detail(effect.categoryId),
+                    Detail(effect.categoryId),
                 )
 
-                else -> {}
+                CategoryEffect.NavigateBack -> navController.popBackStack()
             }
         }
     }
@@ -172,6 +174,14 @@ fun CategoryContent(
                             imageVector = Icons.Default.Add,
                             contentDescription = stringResource(R.string.cat_action_add),
                             tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { onEvent(CategoryEvent.OnBackClicked) }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.notif_back),
                         )
                     }
                 },
@@ -498,9 +508,12 @@ fun CategoryCard(
     onClick: () -> Unit,
 ) {
     val isOverBudget = item.persentase > 100
-    val progressColor = if (isOverBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-    val badgeBg = if (isOverBudget) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
-    val badgeText = if (isOverBudget) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val progressColor =
+        if (isOverBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val badgeBg =
+        if (isOverBudget) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
+    val badgeText =
+        if (isOverBudget) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
         modifier = modifier
@@ -545,7 +558,12 @@ fun CategoryCard(
         }
 
         Spacer(Modifier.height(10.dp))
-        Text(item.nama, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            item.nama,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         Text(
             stringResource(item.tipe.labelResId),
             fontSize = 12.sp,
@@ -561,7 +579,10 @@ fun CategoryCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = stringResource(R.string.cat_used_of_budget_format, item.budget.formatCurrency()),
+                text = stringResource(
+                    R.string.cat_used_of_budget_format,
+                    item.budget.formatCurrency(),
+                ),
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

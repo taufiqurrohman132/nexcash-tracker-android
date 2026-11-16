@@ -6,12 +6,14 @@ import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.common.BaseViewModel
 import com.example.nexcashapplication.core.common.toEpochMillis
 import com.example.nexcashapplication.core.domain.model.Category
+import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.domain.repository.BudgetRepository
 import com.example.nexcashapplication.core.domain.repository.CategoryRepository
 import com.example.nexcashapplication.core.domain.repository.TransactionRepository
 import com.example.nexcashapplication.core.i18n.toUiText
 import com.example.nexcashapplication.feature.budgets.domain.usecase.GetBudgetPeriodUseCase
 import com.example.nexcashapplication.feature.category.domain.usecase.CategoryUseCases
+import com.example.nexcashapplication.feature.category.presentation.main.CategoryEffect.*
 import com.example.nexcashapplication.feature.category.presentation.main.CategoryEffect.NavigateToDetail
 import com.example.nexcashapplication.feature.category.presentation.main.model.CategoryItem
 import com.example.nexcashapplication.feature.category.presentation.mapper.toCategoryItem
@@ -61,7 +63,7 @@ class CategoryViewModel @Inject constructor(
 
             is CategoryEvent.OnAddKategoriClick -> {
                 viewModelScope.launch {
-                    sendEffect(CategoryEffect.NavigateToAddCategory())
+                    sendEffect(NavigateToAddCategory())
                 }
             }
 
@@ -83,10 +85,14 @@ class CategoryViewModel @Inject constructor(
 
             is CategoryEvent.OnPageChanged -> {
                 val type =
-                    com.example.nexcashapplication.core.domain.model.TypeCategory.entries.getOrNull(
+                    TypeCategory.entries.getOrNull(
                         event.index,
-                    ) ?: com.example.nexcashapplication.core.domain.model.TypeCategory.EXPENSE
+                    ) ?: TypeCategory.EXPENSE
                 updateState { it.copy(selectedTabCategory = type) }
+            }
+
+            CategoryEvent.OnBackClicked -> viewModelScope.launch{
+                sendEffect(NavigateBack)
             }
         }
     }

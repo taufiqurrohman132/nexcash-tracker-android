@@ -16,7 +16,7 @@ val LightPurpleLavender = Color(0xFFE8E6F7)
 // ===============================
 // Semantic Colors
 // ===============================
-val SuccessGreen = Color(0xFF22C55E)
+val SuccessGreen = Color(0xFF29E700)
 val DangerRed = Color(0xFFEF4444)
 val WarningAmber = Color(0xFFF59E0B)
 val InfoCyan = Color(0xFF00C9E0)

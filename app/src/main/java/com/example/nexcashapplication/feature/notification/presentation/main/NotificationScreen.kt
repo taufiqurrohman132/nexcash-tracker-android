@@ -36,7 +36,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,12 +45,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.i18n.uiText
+import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.feature.notification.presentation.main.model.AlertSeverity
 import com.example.nexcashapplication.feature.notification.presentation.main.model.NotificationGroupUi
 import com.example.nexcashapplication.feature.notification.presentation.main.model.NotificationUiModel
@@ -59,23 +60,19 @@ import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 
 @Composable
 fun NotificationScreen(
-    onNavigateBack: () -> Unit,
-    onNavigateToSettings: () -> Unit,
-    onNavigateToBudget: (String) -> Unit,
+    navController: NavHostController,
     viewModel: NotificationViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    val currentBack by rememberUpdatedState(onNavigateBack)
-    val currentSettings by rememberUpdatedState(onNavigateToSettings)
-    val currentBudget by rememberUpdatedState(onNavigateToBudget)
-
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                NotificationEffect.NavigateBack -> currentBack()
-                NotificationEffect.NavigateToSettings -> currentSettings()
-                is NotificationEffect.NavigateToBudget -> currentBudget(effect.budgetId)
+                NotificationEffect.NavigateBack -> navController.popBackStack()
+                NotificationEffect.NavigateToSettings -> navController.navigate(Route.NotificationRoute.Edit)
+                is NotificationEffect.NavigateToBudget -> {
+                    navController.navigate(Route.BudgetRoute.AddEdit(budgetId = effect.budgetId))
+                }
             }
         }
     }
@@ -95,7 +92,13 @@ fun NotificationContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.notif_title), fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        stringResource(R.string.notif_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ),
@@ -108,7 +111,8 @@ fun NotificationContent(
                     }
                 },
                 actions = {
-                    val singleSettingsClick = rememberSingleClick { onEvent(NotificationEvent.SettingsClicked) }
+                    val singleSettingsClick =
+                        rememberSingleClick { onEvent(NotificationEvent.SettingsClicked) }
                     IconButton(onClick = singleSettingsClick) {
                         Icon(
                             Icons.Outlined.Settings,
@@ -122,14 +126,18 @@ fun NotificationContent(
         val error = state.error
         when {
             state.isLoading -> Box(
-                Modifier.fillMaxSize().padding(padding),
+                Modifier
+                        .fillMaxSize()
+                        .padding(padding),
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator() }
 
             // Gagal memuat: tampilkan pesan error, bukan empty state "Belum ada notifikasi"
             // yang menyesatkan (isEmpty sudah mengecualikan error, tapi cabang ini lebih eksplisit).
             error != null -> Box(
-                Modifier.fillMaxSize().padding(padding),
+                Modifier
+                        .fillMaxSize()
+                        .padding(padding),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -178,7 +186,8 @@ private fun NotificationList(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val singleMarkAllRead = rememberSingleClick { onEvent(NotificationEvent.MarkAllReadClicked) }
+                val singleMarkAllRead =
+                    rememberSingleClick { onEvent(NotificationEvent.MarkAllReadClicked) }
                 TextButton(
                     onClick = singleMarkAllRead,
                     enabled = state.unreadCount > 0,
@@ -267,7 +276,9 @@ private fun SeverityIcon(severity: AlertSeverity) {
         )
     }
     Box(
-        Modifier.size(40.dp).background(container, RoundedCornerShape(12.dp)),
+        Modifier
+                .size(40.dp)
+                .background(container, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
@@ -277,7 +288,9 @@ private fun SeverityIcon(severity: AlertSeverity) {
 @Composable
 private fun NotificationEmptyState(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().padding(32.dp),
+        modifier = modifier
+                .fillMaxSize()
+                .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -343,5 +356,10 @@ private fun NotificationContentPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun NotificationEmptyPreview() {
-    NexCashApplicationTheme { NotificationContent(NotificationState(isLoading = false), onEvent = {}) }
+    NexCashApplicationTheme {
+        NotificationContent(
+            NotificationState(isLoading = false),
+            onEvent = {},
+        )
+    }
 }

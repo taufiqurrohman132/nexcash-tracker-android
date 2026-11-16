@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -58,18 +59,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 
 @Composable
 fun NotificationEditScreen(
-    onNavigateBack: () -> Unit,
+    navController: NavHostController,
     viewModel: NotificationSettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val currentBack by rememberUpdatedState(onNavigateBack)
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -87,7 +88,7 @@ fun NotificationEditScreen(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                NotificationSettingsEffect.NavigateBack -> currentBack()
+                NotificationSettingsEffect.NavigateBack -> navController.popBackStack()
                 NotificationSettingsEffect.RequestNotificationPermission ->
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -119,6 +120,7 @@ fun NotificationSettingsContent(
                 title = {
                     Text(
                         stringResource(R.string.notif_settings_title),
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 },
@@ -211,8 +213,9 @@ private fun MasterToggleCard(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Surface(
             shape = RoundedCornerShape(16.dp),
-            tonalElevation = 1.dp,
-            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 Modifier.padding(16.dp),
@@ -255,7 +258,8 @@ private fun BudgetAlertCard(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        tonalElevation = 1.dp,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -284,7 +288,22 @@ private fun BudgetAlertCard(
                 )
                 AlertThreshold.all.forEach { percent ->
                     val selected = percent in item.thresholds
+//                    val selectedColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     FilterChip(
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.primary
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            selectedBorderWidth = 1.dp,
+                            selectedBorderColor = MaterialTheme.colorScheme.primary,
+                            disabledSelectedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            enabled = controlsEnabled && item.enabled,
+                            selected = selected,
+                        ),
+                        shape = RoundedCornerShape(16.dp),
                         selected = selected,
                         onClick = { onThreshold(percent, !selected) },
                         enabled = controlsEnabled && item.enabled,
