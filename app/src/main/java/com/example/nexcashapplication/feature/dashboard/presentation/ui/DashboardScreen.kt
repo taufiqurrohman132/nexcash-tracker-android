@@ -208,6 +208,7 @@ fun DashboardContent(
                         // bukan "Belum ada transaksi" yang menyesatkan.
                         Text(
                             text = state.error.asString(),
+                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 24.dp),
@@ -217,6 +218,7 @@ fun DashboardContent(
                     } else if (state.transactions.isEmpty()) {
                         Text(
                             text = stringResource(R.string.dash_no_transactions),
+                            style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 24.dp),

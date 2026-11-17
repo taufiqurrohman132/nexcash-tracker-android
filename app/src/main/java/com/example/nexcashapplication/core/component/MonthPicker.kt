@@ -87,7 +87,7 @@ fun MonthPicker(
             title = {
                 Text(
                     text = stringResource(R.string.core_month_picker_title),
-                    fontSize = 20.sp,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
             },
@@ -116,7 +116,7 @@ fun MonthPicker(
                         Text(
                             modifier = Modifier.padding(horizontal = 20.dp),
                             text = year.toString(),
-                            fontSize = 24.sp,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                         )
 

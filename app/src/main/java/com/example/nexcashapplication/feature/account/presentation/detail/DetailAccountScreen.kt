@@ -162,7 +162,7 @@ fun DetailAssetContent(
                 title = {
                     Text(
                         text = state.assetName,
-                        fontSize = 17.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -283,9 +283,8 @@ fun AssetSettingsSection(onEvent: (DetailAccountEvent) -> Unit) {
     Column {
         Text(
             stringResource(R.string.acct_asset_settings),
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            letterSpacing = 0.5.sp,
         )
         Spacer(Modifier.height(8.dp))
         SettingsRow(
@@ -326,7 +325,7 @@ private fun SettingsRow(
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
-        Text(label, color = tint, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = tint, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -414,14 +413,18 @@ fun BalanceCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.acct_total_balance), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.acct_total_balance),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             AssistChip(
                 onClick = {},
                 shape = CircleShape,
                 label = {
                     Text(
                         stringResource(state.typeAccount.labelResId),
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
@@ -439,7 +442,7 @@ fun BalanceCard(
         Spacer(Modifier.height(6.dp))
         Text(
             text = state.balance.formatCurrency(),
-            fontSize = 28.sp,
+            style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -450,7 +453,7 @@ fun BalanceCard(
                 stringResource(state.typeAccount.labelResId),
                 state.providers?.name.orEmpty(),
             ),
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -538,9 +538,8 @@ fun TindakanCepatCard(onClick: () -> Unit) {
             )
             Text(
                 text = stringResource(R.string.stat_help),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
             )
         }
 
@@ -581,8 +580,7 @@ fun TindakanCepatCard(onClick: () -> Unit) {
                 ) {
                     Text(
                         text = stringResource(R.string.stat_edit_allocation),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
                         text = stringResource(R.string.stat_edit_allocation_desc),
@@ -648,7 +646,11 @@ fun SummaryStatCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
@@ -699,7 +701,7 @@ fun TotalPengeluaranCard(totalPengeluaran: Long, deltaPercent: Float) {
                     Text(
                         String.format(LocalLocale.current.platformLocale, "%+.1f%%", deltaPercent),
                         color = trendColor,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -710,7 +712,11 @@ fun TotalPengeluaranCard(totalPengeluaran: Long, deltaPercent: Float) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(totalPengeluaran.formatCurrency(), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = totalPengeluaran.formatCurrency(),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }

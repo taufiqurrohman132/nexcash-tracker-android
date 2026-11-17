@@ -73,13 +73,15 @@ fun TransactionItem(
         headlineContent = {
             Text(
                 text = transaction.name,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
             )
         },
         supportingContent = {
             Text(
                 // account null = akun sudah dihapus → teks cadangan dari resource
                 text = "${transaction.account ?: stringResource(R.string.common_account_deleted)} - ${transaction.time}",
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
@@ -93,7 +95,7 @@ fun TransactionItem(
                     else
                         "- ${transaction.amount.formatCurrency()}",
                     color = transaction.typeTransaction.toAmountColor(),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Box(
@@ -109,7 +111,7 @@ fun TransactionItem(
                         // category null = kategori sudah dihapus → teks cadangan dari resource
                         text = transaction.category
                                 ?: stringResource(R.string.common_no_category),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

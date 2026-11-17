@@ -142,7 +142,8 @@ fun BudgetCard(
                             R.string.dash_budget_used_format,
                             (progress * 100).toInt(),
                         ),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }

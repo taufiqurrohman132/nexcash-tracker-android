@@ -317,21 +317,19 @@ fun AddEditTransactionContent(
                         } else {
                             stringResource(R.string.tx_amount_in)
                         },
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                     )
                 },
                 prefix = {
                     Text(
                         // prefix dari settings Mata Uang (Rp 1.000 / $1,000)
-                        AppCurrencyHolder.value.prefix,
-                        fontSize = 18.sp,
+                        text = AppCurrencyHolder.value.prefix,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Medium,
                     )
                 },
-                textStyle = TextStyle(
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
+                textStyle = MaterialTheme.typography.headlineLarge.copy(
                     textAlign = TextAlign.Center,
                 ),
             )
@@ -498,8 +496,8 @@ fun AddEditTransactionContent(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(R.string.tx_recurring),
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
                     )
                 }
                 Switch(
@@ -744,8 +742,8 @@ fun ToggleChip(
             Text(
                 label,
                 color = tint,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
             )
         }
     }
@@ -844,8 +842,8 @@ private fun SelectorRow(
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-            Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(
             Icons.Default.KeyboardArrowRight,
@@ -930,14 +928,14 @@ private fun AttachmentBox(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = fileName ?: stringResource(R.string.tx_attachment),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.tx_change_attachment),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -983,13 +981,13 @@ private fun AttachmentBox(
             Spacer(Modifier.height(10.dp))
             Text(
                 fileName ?: stringResource(R.string.tx_take_photo),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.tx_attachment_hint),
-                fontSize = 10.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

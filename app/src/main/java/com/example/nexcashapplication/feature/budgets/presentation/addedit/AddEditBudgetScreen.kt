@@ -199,14 +199,11 @@ fun AddEditBudgetContent(
                     prefix = {
                         Text(
                             AppCurrencyHolder.value.prefix,
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Medium,
                         )
                     },
-                    textStyle = TextStyle(
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
+                    textStyle = MaterialTheme.typography.headlineMedium,
                 )
 
             }

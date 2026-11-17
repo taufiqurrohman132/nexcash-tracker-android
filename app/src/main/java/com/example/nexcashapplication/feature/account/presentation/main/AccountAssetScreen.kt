@@ -292,8 +292,8 @@ fun TotalBalanceCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.acct_total_balance_combined),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 13.sp,
                 )
                 Spacer(Modifier.weight(1f))
                 Box(
@@ -304,8 +304,8 @@ fun TotalBalanceCard(
                 ) {
                     Text(
                         AppCurrencyHolder.value.code,
+                        style = MaterialTheme.typography.labelSmall,
                         color = Color.White,
-                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -320,8 +320,8 @@ fun TotalBalanceCard(
                 Text(
                     modifier = Modifier.weight(1f),
                     text = totalBalance.toFormatCurrencyVisibility(isVisible, isTotalSaldoOverflow),
+                    style = MaterialTheme.typography.headlineLarge,
                     color = Color.White,
-                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     onTextLayout = { result ->
@@ -348,8 +348,8 @@ fun TotalBalanceCard(
                 Column {
                     Text(
                         stringResource(R.string.acct_this_month),
+                        style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.75f),
-                        fontSize = 10.sp,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Naik = hijau mint, turun = merah muda; ikon & angka pakai warna yang sama
@@ -378,8 +378,8 @@ fun TotalBalanceCard(
                 Column {
                     Text(
                         stringResource(R.string.acct_active_assets),
+                        style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.75f),
-                        fontSize = 10.sp,
                     )
                     Text(
                         stringResource(R.string.acct_active_account_count, activeAssetCount),
@@ -457,18 +457,18 @@ private fun AccountRow(
             Spacer(Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(account.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(account.name, style = MaterialTheme.typography.titleSmall)
                 Text(
                     account.provider?.name ?: stringResource(R.string.acct_provider_undefined),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Text(
                 text = account.balance.formatCurrency(),
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
                 maxLines = 1,
             )
 

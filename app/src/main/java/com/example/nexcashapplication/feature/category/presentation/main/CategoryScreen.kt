@@ -333,12 +333,12 @@ fun BudgetSummaryCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.cat_total_budget),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = totalBudget.formatCurrency(),
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -346,12 +346,12 @@ fun BudgetSummaryCard(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     stringResource(R.string.cat_remaining_short),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = (remainingBudget).formatCurrency(),
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -360,12 +360,12 @@ fun BudgetSummaryCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.cat_total_income_month),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = totalPemasukan.formatCurrency(),
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -412,7 +412,7 @@ fun CategoryPager(
                     text = {
                         Text(
                             text = stringResource(type.labelResId),
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = if (tabs[pagerState.currentPage] == type) FontWeight.Bold else FontWeight.Medium,
                         )
                     },
@@ -550,7 +550,7 @@ fun CategoryCard(
             ) {
                 Text(
                     text = stringResource(R.string.cat_percent_format, item.persentase),
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = badgeText,
                 )
@@ -560,13 +560,13 @@ fun CategoryCard(
         Spacer(Modifier.height(10.dp))
         Text(
             item.nama,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             stringResource(item.tipe.labelResId),
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
@@ -574,7 +574,7 @@ fun CategoryCard(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = (item.terpakai).formatCurrency(),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -583,7 +583,7 @@ fun CategoryCard(
                     R.string.cat_used_of_budget_format,
                     item.budget.formatCurrency(),
                 ),
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -634,8 +634,7 @@ fun AddCategoryButton(onClick: () -> Unit) {
             Text(
                 stringResource(R.string.cat_add_new_category),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }

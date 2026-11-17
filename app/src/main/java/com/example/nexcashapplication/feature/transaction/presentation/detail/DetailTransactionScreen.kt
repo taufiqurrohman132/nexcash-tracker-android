@@ -165,7 +165,7 @@ fun DetailTransactionContent(
                 title = {
                     Text(
                         text = stringResource(R.string.tx_detail_title),
-                        fontSize = 17.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -341,7 +341,7 @@ fun DetailTransactionContent(
                         R.string.tx_transaction_id,
                         transaction.transactionId ?: "-",
                     ),
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                             .fillMaxWidth()
@@ -389,10 +389,9 @@ private fun ActionButton(
         Spacer(Modifier.height(6.dp))
         Text(
             text = label,
-            fontSize = 10.sp,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = labelColor,
-            letterSpacing = 0.5.sp,
         )
     }
 }

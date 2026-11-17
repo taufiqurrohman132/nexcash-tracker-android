@@ -122,7 +122,7 @@ fun AddCategoryContent(
                 title = {
                     Text(
                         text = stringResource(R.string.cat_add_title),
-                        fontSize = 17.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },

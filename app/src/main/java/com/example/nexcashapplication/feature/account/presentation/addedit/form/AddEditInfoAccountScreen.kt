@@ -134,7 +134,7 @@ fun AddEditAccountContent(
                 title = {
                     Text(
                         text = stringResource(R.string.acct_add_account),
-                        fontSize = 17.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -269,8 +269,7 @@ private fun SimpanAsetButton(
                         if (editMode) R.string.acct_save_changes else R.string.acct_save_asset,
                     ),
                     color = MaterialTheme.colorScheme.onPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -315,8 +314,8 @@ fun FormFieldEdit(
             Spacer(Modifier.height(6.dp))
             Text(
                 error?.asString() ?: stringResource(R.string.acct_name_hint),
+                style = MaterialTheme.typography.bodySmall,
                 color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
             )
         }
 
@@ -394,8 +393,8 @@ fun FormFieldEdit(
             Spacer(Modifier.height(6.dp))
             Text(
                 stringResource(R.string.acct_balance_hint),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
             )
 
         }
@@ -469,14 +468,14 @@ private fun LangkahTerakhirBanner() {
             Text(
                 stringResource(R.string.acct_step_last),
                 color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 stringResource(R.string.acct_step_last_desc),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 13.sp,
             )
         }
     }

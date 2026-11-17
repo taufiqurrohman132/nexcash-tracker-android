@@ -159,8 +159,7 @@ fun DeleteCategoryContent(
                     ) {
                         Text(
                             stringResource(R.string.cat_delete_action),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -191,7 +190,7 @@ fun DeleteCategoryContent(
                 Spacer(Modifier.height(16.dp))
                 Text(
                     stringResource(R.string.cat_delete_confirm_heading),
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(6.dp))
@@ -202,7 +201,7 @@ fun DeleteCategoryContent(
                         state.transactionCount,
                     ),
                     textAlign = TextAlign.Center,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
@@ -297,10 +296,10 @@ fun OptionCard(
                         tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(title, style = MaterialTheme.typography.titleSmall)
                 }
                 Spacer(Modifier.height(2.dp))
-                Text(description, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 

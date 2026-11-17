@@ -1094,23 +1094,22 @@ private fun WeeklyTrendChartContent(
             ),
             startAxis = VerticalAxis.rememberStart(
                 label = rememberTextComponent(
-                    style = TextStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
                 ),
                 guideline = rememberAxisGuidelineComponent(fill = Fill(color = MaterialTheme.colorScheme.outlineVariant)),
                 valueFormatter = CurrencyFormatter,
             ),
             bottomAxis = HorizontalAxis.rememberBottom(
                 label = rememberTextComponent(
-                    style = TextStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
                 ),
                 guideline = rememberAxisGuidelineComponent(fill = Fill(color = MaterialTheme.colorScheme.outlineVariant)),
                 valueFormatter = bottomAxisFormatter,
             ),
             marker = rememberDefaultCartesianMarker(
                 label = rememberTextComponent(
-                    style = TextStyle(
+                    style = MaterialTheme.typography.labelMedium.copy(
                         color = Color.White,
-                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
                     background = rememberShapeComponent(
@@ -1200,8 +1199,7 @@ private fun QuickActionItem(
             )
             Text(
                 text = label,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
