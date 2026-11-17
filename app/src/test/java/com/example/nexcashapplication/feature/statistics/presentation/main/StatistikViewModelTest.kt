@@ -10,9 +10,10 @@ import com.example.nexcashapplication.feature.category.presentation.main.FakeCat
 import com.example.nexcashapplication.feature.category.presentation.main.FakeTransactionRepository
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetBudgetHealthUseCase
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetCategoryAllocationUseCase
+import com.example.nexcashapplication.feature.statistics.domain.usecase.GetCategoryBudgetProgressUseCase
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetExpenseSummaryUseCase
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetSavingsRateUseCase
-import com.example.nexcashapplication.feature.statistics.presentation.main.RealisasiTipe
+import com.example.nexcashapplication.feature.statistics.presentation.main.DistribusiTipe
 import com.example.nexcashapplication.feature.transaction.domain.model.Transaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -80,8 +81,9 @@ class StatistikViewModelTest {
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         val state = vm.state.value
-        assertEquals(2, state.alokasiDana.size) // kategori kosong tidak ikut
-        assertEquals(2_000_000L, state.totalAlokasi) // alokasi 1,4jt + 0,6jt
+        assertEquals(1, state.alokasiDana.size) // realisasi pengeluaran aktual: hanya c1 yang ada transaksi
+        assertEquals(250_000L, state.totalAlokasi) // 250rb pengeluaran
+        assertEquals(2, state.categoryBudgets.size) // evaluasi anggaran per kategori: c1 dan c2
         assertEquals(250_000L, state.totalPengeluaran)
         assertEquals(-37.5f, state.pengeluaranTrendPercent, 0.001f) // 250rb vs 400rb
         assertEquals(75f, state.tingkatTabungan, 0.001f) // (1jt − 250rb) / 1jt
@@ -101,7 +103,8 @@ class StatistikViewModelTest {
         val state = vm.state.value
         assertEquals(0L, state.sisaAnggaran) // tanpa OVER palsu
         assertEquals(BudgetStatus.AMAN, state.statusAnggaran)
-        assertEquals(0L, state.totalAlokasi)
+        assertEquals(250_000L, state.totalAlokasi)
+        assertTrue(state.categoryBudgets.isEmpty())
     }
 
     // ── Status anggaran (ambang yang dipilih) ────────────────────────────
@@ -136,47 +139,55 @@ class StatistikViewModelTest {
     // ── Interaksi ────────────────────────────────────────────────────────
 
     @Test
-    fun `OnAlokasiTabChange - realisasi memakai pengeluaran aktual`() = runTest(testDispatcher) {
-        seedDasar()
-
-        val vm = createViewModel()
-        awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
-
-        vm.onEvent(StatistikEvent.OnAlokasiTabChange(AlokasiMode.REALISASI))
-        awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
-
-        val state = vm.state.value
-        assertEquals(AlokasiMode.REALISASI, state.alokasiMode)
-        assertEquals(listOf("c1"), state.alokasiDana.map { it.kategoriId })
-        assertEquals(250_000L, state.totalAlokasi) // pengeluaran bulan ini
-    }
-
-    @Test
-    fun `OnRealisasiTipeChange - pendapatan memakai pemasukan per kategori`() =
+    fun `OnDistribusiTipeChange - pendapatan memakai pemasukan per kategori`() =
         runTest(testDispatcher) {
             seedDasar()
 
             val vm = createViewModel()
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
-            vm.onEvent(StatistikEvent.OnAlokasiTabChange(AlokasiMode.REALISASI))
-            vm.onEvent(StatistikEvent.OnRealisasiTipeChange(RealisasiTipe.PENDAPATAN))
+            vm.onEvent(StatistikEvent.OnDistribusiTipeChange(DistribusiTipe.PENDAPATAN))
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             val state = vm.state.value
-            assertEquals(AlokasiMode.REALISASI, state.alokasiMode)
-            assertEquals(RealisasiTipe.PENDAPATAN, state.realisasiTipe)
+            assertEquals(DistribusiTipe.PENDAPATAN, state.distribusiTipe)
             // pemasukan punya kategori sendiri di seedDasar (categoryId null) →
             // tidak ada irisan, total ikut 0
             assertTrue(state.alokasiDana.isEmpty())
             assertEquals(0L, state.totalAlokasi)
 
             // kembali ke pengeluaran → donut expense muncul lagi
-            vm.onEvent(StatistikEvent.OnRealisasiTipeChange(RealisasiTipe.PENGELUARAN))
+            vm.onEvent(StatistikEvent.OnDistribusiTipeChange(DistribusiTipe.PENGELUARAN))
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertEquals(listOf("c1"), vm.state.value.alokasiDana.map { it.kategoriId })
             assertEquals(250_000L, vm.state.value.totalAlokasi)
+        }
+
+    @Test
+    fun `OnDistribusiTipeChange - tidak menyalakan isLoading global`() = runTest(testDispatcher) {
+        seedDasar()
+
+        val vm = createViewModel()
+        awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
+
+        vm.onEvent(StatistikEvent.OnDistribusiTipeChange(DistribusiTipe.PENDAPATAN))
+        assertFalse(vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `restoreSnapshot - snapshot dipakai dan langsung mengisi frame pertama`() =
+        runTest(testDispatcher) {
+            seedDasar()
+
+            val vm1 = createViewModel()
+            awaitSettled(state = { vm1.state.value }, isLoading = { it.isLoading })
+
+            assertEquals(250_000L, StatistikViewModel.lastSnapshot?.totalPengeluaran)
+
+            val vm2 = createViewModel()
+            assertFalse(vm2.state.value.isLoading)
+            assertEquals(250_000L, vm2.state.value.totalPengeluaran)
         }
 
     @Test
@@ -252,11 +263,14 @@ class StatistikViewModelTest {
 
     private fun createViewModel() = StatistikViewModel(
         getCategoryAllocationUseCase = GetCategoryAllocationUseCase(
-            budgetRepository, transactionRepository, categoryRepository,
+            transactionRepository, categoryRepository,
         ),
         getExpenseSummaryUseCase = GetExpenseSummaryUseCase(transactionRepository),
         getSavingsRateUseCase = GetSavingsRateUseCase(transactionRepository),
         getBudgetHealthUseCase = GetBudgetHealthUseCase(budgetRepository, transactionRepository),
+        getCategoryBudgetProgressUseCase = GetCategoryBudgetProgressUseCase(
+            budgetRepository, transactionRepository, categoryRepository,
+        ),
         budgetRepository = budgetRepository,
         transactionRepository = transactionRepository,
     )

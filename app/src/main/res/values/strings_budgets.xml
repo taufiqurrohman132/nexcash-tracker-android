@@ -13,8 +13,8 @@
     <string name="budget_new_limit_title">Batas Anggaran Baru</string>
     <string name="budget_previous_limit">Batas sebelumnya adalah %1$s</string>
     <string name="budget_effective_period_title">Periode Efektif</string>
-    <string name="budget_start_label">MULAI</string>
-    <string name="budget_end_label">BERAKHIR</string>
+    <string name="budget_start_label">Mulai</string>
+    <string name="budget_end_label">Berakhir</string>
     <string name="budget_duration_days">Durasi %1$d Hari</string>
     <string name="budget_recurring_settings_title">Pengaturna Berulang</string>
 
@@ -27,7 +27,7 @@
     <string name="budget_this_category">kategori ini</string>
 
     <!-- Ringkasan perubahan (ChangeSummaryCard) -->
-    <string name="budget_change_summary_title">RINGKASAN PERUBAHAN</string>
+    <string name="budget_change_summary_title">Ringkasan Perubahan</string>
     <string name="budget_old_value_label">Lama</string>
     <string name="budget_new_value_label">Baru</string>
 
@@ -45,7 +45,7 @@
     <!-- Layar edit alokasi banyak kategori (EditPresentageBudgetScreen) -->
     <string name="budget_edit_allocations_title">Edit Anggaran</string>
     <string name="budget_expense_categories_title">Kategori Pengeluaran</string>
-    <string name="budget_active_categories_count">%1$d KATEGORI AKTIF</string>
+    <string name="budget_active_categories_count">%1$d Kategori Aktif</string>
     <string name="budget_allocation_ready">Total alokasi %1$d%% — siap disimpan</string>
     <string name="budget_allocation_invalid_hint">Total alokasi %1$d%% (maks 100%%) • setiap kategori harus lebih dari 0</string>
     <string name="budget_delete_allocation_cd">Hapus Alokasi %1$s</string>

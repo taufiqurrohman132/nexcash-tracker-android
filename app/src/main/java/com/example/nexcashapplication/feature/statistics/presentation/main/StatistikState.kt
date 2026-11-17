@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.feature.statistics.presentation.main.model.AlokasiKategoriUi
+import com.example.nexcashapplication.feature.statistics.presentation.main.model.CategoryBudgetProgressUi
 import java.time.YearMonth
 
 data class StatistikState(
@@ -19,8 +20,8 @@ data class StatistikState(
     val tabunganTrendPercent: Float = 0f,
     val alokasiDana: List<AlokasiKategoriUi> = emptyList(),
     val totalAlokasi: Long = 0,
-    val alokasiMode: AlokasiMode = AlokasiMode.ALOKASI,
-    val realisasiTipe: RealisasiTipe = RealisasiTipe.PENGELUARAN,
+    val distribusiTipe: DistribusiTipe = DistribusiTipe.PENGELUARAN,
+    val categoryBudgets: List<CategoryBudgetProgressUi> = emptyList(),
     val showMonthPicker: Boolean = false,
     /** Gagal memuat statistik; null = tidak ada error. */
     val error: UiText? = null,
@@ -35,11 +36,8 @@ enum class BudgetStatus(@StringRes val labelResId: Int) {
     WASPADA(R.string.stat_status_warning),
     OVER(R.string.stat_status_over),
 }
-enum class AlokasiMode { ALOKASI, REALISASI }
 
 /**
- * Rincian tab "Realisasi" pada kartu Alokasi Dana: donut pengeluaran atau
- * pemasukan per kategori. Tidak dipakai saat mode [AlokasiMode.ALOKASI]
- * (budget hanya ada di kategori pengeluaran).
+ * Tipe transaksi pada kartu Distribusi Transaksi: pengeluaran atau pemasukan.
  */
-enum class RealisasiTipe { PENGELUARAN, PENDAPATAN }
+enum class DistribusiTipe { PENGELUARAN, PENDAPATAN }

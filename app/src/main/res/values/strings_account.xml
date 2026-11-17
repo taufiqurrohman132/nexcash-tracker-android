@@ -9,8 +9,8 @@
     <string name="acct_empty_title">Belum ada akun</string>
     <string name="acct_empty_subtitle">Tambahkan rekening atau e-wallet untuk mulai mencatat aset.</string>
     <string name="acct_total_balance_combined">Total Saldo Gabungan</string>
-    <string name="acct_this_month">BULAN INI</string>
-    <string name="acct_active_assets">ASET AKTIF</string>
+    <string name="acct_this_month">Bulan Ini</string>
+    <string name="acct_active_assets">Aset Aktif</string>
     <string name="acct_active_account_count">%1$d Akun</string>
     <string name="acct_provider_undefined">Tidak ditentukan</string>
 
@@ -23,7 +23,7 @@
     <string name="acct_bottom_sheet_empty">Belum ada akun</string>
     <string name="acct_bottom_sheet_empty_desc">Tambahkan akun atau dompet baru untuk mencatat transaksi</string>
     <string name="acct_see_all">Lihat Semua</string>
-    <string name="acct_asset_settings">PENGATURAN ASET</string>
+    <string name="acct_asset_settings">Pengaturan Aset</string>
     <string name="acct_edit_asset">Ubah Aset</string>
     <string name="acct_delete_this_asset">Hapus Aset Ini</string>
     <string name="acct_total_balance">Total Saldo</string>
@@ -42,7 +42,7 @@
     <string name="acct_name_hint">Gunakan nama yang mudah diingat</string>
     <string name="acct_name_required">Nama aset wajib diisi</string>
     <string name="acct_asset_type">Tipe Aset</string>
-    <string name="acct_locked">TERKUNCI</string>
+    <string name="acct_locked">Terkunci</string>
     <string name="acct_initial_balance">Saldo Awal</string>
     <string name="acct_balance_hint">Saldo saat ini dalam aset tersebut</string>
     <string name="acct_step_last">Langkah Terakhir</string>

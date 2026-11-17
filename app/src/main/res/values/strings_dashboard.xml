@@ -2,8 +2,8 @@
 <resources>
     <!-- BalanceCard -->
     <string name="dash_total_balance_label">Total Saldo Anda</string>
-    <string name="dash_income_label">PEMASUKAN</string>
-    <string name="dash_expense_label">PENGELUARAN</string>
+    <string name="dash_income_label">Pemasukan</string>
+    <string name="dash_expense_label">Pengeluaran</string>
 
     <!-- HeaderSection -->
     <string name="dash_greeting_format">Halo, %1$s</string>

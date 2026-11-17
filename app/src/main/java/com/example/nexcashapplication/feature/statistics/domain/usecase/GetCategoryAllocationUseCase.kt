@@ -1,62 +1,40 @@
 package com.example.nexcashapplication.feature.statistics.domain.usecase
 
-import com.example.nexcashapplication.core.domain.model.Budget
 import com.example.nexcashapplication.core.domain.model.Category
-import com.example.nexcashapplication.core.domain.repository.BudgetRepository
 import com.example.nexcashapplication.core.domain.repository.CategoryRepository
 import com.example.nexcashapplication.core.domain.repository.TransactionRepository
-import com.example.nexcashapplication.feature.statistics.presentation.main.AlokasiMode
-import com.example.nexcashapplication.feature.statistics.presentation.main.RealisasiTipe
+import com.example.nexcashapplication.feature.statistics.presentation.main.DistribusiTipe
 import com.example.nexcashapplication.feature.statistics.presentation.main.model.AlokasiKategoriUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
- * Sumber data donut "Alokasi Dana".
+ * Sumber data donut "Distribusi Transaksi".
  *
- * - [AlokasiMode.ALOKASI] → budget per kategori yang di-set user (budget hanya
- *   ada di kategori pengeluaran).
- * - [AlokasiMode.REALISASI] → aktual per kategori, dipilih lewat [realisasiTipe]:
- *   pengeluaran ([RealisasiTipe.PENGELUARAN]) atau pemasukan
- *   ([RealisasiTipe.PENDAPATAN]).
+ * Mengambil transaksi aktual per kategori berdasarkan [distribusiTipe]:
+ * pengeluaran ([DistribusiTipe.PENGELUARAN]) atau pemasukan ([DistribusiTipe.PENDAPATAN]).
  *
- * Nominal subkategori digulung ke induk akarnya ([rollupToRoot]) supaya
- * sejajar dengan budget yang diset di kategori induk — slice donut selalu
- * kategori induk.
+ * Nominal subkategori digulung ke induk akarnya ([rollupToRoot]) — slice donut
+ * selalu kategori induk.
  */
 class GetCategoryAllocationUseCase @Inject constructor(
-    private val budgetRepository: BudgetRepository,
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
 ) {
-    /**
-     * [budgetsFlow] boleh dikirim dari luar supaya query `getBudgetsByMonth`
-     * tidak dijalankan dua kali (use case ini + [GetBudgetHealthUseCase] pada
-     * combine yang sama di StatistikViewModel).
-     */
     operator fun invoke(
         monthStart: Long,
         monthEnd: Long,
-        alocationMode: AlokasiMode,
-        realisasiTipe: RealisasiTipe = RealisasiTipe.PENGELUARAN,
-        budgetsFlow: Flow<List<Budget>> = budgetRepository.getBudgetsByMonth(monthStart, monthEnd),
+        distribusiTipe: DistribusiTipe = DistribusiTipe.PENGELUARAN,
     ): Flow<List<AlokasiKategoriUi>> {
-        val amountsFlow = when (alocationMode) {
-            AlokasiMode.ALOKASI -> budgetsFlow.map { budgets ->
-                budgets.associate { budget -> budget.categoryId to budget.amount }
-            }
+        val amountsFlow = when (distribusiTipe) {
+            DistribusiTipe.PENGELUARAN ->
+                transactionRepository.getExpenseByCategoryByMonth(monthStart, monthEnd)
 
-            AlokasiMode.REALISASI -> when (realisasiTipe) {
-                RealisasiTipe.PENGELUARAN ->
-                    transactionRepository.getExpenseByCategoryByMonth(monthStart, monthEnd)
-
-                RealisasiTipe.PENDAPATAN ->
-                    transactionRepository.getIncomeByCategoryByMonth(monthStart, monthEnd)
-            }
+            DistribusiTipe.PENDAPATAN ->
+                transactionRepository.getIncomeByCategoryByMonth(monthStart, monthEnd)
         }
 
         return combine(

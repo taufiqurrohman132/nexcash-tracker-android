@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tombol dialog generik -->
-    <string name="common_ok">OK</string>
+    <string name="common_ok">Ok</string>
     <string name="common_cancel">Batal</string>
 
     <!-- MonthPicker -->

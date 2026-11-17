@@ -15,9 +15,10 @@ import com.example.nexcashapplication.feature.statistics.domain.model.ExpenseSum
 import com.example.nexcashapplication.feature.statistics.domain.model.SavingsRate
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetBudgetHealthUseCase
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetCategoryAllocationUseCase
+import com.example.nexcashapplication.feature.statistics.domain.usecase.GetCategoryBudgetProgressUseCase
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetExpenseSummaryUseCase
 import com.example.nexcashapplication.feature.statistics.domain.usecase.GetSavingsRateUseCase
-import com.example.nexcashapplication.feature.statistics.presentation.main.model.AlokasiKategoriUi
+import com.example.nexcashapplication.feature.statistics.presentation.main.model.CategoryBudgetProgressUi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +30,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import javax.inject.Inject
@@ -46,27 +47,53 @@ private const val TAG = "StatistikVm"
  */
 
 /**
- * Statistik bulanan: alokasi donut (budget/realisasi), total pengeluaran +
+ * Statistik bulanan: distribusi transaksi (pengeluaran/pemasukan), total pengeluaran +
  * tren, sisa anggaran, dan tingkat tabungan. Semua data ikut [selectedPeriod]
- * & [alokasiMode] lewat `flatMapLatest` — ganti bulan/tab langsung reload.
- *
- * State `sisaAnggaran`/`statusAnggaran`/`tingkatTabungan`/`tabunganTrendPercent`/
- * `totalAlokasi` dulunya tidak pernah diisi (kartu selalu angka default).
+ * & [distribusiTipe] lewat `flatMapLatest` — ganti bulan/tipe langsung reload.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class StatistikViewModel @Inject constructor(
     private val getCategoryAllocationUseCase: GetCategoryAllocationUseCase,
     private val getExpenseSummaryUseCase: GetExpenseSummaryUseCase,
     private val getSavingsRateUseCase: GetSavingsRateUseCase,
     private val getBudgetHealthUseCase: GetBudgetHealthUseCase,
+    private val getCategoryBudgetProgressUseCase: GetCategoryBudgetProgressUseCase,
     private val budgetRepository: BudgetRepository,
     private val transactionRepository: TransactionRepository,
 ) : BaseViewModel<StatistikState, StatistikEvent, StatistikEffect>(
     StatistikState(),
 ) {
     private val selectedPeriod = MutableStateFlow(YearMonth.now())
-    private val alokasiMode = MutableStateFlow(AlokasiMode.ALOKASI)
-    private val realisasiTipe = MutableStateFlow(RealisasiTipe.PENGELUARAN)
+    private val distribusiTipe = MutableStateFlow(DistribusiTipe.PENGELUARAN)
+
+    private val budgets = selectedPeriod
+            .flatMapLatest { ym ->
+                budgetRepository.getBudgetsByMonth(
+                    ym.toStartOfMonthMillis(),
+                    ym.toEndOfMonthMillis(),
+                )
+            }
+            .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    private val expenseThisMonth = selectedPeriod
+            .flatMapLatest { ym ->
+                transactionRepository.getTotalExpenseByMonth(
+                    ym.toStartOfMonthMillis(),
+                    ym.toEndOfMonthMillis(),
+                )
+            }
+            .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    private val expenseByCategory = selectedPeriod
+            .flatMapLatest { ym ->
+                transactionRepository.getExpenseByCategoryByMonth(
+                    ym.toStartOfMonthMillis(),
+                    ym.toEndOfMonthMillis(),
+                )
+            }
+            .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
 
     // Fase 0 (diagnostik): kapan VM dibuat & kapan data pertama sampai —
     // tag StatistikVm supaya bisa disaring: adb logcat -s StatistikVm
@@ -76,58 +103,33 @@ class StatistikViewModel @Inject constructor(
     init {
         Log.d(TAG, "VM dibuat ulang (bulan=${state.value.selectedMonth})")
         restoreSnapshot()
-        observeStatistics()
+        observerStatistic()
     }
 
     /**
      * Suntik data lama biar frame pertama tidak kartu Rp 0 — dan sinkronkan
-     * juga flow bulan/tab/mode supaya query pertama sudah memakai bulan yang
-     * sama dengan yang tampil (kalau tidak, ada satu putaran query bulan default
-     * yang langsung dibuang).
+     * juga flow bulan/tipe supaya query pertama sudah memakai bulan yang
+     * sama dengan yang tampil.
      */
     private fun restoreSnapshot() {
         val cached = lastSnapshot ?: return
 
         selectedPeriod.value = cached.selectedMonth
-        alokasiMode.value = cached.alokasiMode
-        realisasiTipe.value = cached.realisasiTipe
+        distribusiTipe.value = cached.distribusiTipe
         updateState {
-            if (cached.alokasiDana.isEmpty()) {
-                // belum pernah ada data → tetap tampilkan indikator loading
-                StatistikState(
-                    selectedMonth = cached.selectedMonth,
-                    alokasiMode = cached.alokasiMode,
-                    realisasiTipe = cached.realisasiTipe,
-                    isLoading = true,
-                )
-            } else {
-                cached.copy(isLoading = false)
-            }
+            cached.copy(isLoading = false)
         }
         Log.d(TAG, "snapshot dipakai → frame pertama langsung terisi")
     }
 
     override fun onEvent(event: StatistikEvent) {
         when (event) {
-            is StatistikEvent.OnAlokasiTabChange -> {
-                alokasiMode.value = event.mode
+            is StatistikEvent.OnDistribusiTipeChange -> {
+                distribusiTipe.value = event.tipe
 
                 updateState {
                     it.copy(
-                        alokasiMode = event.mode,
-                        // ganti tab alokasi = query baru (budget ↔ aktual)
-                        isLoading = true,
-                    )
-                }
-            }
-
-            is StatistikEvent.OnRealisasiTipeChange -> {
-                realisasiTipe.value = event.tipe
-
-                updateState {
-                    it.copy(
-                        realisasiTipe = event.tipe,
-                        isLoading = true,
+                        distribusiTipe = event.tipe,
                     )
                 }
             }
@@ -168,95 +170,84 @@ class StatistikViewModel @Inject constructor(
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeStatistics() {
-        combine(
-            selectedPeriod,
-            alokasiMode,
-            realisasiTipe,
-        ) { yearMonth, mode, tipe -> Triple(yearMonth, mode, tipe) }
-                .flatMapLatest { (yearMonth, mode, tipe) ->
-                    val monthStart = yearMonth.toStartOfMonthMillis()
-                    val monthEnd = yearMonth.toEndOfMonthMillis()
 
-                    // Dua query dipakai oleh dua use case (budget & total
-                    // pengeluaran) — dibagikan lewat stateIn supaya Room hanya
-                    // menjalankannya sekali, bukan dua kali per emisi.
-                    // WhileSubscribed: begitu ganti bulan/mode, collector lama
-                    // berhenti dan query ikut mati.
-                    val budgets = budgetRepository.getBudgetsByMonth(monthStart, monthEnd)
-                            .stateIn(
-                                viewModelScope,
-                                SharingStarted.WhileSubscribed(SHARE_TIMEOUT_MS),
-                                emptyList(),
-                            )
-                    val expenseThisMonth = transactionRepository
-                            .getTotalExpenseByMonth(monthStart, monthEnd)
-                            .stateIn(
-                                viewModelScope,
-                                SharingStarted.WhileSubscribed(SHARE_TIMEOUT_MS),
-                                0L,
-                            )
-
+    private fun observerStatistic() {
+        // Pipeline 1: data bulanan
+        selectedPeriod
+                .flatMapLatest { ym ->
+                    val start = ym.toStartOfMonthMillis()
+                    val end = ym.toEndOfMonthMillis()
                     combine(
-                        getCategoryAllocationUseCase(
-                            monthStart,
-                            monthEnd,
-                            mode,
-                            tipe,
-                            budgetsFlow = budgets,
-                        ),
-                        getExpenseSummaryUseCase(yearMonth, currentTotalFlow = expenseThisMonth),
-                        getSavingsRateUseCase(yearMonth),
+                        getExpenseSummaryUseCase(ym, currentTotalFlow = expenseThisMonth),
+                        getSavingsRateUseCase(ym),
                         getBudgetHealthUseCase(
-                            yearMonth,
+                            ym,
                             budgetsFlow = budgets,
                             expenseFlow = expenseThisMonth,
                         ),
-                    ) { alokasi, expense, savings, budget ->
-                        StatisticsData(alokasi, expense, savings, budget)
+                        getCategoryBudgetProgressUseCase(start, end, budgets, expenseByCategory),
+                    ) { expense, savings, budget, categoryBudgets ->
+                        MonthStatistic(expense, savings, budget, categoryBudgets)
                     }
                 }
-                // transform `combine` di atas walau ringan ikut pindah ke
-                // background supaya main thread bebas selama animasi pindah tab
                 .flowOn(Dispatchers.Default)
                 .onEach { data ->
-                    if (!firstDataLogged) {
-                        firstDataLogged = true
-                        Log.d(
-                            TAG,
-                            "data pertama bulan=${state.value.selectedMonth} setelah " +
-                                    "${SystemClock.uptimeMillis() - createdAt} ms",
-                        )
-                    }
-
                     updateState {
                         it.copy(
-                            alokasiDana = data.alokasi,
-                            totalAlokasi = data.alokasi.sumOf { item -> item.nominal },
                             totalPengeluaran = data.expense.total,
                             pengeluaranTrendPercent = data.expense.percentChangeFromLastMonth,
                             tingkatTabungan = data.savings.rate,
                             tabunganTrendPercent = data.savings.trendPercent,
-                            sisaAnggaran = if (data.budget.totalBudget > 0L) {
-                                data.budget.sisa
-                            } else {
-                                0L
-                            },
+                            sisaAnggaran = if (data.budget.totalBudget > 0L) data.budget.sisa else 0L,
                             statusAnggaran = data.budget.toStatus(),
+                            categoryBudgets = data.categoryBudgets,
                             isLoading = false,
                             error = null,
                         )
                     }
                     lastSnapshot = state.value
                 }
-                // Wajib: tanpa catch kegagalan Room bocor ke viewModelScope = crash.
-                // Gagal baca menghentikan indikator dan mengisi error; ringkasan lama
-                // tidak dibuang supaya layar tetap menampilkan angka tervalid.
                 .catch { e ->
                     Log.e(TAG, "gagal memuat statistik", e)
                     updateState {
-                        it.copy(isLoading = false, error = e.toUiText(R.string.stat_load_failed))
+                        it.copy(
+                            isLoading = false,
+                            error = e.toUiText(R.string.stat_load_failed),
+                        )
+                    }
+                }
+                .launchIn(viewModelScope)
+
+        // Pipeline 2: distribusi transaksi (bulan + tipe)
+        combine(selectedPeriod, distribusiTipe) { ym, tipe ->
+            ym to tipe
+        }
+                .flatMapLatest { (ym, tipe) ->
+                    getCategoryAllocationUseCase(
+                        ym.toStartOfMonthMillis(),
+                        ym.toEndOfMonthMillis(),
+                        tipe,
+                    )
+                }
+                .flowOn(Dispatchers.Default)
+                .onEach { alokasi ->
+                    updateState {
+                        it.copy(
+                            alokasiDana = alokasi,
+                            totalAlokasi = alokasi.sumOf { item -> item.nominal },
+                            isLoading = false,
+                            error = null,
+                        )
+                    }
+                    lastSnapshot = state.value
+                }
+                .catch { e ->
+                    Log.e(TAG, "gagal memuat alokasi", e)
+                    updateState {
+                        it.copy(
+                            isLoading = false,
+                            error = e.toUiText(R.string.stat_load_failed),
+                        )
                     }
                 }
                 .launchIn(viewModelScope)
@@ -286,9 +277,9 @@ class StatistikViewModel @Inject constructor(
     }
 }
 
-private data class StatisticsData(
-    val alokasi: List<AlokasiKategoriUi>,
+private data class MonthStatistic(
     val expense: ExpenseSummary,
     val savings: SavingsRate,
     val budget: BudgetHealth,
+    val categoryBudgets: List<CategoryBudgetProgressUi>,
 )

@@ -8,9 +8,9 @@
     <string name="stat_savings_rate_title">Tingkat Tabungan</string>
 
     <!-- Badge status anggaran (BudgetStatus) -->
-    <string name="stat_status_safe">AMAN</string>
-    <string name="stat_status_warning">WASPADA</string>
-    <string name="stat_status_over">OVER</string>
+    <string name="stat_status_safe">Aman</string>
+    <string name="stat_status_warning">Waspada</string>
+    <string name="stat_status_over">Over</string>
 
     <!-- Kartu Alokasi Dana -->
     <string name="stat_allocation_title">Alokasi Dana</string>
@@ -27,11 +27,22 @@
 
     <!-- Kartu Tindakan Cepat -->
     <string name="stat_quick_actions">Tindakan Cepat</string>
-    <string name="stat_help">bantuan</string>
+    <string name="stat_help">Bantuan</string>
     <string name="stat_edit_allocation">Ubah Alokasi Dana</string>
     <string name="stat_edit_allocation_desc">Sesuaikan target anggaranmu agar finansial tetap sehat.</string>
 
     <!-- Kartu Total Pengeluaran -->
     <string name="stat_total_expense">Total Pengeluaran</string>
     <string name="stat_load_failed">Gagal memuat statistik</string>
+
+    <!-- Evaluasi Anggaran & Distribusi Baru -->
+    <string name="stat_distribution_title">Distribusi Transaksi</string>
+    <string name="stat_budget_eval_title">Evaluasi Anggaran</string>
+    <string name="stat_budget_eval_desc">Realisasi pengeluaran terhadap batas anggaran tiap kategori</string>
+    <string name="stat_budget_empty_title">Belum ada anggaran</string>
+    <string name="stat_budget_empty_desc">Tentukan batas pengeluaran kategori untuk memantau keuangan Anda</string>
+    <string name="stat_manage_budget">Atur Anggaran Kategori</string>
+    <string name="stat_spent_label">Terpakai</string>
+    <string name="stat_remaining_label">Sisa</string>
+    <string name="stat_over_label">Lebih</string>
 </resources>

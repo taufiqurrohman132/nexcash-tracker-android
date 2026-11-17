@@ -1,17 +1,14 @@
 package com.example.nexcashapplication.feature.statistics.presentation.main
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,11 +28,10 @@ import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -62,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppEmptyState
+import com.example.nexcashapplication.core.component.IconRounded
 import com.example.nexcashapplication.core.component.MonthNavigator
 import com.example.nexcashapplication.core.component.MonthPicker
 import com.example.nexcashapplication.core.component.donutchart.DonutSlice
@@ -71,12 +68,15 @@ import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.extension.formatDecimal2
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.navigations.Route
+import com.example.nexcashapplication.feature.category.presentation.addnew.constant.CategoryIcons
 import com.example.nexcashapplication.feature.common.extentions.toColor
 import com.example.nexcashapplication.feature.statistics.presentation.main.model.AlokasiKategoriUi
+import com.example.nexcashapplication.feature.statistics.presentation.main.model.CategoryBudgetProgressUi
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.SegmentedTypeToggle
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.model.ToggleOption
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 import com.example.nexcashapplication.ui.theme.income
+import com.example.nexcashapplication.ui.theme.warning
 import java.time.YearMonth
 
 @Composable
@@ -152,53 +152,44 @@ fun StatistikContent(
                 )
             }
 
-            if (state.isLoading && state.alokasiDana.isEmpty()) {
-                // Frame pertama tanpa cache (atau belum pernah ada data):
-                // area kosong dulu, bukan kartu Rp 0 + donut kosong.
-                // Kalau masih ada data lama, kartu lama tetap tampil supaya
-                // tidak berkedip saat ganti bulan/tab.
-                Spacer(
-                    modifier = Modifier
-                            .fillMaxWidth()
-                            .height(360.dp),
+            TotalPengeluaranCard(state.totalPengeluaran, state.pengeluaranTrendPercent)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SummaryStatCard(
+                    title = stringResource(R.string.stat_remaining_budget),
+                    value = state.sisaAnggaran.formatCompact(),
+                    badge = stringResource(state.statusAnggaran.labelResId),
+                    icon = Icons.Outlined.ShoppingBag,
+                    modifier = Modifier.weight(1f),
                 )
-            } else {
-                TotalPengeluaranCard(state.totalPengeluaran, state.pengeluaranTrendPercent)
-
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SummaryStatCard(
-                        title = stringResource(R.string.stat_remaining_budget),
-                        value = state.sisaAnggaran.formatCompact(),
-                        badge = stringResource(state.statusAnggaran.labelResId),
-                        icon = Icons.Outlined.ShoppingBag,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SummaryStatCard(
-                        title = stringResource(R.string.stat_savings_rate_title),
-                        value = String.format(
-                            LocalLocale.current.platformLocale,
-                            "%.1f%%",
-                            state.tingkatTabungan,
-                        ),
-                        badge = String.format(
-                            LocalLocale.current.platformLocale,
-                            "%+.1f%%",
-                            state.tabunganTrendPercent,
-                        ),
-                        icon = Icons.Outlined.TrendingUp,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                AlokasiDanaCard(
-                    total = state.totalAlokasi,
-                    items = state.alokasiDana,
-                    mode = state.alokasiMode,
-                    realisasiTipe = state.realisasiTipe,
-                    onTabChange = { onEvent(StatistikEvent.OnAlokasiTabChange(it)) },
-                    onTipeChange = { onEvent(StatistikEvent.OnRealisasiTipeChange(it)) },
+                SummaryStatCard(
+                    title = stringResource(R.string.stat_savings_rate_title),
+                    value = String.format(
+                        LocalLocale.current.platformLocale,
+                        "%.1f%%",
+                        state.tingkatTabungan,
+                    ),
+                    badge = String.format(
+                        LocalLocale.current.platformLocale,
+                        "%+.1f%%",
+                        state.tabunganTrendPercent,
+                    ),
+                    icon = Icons.Outlined.TrendingUp,
+                    modifier = Modifier.weight(1f),
                 )
             }
+
+            DistribusiTransaksiCard(
+                total = state.totalAlokasi,
+                items = state.alokasiDana,
+                distribusiTipe = state.distribusiTipe,
+                onTipeChange = { onEvent(StatistikEvent.OnDistribusiTipeChange(it)) },
+            )
+
+            EvaluasiAnggaranSection(
+                items = state.categoryBudgets,
+                onAturAnggaranClick = { onEvent(StatistikEvent.OnUbahAlokasiClick) },
+            )
 
             TindakanCepatCard(onClick = { onEvent(StatistikEvent.OnUbahAlokasiClick) })
 
@@ -231,13 +222,11 @@ private fun MonthNavigatorPreview() {
 }
 
 @Composable
-fun AlokasiDanaCard(
+fun DistribusiTransaksiCard(
     total: Long,
     items: List<AlokasiKategoriUi>,
-    mode: AlokasiMode,
-    realisasiTipe: RealisasiTipe,
-    onTabChange: (AlokasiMode) -> Unit,
-    onTipeChange: (RealisasiTipe) -> Unit,
+    distribusiTipe: DistribusiTipe,
+    onTipeChange: (DistribusiTipe) -> Unit,
 ) {
     Column(
         Modifier
@@ -256,91 +245,47 @@ fun AlokasiDanaCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(
-                    stringResource(R.string.stat_allocation_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    stringResource(R.string.stat_distribution_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
-                val basis = when {
-                    mode == AlokasiMode.ALOKASI -> stringResource(R.string.stat_basis_target)
-                    realisasiTipe == RealisasiTipe.PENGELUARAN ->
-                        stringResource(R.string.stat_basis_actual_expense)
-
-                    else -> stringResource(R.string.stat_basis_actual_income)
+                val basis = if (distribusiTipe == DistribusiTipe.PENGELUARAN) {
+                    stringResource(R.string.stat_tipe_expense)
+                } else {
+                    stringResource(R.string.stat_tipe_income)
                 }
                 Text(
-                    text = stringResource(
-                        R.string.stat_basis_value_format,
-                        basis,
-                        total.formatCurrency(),
-                    ),
+                    text = "$basis: ${total.formatCurrency()}",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
         Spacer(Modifier.height(12.dp))
 
-
         SegmentedTypeToggle(
-            selected = mode,
+            selected = distribusiTipe,
             options = listOf(
                 ToggleOption(
-                    value = AlokasiMode.ALOKASI,
-                    label = stringResource(R.string.stat_tab_allocation),
+                    value = DistribusiTipe.PENGELUARAN,
+                    label = stringResource(R.string.stat_tipe_expense),
                 ),
                 ToggleOption(
-                    value = AlokasiMode.REALISASI,
-                    label = stringResource(R.string.stat_tab_actual),
+                    value = DistribusiTipe.PENDAPATAN,
+                    label = stringResource(R.string.stat_tipe_income),
                 ),
-
-                ),
-            onSelect = onTabChange,
+            ),
+            onSelect = onTipeChange,
         )
-
-
-        // Tab sekunder hanya relevan di Realisasi — budget (Alokasi) memang
-        // cuma ada di kategori pengeluaran. Kemunculannya di-slide vertikal
-        // (expand/shrink) supaya kartu tidak "loncat" tingginya.
-        AnimatedVisibility(
-            visible = mode == AlokasiMode.REALISASI,
-            enter = expandVertically(animationSpec = tween(250)) + fadeIn(tween(250)),
-            exit = shrinkVertically(animationSpec = tween(250)) + fadeOut(tween(250)),
-        ) {
-            Column {
-                Spacer(Modifier.height(8.dp))
-
-                val tipeOptions = listOf(
-                    RealisasiTipe.PENGELUARAN to stringResource(R.string.stat_tipe_expense),
-                    RealisasiTipe.PENDAPATAN to stringResource(R.string.stat_tipe_income),
-                )
-                SecondaryTabRow(
-                    selectedTabIndex = tipeOptions.indexOfFirst { it.first == realisasiTipe },
-                    modifier = Modifier.fillMaxWidth(),
-                    // tanpa garis pemisah bawah — kartu sudah punya paddingnya sendiri
-                    divider = {},
-                ) {
-                    tipeOptions.forEach { (value, label) ->
-                        Tab(
-                            selected = realisasiTipe == value,
-                            onClick = { onTipeChange(value) },
-                            text = { Text(label) },
-                        )
-                    }
-                }
-            }
-        }
 
         Spacer(Modifier.height(16.dp))
 
-        // Ganti tab (Alokasi/Realisasi maupun Pengeluaran/Pendapatan) tidak
-        // langsung loncat: konten baru slide naik dari bawah, konten lama
-        // slide ke atas — keduanya membawa fade supaya terasa seperti
-        // "visibility yang digeser vertikal", bukan dissolve.
-        // Memastikan slices diperbarui setiap kali data items berubah.
-        // Di-key per target tab supaya tiap pane punya slices-nya sendiri.
-        val slices = remember(items, mode, realisasiTipe) {
-            items.mapIndexed { index, item ->
+        val slices = remember(items, distribusiTipe) {
+            items.map { item ->
                 DonutSlice(
                     label = item.nama,
                     value = item.persentase,
@@ -368,15 +313,13 @@ fun AlokasiDanaCard(
                 Spacer(Modifier.height(16.dp))
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // chunked tiap recomposition = alokasi list baru; ingat hasilnya
-                    val rows = remember(items, mode, realisasiTipe) { items.chunked(2) }
+                    val rows = remember(items, distribusiTipe) { items.chunked(2) }
                     rows.forEach { rowItems ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             rowItems.forEach { item ->
-                                // weight(1f) → tiap sel dapat (lebar - jarak) / 2 → kolom seimbang
                                 LegendItem(item, Modifier.weight(1f))
                             }
                         }
@@ -384,7 +327,157 @@ fun AlokasiDanaCard(
                 }
             }
         }
+    }
+}
 
+@Composable
+fun EvaluasiAnggaranSection(
+    items: List<CategoryBudgetProgressUi>,
+    onAturAnggaranClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+                .shadow(
+                    elevation = 4.dp,
+                    shape = RoundedCornerShape(16.dp),
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                )
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.stat_budget_eval_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                )
+                Text(
+                    text = stringResource(R.string.stat_budget_eval_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        if (items.isEmpty()) {
+            AppEmptyState(
+                icon = Icons.Default.AccountBalanceWallet,
+                title = stringResource(R.string.stat_budget_empty_title),
+                description = stringResource(R.string.stat_budget_empty_desc),
+                isCompact = true,
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                items.forEach { item ->
+                    CategoryBudgetProgressItem(item = item)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryBudgetProgressItem(
+    item: CategoryBudgetProgressUi,
+    modifier: Modifier = Modifier,
+) {
+    val categoryIcon = remember(item.categoryIconId) {
+        CategoryIcons.fromId(item.categoryIconId).icon
+    }
+    val categoryColor = remember(item.categoryColorHex) {
+        item.categoryColorHex.toColor()
+    }
+    val progressColor = when {
+        item.isOverBudget -> MaterialTheme.colorScheme.error
+        item.usedPercent >= 80f -> MaterialTheme.colorScheme.warning
+        else -> MaterialTheme.colorScheme.income
+    }
+    val statusText = when {
+        item.isOverBudget -> stringResource(R.string.stat_status_over)
+        item.usedPercent >= 80f -> stringResource(R.string.stat_status_warning)
+        else -> stringResource(R.string.stat_status_safe)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                IconRounded(
+                    imageVector = categoryIcon,
+                    iconColor = categoryColor,
+                    backgroundColor = categoryColor.copy(alpha = 0.15f),
+                    size = 32.dp,
+                )
+                Text(
+                    text = item.categoryName,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
+
+            Surface(
+                color = progressColor.copy(alpha = 0.12f),
+                shape = CircleShape,
+            ) {
+                Text(
+                    text = statusText,
+                    color = progressColor,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+
+        LinearProgressIndicator(
+            progress = { (item.usedPercent / 100f).coerceIn(0f, 1f) },
+            modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+            color = progressColor,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "${stringResource(R.string.stat_spent_label)} ${item.spentAmount.formatCurrency()} / ${item.budgetAmount.formatCurrency()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = if (item.isOverBudget) {
+                    "${stringResource(R.string.stat_over_label)} ${(-item.remainingAmount).formatCurrency()}"
+                } else {
+                    "${stringResource(R.string.stat_remaining_label)} ${item.remainingAmount.formatCurrency()}"
+                },
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color = if (item.isOverBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 
@@ -393,12 +486,13 @@ private fun LegendItem(item: AlokasiKategoriUi, modifier: Modifier = Modifier) {
     // parse warna hex tiap recomposition = buang-buang; warna ikut item saja
     val dotColor = remember(item.colorHex) { item.colorHex.toColor() }
     Row(
-        modifier = modifier, verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
-                    .height(16.dp)
-                    .width(20.dp)
+                    .fillMaxHeight()
+                    .width(8.dp)
                     .background(dotColor, CircleShape),
         )
         Spacer(Modifier.width(6.dp))
@@ -413,7 +507,11 @@ private fun LegendItem(item: AlokasiKategoriUi, modifier: Modifier = Modifier) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(item.persentase.formatDecimal2(), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    item.persentase.formatDecimal2(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = dotColor,
+                )
             }
             Text(
                 text = item.nominal.formatCurrency(),
@@ -477,7 +575,10 @@ fun TindakanCepatCard(onClick: () -> Unit) {
 
                 Spacer(Modifier.width(12.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
                     Text(
                         text = stringResource(R.string.stat_edit_allocation),
                         fontWeight = FontWeight.SemiBold,
@@ -512,7 +613,7 @@ fun SummaryStatCard(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -555,7 +656,7 @@ fun SummaryStatCard(
 @Composable
 fun TotalPengeluaranCard(totalPengeluaran: Long, deltaPercent: Float) {
     Surface(
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -568,7 +669,7 @@ fun TotalPengeluaranCard(totalPengeluaran: Long, deltaPercent: Float) {
                     modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surface),
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -580,8 +681,8 @@ fun TotalPengeluaranCard(totalPengeluaran: Long, deltaPercent: Float) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // tren pengeluaran: naik = error (merah), turun = income/hijau, datar = onSurfaceVariant
                     val trendColor = when {
-                        deltaPercent > 0f -> MaterialTheme.colorScheme.error
-                        deltaPercent < 0f -> MaterialTheme.colorScheme.income
+                        deltaPercent > 0f -> Color.Green
+                        deltaPercent < 0f -> Color.Red
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     Icon(
@@ -659,9 +760,33 @@ fun StatistikContentPreview() {
                 statusAnggaran = BudgetStatus.AMAN,
                 tingkatTabungan = 38.5f,
                 tabunganTrendPercent = 5.2f,
-                alokasiMode = AlokasiMode.ALOKASI,
+                distribusiTipe = DistribusiTipe.PENGELUARAN,
                 totalAlokasi = 4_000_000,
                 alokasiDana = dummyListAlokasi,
+                categoryBudgets = listOf(
+                    CategoryBudgetProgressUi(
+                        categoryId = "1",
+                        categoryName = "Makanan",
+                        categoryIconId = "restaurant",
+                        categoryColorHex = "#FF6B6B",
+                        budgetAmount = 1_500_000,
+                        spentAmount = 850_000,
+                        remainingAmount = 650_000,
+                        usedPercent = 56.6f,
+                        isOverBudget = false,
+                    ),
+                    CategoryBudgetProgressUi(
+                        categoryId = "2",
+                        categoryName = "Transportasi",
+                        categoryIconId = "car",
+                        categoryColorHex = "#4ECDC4",
+                        budgetAmount = 1_000_000,
+                        spentAmount = 900_000,
+                        remainingAmount = 100_000,
+                        usedPercent = 90f,
+                        isOverBudget = false,
+                    ),
+                ),
             ),
             onEvent = {},
         )
@@ -680,8 +805,7 @@ fun StatistikContentOverPreview() {
                 statusAnggaran = BudgetStatus.OVER,
                 tingkatTabungan = 8.0f,
                 tabunganTrendPercent = -15.0f,
-                alokasiMode = AlokasiMode.REALISASI,
-                realisasiTipe = RealisasiTipe.PENGELUARAN,
+                distribusiTipe = DistribusiTipe.PENGELUARAN,
                 totalAlokasi = 4_000_000,
                 alokasiDana = listOf(
                     AlokasiKategoriUi("1", "Makanan", 50f, 2_600_000, "#FF6B6B"),
@@ -701,6 +825,40 @@ fun StatistikContentLoadingPreview() {
         StatistikContent(
             state = StatistikState(isLoading = true),
             onEvent = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Atur Anggaran")
+@Composable
+private fun EvaluasiAnggaranSectionPreview() {
+    NexCashApplicationTheme {
+        EvaluasiAnggaranSection(
+            items = listOf(
+                CategoryBudgetProgressUi(
+                    categoryId = "1",
+                    categoryName = "Makanan",
+                    categoryIconId = "restaurant",
+                    categoryColorHex = "#FF6B6B",
+                    budgetAmount = 1_500_000,
+                    spentAmount = 1400_000,
+                    remainingAmount = 1100_000,
+                    usedPercent = 1.5f,
+                    isOverBudget = false,
+                ),
+                CategoryBudgetProgressUi(
+                    categoryId = "2",
+                    categoryName = "Makanan",
+                    categoryIconId = "restaurant",
+                    categoryColorHex = "#FF6B6B",
+                    budgetAmount = 1_500_000,
+                    spentAmount = 1400_000,
+                    remainingAmount = 1100_000,
+                    usedPercent = 1.5f,
+                    isOverBudget = false,
+                ),
+            ),
+            onAturAnggaranClick = {},
         )
     }
 }
