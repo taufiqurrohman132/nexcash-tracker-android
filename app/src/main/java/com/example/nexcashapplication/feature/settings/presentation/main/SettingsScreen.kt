@@ -161,7 +161,7 @@ fun SettingsContent(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.background,
                 ),
             )
         },
@@ -178,51 +178,40 @@ fun SettingsContent(
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ) {
                 Column(
-                    modifier = Modifier.border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(16.dp),
-                    )
-                ){
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(16.dp),
+                        ),
+                ) {
 
                     SettingsItem(
                         icon = Icons.Outlined.Language,
                         title = stringResource(R.string.settings_language),
+                        subtitle = stringResource(AppLanguage.fromCode(state.language).nameResId),
                         onClick = {
                             onEvent(SettingsEvent.OnMenuItemClick(SettingsDestinations.BAHASA))
-                        },
-                        content = {
-                            Text(
-                                text = stringResource(
-                                    R.string.settings_language_format,
-                                    stringResource(AppLanguage.fromCode(state.language).nameResId),
-                                ),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         },
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
+                    val currency = AppCurrency.fromCode(state.currency)
                     SettingsItem(
                         icon = Icons.Outlined.CurrencyExchange,
                         title = stringResource(R.string.settings_currency),
+                        subtitle = stringResource(
+                            R.string.settings_currency_format,
+                            stringResource(currency.displayNameRes),
+                            currency.code,
+                        ),
                         onClick = {
                             onEvent(SettingsEvent.OnMenuItemClick(SettingsDestinations.MATA_UANG))
-                        },
-                        content = {
-                            val currency = AppCurrency.fromCode(state.currency)
-                            Text(
-                                text = stringResource(
-                                    R.string.settings_currency_format,
-                                    stringResource(currency.displayNameRes),
-                                    currency.code,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         },
                     )
                     HorizontalDivider(
@@ -268,12 +257,16 @@ fun SettingsContent(
 
                 ) {
                 Column(
-                    modifier = Modifier.border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(16.dp),
-                    )
-                ){
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(16.dp),
+                        ),
+                ) {
                     SettingsItem(
                         icon = Icons.Outlined.Category,
                         title = stringResource(R.string.settings_category),

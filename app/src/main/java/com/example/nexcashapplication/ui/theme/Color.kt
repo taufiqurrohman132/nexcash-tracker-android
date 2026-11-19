@@ -24,7 +24,7 @@ val InfoCyan = Color(0xFF00C9E0)
 // ===============================
 // Neutral / Gray Scale
 // ===============================
-val BackgroundLight = Color(0xFFFFFFFF)
+val BackgroundLight = Color(0xFFF8F9FA)
 val SurfaceWhite = Color(0xFFFFFFFF)
 val BorderGray = Color(0xFFE5E7EB)
 
@@ -58,7 +58,7 @@ val md_theme_light_error = Color(0xFFEF4444)
 val md_theme_light_errorContainer = Color(0xFFFDE2E2)
 val md_theme_light_onError = Color(0xFFFFFFFF)
 val md_theme_light_onErrorContainer = Color(0xFF7F1D1D)
-val md_theme_light_background = Color(0xFFFFFFFF)
+val md_theme_light_background = Color(0xFFF8F9FA)
 val md_theme_light_onBackground = Color(0xFF111827)
 val md_theme_light_surface = Color(0xFFFFFFFF)
 val md_theme_light_onSurface = Color(0xFF111827)
