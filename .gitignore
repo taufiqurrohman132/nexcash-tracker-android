@@ -3,6 +3,12 @@
 /local.properties
 .agents/
 
+# Fastlane build & test artifacts
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+
 # File IDE machine-specific; file .idea yang sudah ter-track tetap ikut repo.
 /.idea
 /.kotlin
@@ -11,6 +17,3 @@
 /captures
 .externalNativeBuild
 .cxx
-local.properties
-.agents/
-
