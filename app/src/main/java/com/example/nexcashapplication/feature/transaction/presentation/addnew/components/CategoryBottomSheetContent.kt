@@ -55,6 +55,7 @@ import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 
 @Composable
 fun CategoryBottomSheetContent(
+    isSubCategorized: (categoryId: String) -> Boolean = { false },
     parentCategories: List<TransactionCategoryItemModel>,
     subCategories: List<TransactionCategoryItemModel>,
     selectedParentId: String? = null,
@@ -116,6 +117,7 @@ fun CategoryBottomSheetContent(
                             onClick = {
                                 onCategorySelected(category)
                             },
+                            isSubCategorized = isSubCategorized(category.id)
                         )
                     }
                 }
@@ -168,6 +170,7 @@ fun CategoryBottomSheetContent(
 
 @Composable
 fun ParentCategoryItem(
+    isSubCategorized: Boolean,
     category: TransactionCategoryItemModel,
     isSelected: Boolean,
     onClick: (TransactionCategoryItemModel) -> Unit,
@@ -203,11 +206,13 @@ fun ParentCategoryItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Icon(
-            imageVector = Icons.Default.NavigateNext,
-            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-            contentDescription = null,
-        )
+        if (isSubCategorized) {
+            Icon(
+                imageVector = Icons.Default.NavigateNext,
+                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                contentDescription = null,
+            )
+        }
     }
 }
 
@@ -277,6 +282,7 @@ private fun ParentCategoryItemPreview() {
             onClick = {
 
             },
+            isSubCategorized = true
         )
     }
 }

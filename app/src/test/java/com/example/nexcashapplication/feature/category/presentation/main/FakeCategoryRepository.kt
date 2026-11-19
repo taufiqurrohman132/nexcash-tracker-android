@@ -98,6 +98,8 @@ class FakeCategoryRepository : CategoryRepository {
     override fun getWeeklyTrend(
         typeTransaction: String?,
         categoryId: String?,
+        parentName: String?,
+        subCategories: List<Category>,
     ): Flow<WeeklyTrend> = weeklyTrend
 
     override suspend fun insertCategory(category: Category) {

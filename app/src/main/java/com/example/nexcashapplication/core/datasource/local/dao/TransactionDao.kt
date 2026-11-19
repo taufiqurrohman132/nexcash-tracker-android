@@ -9,6 +9,7 @@ import androidx.room.Update
 import com.example.nexcashapplication.core.datasource.local.model.TransactionEntity
 import com.example.nexcashapplication.core.datasource.local.model.TransactionWithDetailsEntity
 import com.example.nexcashapplication.core.datasource.local.result.CategoryExpenseResult
+import com.example.nexcashapplication.core.datasource.local.result.DailyCategoryTotalResult
 import com.example.nexcashapplication.core.datasource.local.result.DailyTotalResult
 import com.example.nexcashapplication.core.datasource.local.result.MonthlySummaryResult
 import kotlinx.coroutines.flow.Flow
@@ -187,6 +188,29 @@ ORDER BY transaction_date DESC
         type: String? = null,
         categoryId: String? = null,
     ): Flow<List<DailyTotalResult>>
+
+    @Query(
+        """
+        SELECT 
+            strftime('%w', datetime(transaction_date / 1000, 'unixepoch', 'localtime')) as dayOfWeek,
+            category_id as categoryId,
+            SUM(amount) as total
+        FROM transactions
+        WHERE transaction_date >= :startDate
+        AND transaction_date <= :endDate
+        AND type = :type
+        AND category_id IN (:categoryIds)
+        AND deleted_at IS NULL
+        GROUP BY dayOfWeek, category_id
+        ORDER BY dayOfWeek ASC
+        """,
+    )
+    fun getWeeklyTrendByCategories(
+        startDate: Long,
+        endDate: Long,
+        type: String,
+        categoryIds: List<String>,
+    ): Flow<List<DailyCategoryTotalResult>>
 
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getTransactionByIdOnce(id: String): TransactionEntity?

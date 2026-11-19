@@ -18,7 +18,12 @@ interface CategoryRepository {
     suspend fun getParentCategories(): List<Category>  // ← ini yang kurang
     suspend fun getParentCategoriesNameByType(type: String): List<CategoryName>  // ← ini yang kurang
     suspend fun getCategoriesAndSubCategories(): List<CategoryAndSubcategory>
-    fun getWeeklyTrend(typeTransaction: String?, categoryId: String?): Flow<WeeklyTrend>
+    fun getWeeklyTrend(
+        typeTransaction: String?,
+        categoryId: String?,
+        parentName: String? = null,
+        subCategories: List<Category> = emptyList(),
+    ): Flow<WeeklyTrend>
 
     suspend fun insertCategory(category: Category)
     suspend fun updateCategory(category: Category)

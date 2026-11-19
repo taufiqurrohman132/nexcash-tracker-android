@@ -122,6 +122,21 @@ class DetailCategoryViewModelTest {
             assertEquals(listOf("t1", "t2"), data?.recentTransactions?.map { it.id })
             assertEquals(listOf(10f, 20f), data?.weeklyData)
             assertEquals(listOf("Sen", "Sel"), data?.weeklyLabels)
+            assertEquals("ALL", data?.selectedTrendFilterId)
+        }
+
+    @Test
+    fun `memilih filter tren - memperbarui selectedTrendFilterId`() =
+        runTest(testDispatcher) {
+            val vm = createViewModel()
+            advanceUntilIdle()
+
+            assertEquals("ALL", vm.state.value.dataState.dataOrNull?.selectedTrendFilterId)
+
+            vm.onEvent(DetailCategoryEvent.OnTrendFilterSelected("TOTAL"))
+            advanceUntilIdle()
+
+            assertEquals("TOTAL", vm.state.value.dataState.dataOrNull?.selectedTrendFilterId)
         }
 
     @Test

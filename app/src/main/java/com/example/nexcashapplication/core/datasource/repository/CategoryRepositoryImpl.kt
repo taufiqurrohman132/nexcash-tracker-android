@@ -12,6 +12,7 @@ import com.example.nexcashapplication.core.domain.model.CategoryAndSubcategory
 import com.example.nexcashapplication.core.domain.repository.CategoryRepository
 import com.example.nexcashapplication.feature.category.domain.model.CategoryDeleteResolution
 import com.example.nexcashapplication.feature.category.domain.model.CategoryName
+import com.example.nexcashapplication.feature.category.domain.model.CategoryWeeklySeries
 import com.example.nexcashapplication.feature.category.domain.model.WeeklyTrend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -82,13 +83,15 @@ class CategoryRepositoryImpl @Inject constructor(
         return categoryDao.getCategoriesAndSubCategories().map { list -> list.toDomain() }
     }
 
-    override fun getWeeklyTrend(typeTransaction: String?, categoryId: String?): Flow<WeeklyTrend> {
+    override fun getWeeklyTrend(
+        typeTransaction: String?,
+        categoryId: String?,
+        parentName: String?,
+        subCategories: List<Category>,
+    ): Flow<WeeklyTrend> {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         // Jendela 7 hari yang benar: H-6 s/d hari ini (inklusif).
-        // Dulu memakai H-7 s/d H+1 (8 hari), padahal `dates` hanya 7 slot H-7..H-1:
-        // GROUP BY dayOfWeek menggabungkan transaksi hari ini dengan H-7 (weekday sama),
-        // sehingga data hari ini bocor ke slot paling tua dan hari ini tidak pernah tampil.
         val startDate = today.minusDays(6)
 
         val startDateMillis = startDate.atStartOfDay(zone).toInstant().toEpochMilli()
@@ -101,6 +104,54 @@ class CategoryRepositoryImpl @Inject constructor(
             val day = if (index == 0) DayOfWeek.SUNDAY else DayOfWeek.of(index)
             day.getDisplayName(TextStyle.SHORT, Locale.getDefault())
         }
+        val dates = List(7) { startDate.plusDays(it.toLong()) }
+
+        if (categoryId != null && subCategories.isNotEmpty() && typeTransaction != null) {
+            val allCategoryIds = listOf(categoryId) + subCategories.map { it.id }
+            return transactionDao.getWeeklyTrendByCategories(
+                startDate = startDateMillis,
+                endDate = endDateMillis,
+                type = typeTransaction,
+                categoryIds = allCategoryIds,
+            ).map { resultList ->
+                val byCategoryAndDay = resultList.groupBy { it.categoryId }
+                    .mapValues { (_, list) -> list.associateBy { it.dayOfWeek } }
+
+                val directParentData = dates.map { date ->
+                    val dow = date.dayOfWeek.value % 7
+                    byCategoryAndDay[categoryId]?.get(dow)?.total?.toFloat() ?: 0f
+                }
+
+                val subSeries = subCategories.map { sub ->
+                    val data = dates.map { date ->
+                        val dow = date.dayOfWeek.value % 7
+                        byCategoryAndDay[sub.id]?.get(dow)?.total?.toFloat() ?: 0f
+                    }
+                    CategoryWeeklySeries(
+                        categoryId = sub.id,
+                        name = sub.name,
+                        data = data,
+                    )
+                }
+
+                // Total harian = akumulasi seluruh keluarga (transaksi langsung induk + seluruh sub)
+                val totalData = dates.map { date ->
+                    val dow = date.dayOfWeek.value % 7
+                    resultList.filter { it.dayOfWeek == dow }.sumOf { it.total }.toFloat()
+                }
+
+                WeeklyTrend(
+                    data = totalData,
+                    labels = dates.map { date -> dayNames[date.dayOfWeek.value % 7] },
+                    directParentSeries = CategoryWeeklySeries(
+                        categoryId = categoryId,
+                        name = parentName ?: "",
+                        data = directParentData,
+                    ),
+                    subSeries = subSeries,
+                )
+            }.flowOn(Dispatchers.Default)
+        }
 
         return transactionDao.getWeeklyTrend(
             startDate = startDateMillis,
@@ -108,15 +159,23 @@ class CategoryRepositoryImpl @Inject constructor(
             type = typeTransaction,
             categoryId = categoryId,
         ).map { result ->
-            val dates = List(7) { startDate.plusDays(it.toLong()) }
             val dataMap = result.associateBy { it.dayOfWeek }
+            val data = dates.map { date ->
+                val dow = date.dayOfWeek.value % 7
+                dataMap[dow]?.total?.toFloat() ?: 0f
+            }
 
             WeeklyTrend(
                 labels = dates.map { date -> dayNames[date.dayOfWeek.value % 7] },
-                data = dates.map { date ->
-                    val dow = date.dayOfWeek.value % 7
-                    dataMap[dow]?.total?.toFloat() ?: 0f
+                data = data,
+                directParentSeries = categoryId?.let {
+                    CategoryWeeklySeries(
+                        categoryId = it,
+                        name = parentName ?: "",
+                        data = data,
+                    )
                 },
+                subSeries = emptyList(),
             )
         }.flowOn(Dispatchers.Default)
     }

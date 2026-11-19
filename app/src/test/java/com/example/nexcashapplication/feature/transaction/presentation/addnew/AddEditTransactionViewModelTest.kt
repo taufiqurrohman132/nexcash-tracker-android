@@ -287,6 +287,8 @@ private class SeedCategoryRepository(
     override fun getWeeklyTrend(
         typeTransaction: String?,
         categoryId: String?,
+        parentName: String?,
+        subCategories: List<Category>,
     ): Flow<WeeklyTrend> = tidakDipakai()
 
     override suspend fun insertCategory(category: Category): Unit = tidakDipakai()

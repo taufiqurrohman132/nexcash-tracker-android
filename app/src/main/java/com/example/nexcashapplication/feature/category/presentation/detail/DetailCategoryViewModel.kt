@@ -21,8 +21,10 @@ import com.example.nexcashapplication.feature.category.presentation.detail.Detai
 import com.example.nexcashapplication.feature.category.presentation.detail.DetailCategoryEffect.NavigateToSubCategoryDetail
 import com.example.nexcashapplication.feature.category.presentation.detail.DetailCategoryEffect.NavigateToTransactionDetail
 import com.example.nexcashapplication.feature.category.presentation.detail.DetailCategoryEffect.ShowSnackbar
+import com.example.nexcashapplication.feature.category.domain.model.WeeklyTrend
 import com.example.nexcashapplication.feature.category.presentation.detail.model.DetailCategoryUiModel
 import com.example.nexcashapplication.feature.category.presentation.detail.model.ParentBudgetUiModel
+import com.example.nexcashapplication.feature.category.presentation.detail.model.TREND_FILTER_ALL
 import com.example.nexcashapplication.feature.category.presentation.mapper.toUiModel
 import com.example.nexcashapplication.feature.transaction.presentation.main.mapper.toItemUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -181,6 +183,17 @@ class DetailCategoryViewModel internal constructor(
                     ),
                 )
             }
+
+            is DetailCategoryEvent.OnTrendFilterSelected -> {
+                updateState { current ->
+                    val existingData = current.dataState.dataOrNull ?: return@updateState current
+                    current.copy(
+                        dataState = UiState.Success(
+                            existingData.copy(selectedTrendFilterId = event.filterId),
+                        ),
+                    )
+                }
+            }
         }
     }
 
@@ -228,6 +241,8 @@ class DetailCategoryViewModel internal constructor(
                                         // pertahankan agar re-emit kategori tidak mengosongkannya.
                                         weeklyData = existingData?.weeklyData ?: emptyList(),
                                         weeklyLabels = existingData?.weeklyLabels ?: emptyList(),
+                                        weeklyTrend = existingData?.weeklyTrend ?: WeeklyTrend(),
+                                        selectedTrendFilterId = existingData?.selectedTrendFilterId ?: TREND_FILTER_ALL,
                                         // Info budget induk juga di-patch observer terpisah —
                                         // pertahankan agar re-emit Room tidak menghapusnya
                                         // (sama pola dengan tren mingguan di atas).
@@ -290,12 +305,26 @@ class DetailCategoryViewModel internal constructor(
     private fun handleWeeklyTrendObserver() {
         viewModelScope.launch {
             state
-                    .mapNotNull { it.dataState.dataOrNull?.category?.typeCategory }
+                    .mapNotNull { current ->
+                        val data = current.dataState.dataOrNull ?: return@mapNotNull null
+                        val cat = data.category ?: return@mapNotNull null
+                        Triple(cat.typeCategory, cat.name, data.subCategories)
+                    }
                     .distinctUntilChanged()
-                    .flatMapLatest { typeCategory ->
+                    .flatMapLatest { (typeCategory, parentName, subCategories) ->
                         categoryRepository.getWeeklyTrend(
                             typeTransaction = typeCategory.name.lowercase(),
                             categoryId = categoryId,
+                            parentName = parentName,
+                            subCategories = subCategories.map { sub ->
+                                com.example.nexcashapplication.core.domain.model.Category(
+                                    id = sub.id,
+                                    name = sub.name,
+                                    type = sub.typeCategory,
+                                    iconId = "",
+                                    color = "",
+                                )
+                            },
                         )
                     }
                     .catch { e ->
@@ -312,6 +341,7 @@ class DetailCategoryViewModel internal constructor(
                                     existingData.copy(
                                         weeklyData = trend.data,
                                         weeklyLabels = trend.labels,
+                                        weeklyTrend = trend,
                                     ),
                                 ),
                             )

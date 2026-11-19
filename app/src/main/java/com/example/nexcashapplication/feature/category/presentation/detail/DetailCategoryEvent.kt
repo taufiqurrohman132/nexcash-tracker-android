@@ -13,4 +13,5 @@ sealed interface DetailCategoryEvent {
     object OnEditBudgetClick : DetailCategoryEvent
     object OnSetNotificationClick : DetailCategoryEvent
     object OnAddNoteClick : DetailCategoryEvent
+    data class OnTrendFilterSelected(val filterId: String) : DetailCategoryEvent
 }

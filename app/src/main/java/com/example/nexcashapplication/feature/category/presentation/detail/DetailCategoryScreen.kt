@@ -2,9 +2,12 @@ package com.example.nexcashapplication.feature.category.presentation.detail;
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
@@ -42,6 +44,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,8 +53,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import com.example.nexcashapplication.core.component.AppSnackbarHost
-import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -67,7 +69,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,13 +79,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppEmptyState
+import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCompact
 import com.example.nexcashapplication.core.extension.formatCurrency
+import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.core.navigations.Route.CategoryRoute.AddNew
@@ -93,6 +97,9 @@ import com.example.nexcashapplication.core.ui.dataOrNull
 import com.example.nexcashapplication.feature.category.presentation.addnew.constant.CategoryIcons
 import com.example.nexcashapplication.feature.category.presentation.detail.model.DetailCategoryUiModel
 import com.example.nexcashapplication.feature.category.presentation.detail.model.ParentBudgetUiModel
+import com.example.nexcashapplication.feature.category.presentation.detail.model.TREND_FILTER_ALL
+import com.example.nexcashapplication.feature.category.presentation.detail.model.TREND_FILTER_TOTAL
+import com.example.nexcashapplication.feature.category.presentation.detail.model.TrendFilterOption
 import com.example.nexcashapplication.feature.category.presentation.shared.model.CategoryUiItemModel
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
@@ -332,19 +339,15 @@ fun DetailCategoryContent(
                             )
                         }
                         Text(
-                            text = state.category?.name ?: stringResource(R.string.cat_detail_title),
+                            text = state.category?.name
+                                ?: stringResource(R.string.cat_detail_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(DetailCategoryEvent.OnBackClick) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cat_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(DetailCategoryEvent.OnBackClick) })
                 },
                 actions = {
                     IconButton(
@@ -361,7 +364,7 @@ fun DetailCategoryContent(
                         expanded = showActionMenu,
                         onDismissRequest = { showActionMenu = false },
                         shape = RoundedCornerShape(16.dp),
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.cat_edit_category)) },
@@ -389,7 +392,8 @@ fun DetailCategoryContent(
         },
         floatingActionButton = {
             if (state.category?.parentId == null) {
-                val onAddClick = rememberSingleClick { onEvent(DetailCategoryEvent.OnAddSubCategoryClick) }
+                val onAddClick =
+                    rememberSingleClick { onEvent(DetailCategoryEvent.OnAddSubCategoryClick) }
                 ExtendedFloatingActionButton(
                     shape = CircleShape,
                     onClick = onAddClick,
@@ -455,9 +459,16 @@ fun DetailCategoryContent(
                 actionText = stringResource(R.string.cat_last_7_days),
                 onActionClick = { },
             ) {
+                if (state.hasSubCategories && state.availableTrendFilters.isNotEmpty()) {
+                    TrendFilterChips(
+                        options = state.availableTrendFilters,
+                        selectedId = state.selectedTrendFilterId,
+                        onSelect = { onEvent(DetailCategoryEvent.OnTrendFilterSelected(it)) },
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
                 WeeklyTrendChart(
-                    data = state.weeklyData,
-                    labels = state.weeklyLabels,
+                    state = state,
                 )
             }
 
@@ -610,7 +621,11 @@ fun SubcategoryCard(
 
     val badgeText = when {
         hasBudget -> stringResource(R.string.cat_percent_format, subcategory.usedPercentage)
-        !isEmpty && parentTotalBudget > 0L -> stringResource(R.string.cat_percent_format, contribution)
+        !isEmpty && parentTotalBudget > 0L -> stringResource(
+            R.string.cat_percent_format,
+            contribution,
+        )
+
         else -> null
     }
 
@@ -979,21 +994,270 @@ private val CurrencyFormatter = CartesianValueFormatter { _, value, _ ->
 @Composable
 private fun rememberMarkerValueFormatter(
     labels: List<String>,
+    lineNames: List<String> = emptyList(),
 ): DefaultCartesianMarker.ValueFormatter {
     val markerSeparator = stringResource(R.string.cat_chart_marker_separator)
-    return remember(labels, markerSeparator) {
+    return remember(labels, lineNames, markerSeparator) {
         DefaultCartesianMarker.ValueFormatter { _, targets ->
-            targets.joinToString { target ->
+            val firstTarget = targets.firstOrNull() ?: return@ValueFormatter ""
+            val dayLabel = labels.getOrNull(firstTarget.x.toInt()) ?: ""
+            val values = targets.mapIndexedNotNull { index, target ->
                 val amount = (target as? LineCartesianLayerMarkerTarget)
                         ?.points
                         ?.firstOrNull()
                         ?.entry
                         ?.y
-                        ?.toLong()
-                    ?: target.x.toLong()
+                        ?.toLong() ?: return@mapIndexedNotNull null
+                val name = lineNames.getOrNull(index)
                 val formatted = amount.formatCompact()
-                val dayLabel = labels.getOrNull(target.x.toInt())
-                if (dayLabel != null) "$dayLabel $markerSeparator $formatted" else formatted
+                if (name != null && lineNames.size > 1) "$name: $formatted" else formatted
+            }
+            if (values.isEmpty()) "" else "$dayLabel $markerSeparator " + values.joinToString(" | ")
+        }
+    }
+}
+
+data class ChartLineData(
+    val id: String,
+    val name: String,
+    val data: List<Float>,
+    val color: Color,
+    val showArea: Boolean = false,
+)
+
+private val MultiLinePalette = listOf(
+    Color(0xFF2563EB), // Blue
+    Color(0xFF10B981), // Emerald
+    Color(0xFFF59E0B), // Amber
+    Color(0xFFEC4899), // Pink
+    Color(0xFF8B5CF6), // Purple
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFFEF4444), // Red
+    Color(0xFF14B8A6), // Teal
+)
+
+@Composable
+fun TrendFilterChips(
+    options: List<TrendFilterOption>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { option ->
+            val isSelected = option.id == selectedId
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(option.id) },
+                label = {
+                    Text(
+                        text = option.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                shape = RoundedCornerShape(20.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TrendChartLegend(
+    lines: List<ChartLineData>,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        lines.forEach { line ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(line.color),
+                )
+                Text(
+                    text = line.name,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun computeTrendLines(
+    state: DetailCategoryUiModel,
+): List<ChartLineData> {
+    val category = state.category
+    val trend = state.weeklyTrend
+    val parentColor = category?.color ?: MaterialTheme.colorScheme.primary
+
+    return remember(
+        state.weeklyTrend,
+        state.selectedTrendFilterId,
+        state.category,
+        state.subCategories,
+    ) {
+        when (state.selectedTrendFilterId) {
+            TREND_FILTER_ALL -> {
+                if (!state.hasSubCategories) {
+                    listOf(
+                        ChartLineData(
+                            id = category?.id ?: "",
+                            name = category?.name ?: "",
+                            data = trend.data,
+                            color = parentColor,
+                            showArea = true,
+                        ),
+                    )
+                } else {
+                    val list = mutableListOf<ChartLineData>()
+                    val directData = trend.directParentSeries?.data ?: emptyList()
+                    if (directData.any { it > 0f }) {
+                        list.add(
+                            ChartLineData(
+                                id = category?.id ?: "",
+                                name = "${category?.name ?: ""} (Langsung)",
+                                data = directData,
+                                color = parentColor,
+                                showArea = false,
+                            ),
+                        )
+                    }
+
+                    trend.subSeries.forEachIndexed { index, sub ->
+                        if (sub.hasTransactions) {
+                            val subUi = state.subCategories.find { it.id == sub.categoryId }
+                            val color = subUi?.color?.takeIf { it != parentColor }
+                                ?: MultiLinePalette[index % MultiLinePalette.size]
+                            list.add(
+                                ChartLineData(
+                                    id = sub.categoryId,
+                                    name = sub.name,
+                                    data = sub.data,
+                                    color = color,
+                                    showArea = false,
+                                ),
+                            )
+                        }
+                    }
+
+                    if (list.isEmpty()) {
+                        listOf(
+                            ChartLineData(
+                                id = "EMPTY",
+                                name = category?.name ?: "",
+                                data = trend.data,
+                                color = parentColor,
+                                showArea = true,
+                            ),
+                        )
+                    } else list
+                }
+            }
+
+            TREND_FILTER_TOTAL -> {
+                listOf(
+                    ChartLineData(
+                        id = TREND_FILTER_TOTAL,
+                        name = "Total",
+                        data = trend.data,
+                        color = parentColor,
+                        showArea = true,
+                    ),
+                )
+            }
+
+            category?.id -> {
+                listOf(
+                    ChartLineData(
+                        id = category.id,
+                        name = "${category.name} (Langsung)",
+                        data = trend.directParentSeries?.data ?: emptyList(),
+                        color = parentColor,
+                        showArea = true,
+                    ),
+                )
+            }
+
+            else -> {
+                val sub = trend.subSeries.find { it.categoryId == state.selectedTrendFilterId }
+                val subUi = state.subCategories.find { it.id == state.selectedTrendFilterId }
+                val color = subUi?.color ?: MultiLinePalette[0]
+                if (sub != null) {
+                    listOf(
+                        ChartLineData(
+                            id = sub.categoryId,
+                            name = sub.name,
+                            data = sub.data,
+                            color = color,
+                            showArea = true,
+                        ),
+                    )
+                } else {
+                    listOf(
+                        ChartLineData(
+                            id = "DEFAULT",
+                            name = category?.name ?: "",
+                            data = trend.data,
+                            color = parentColor,
+                            showArea = true,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WeeklyTrendChart(
+    state: DetailCategoryUiModel,
+    modifier: Modifier = Modifier,
+) {
+    val lines = computeTrendLines(state = state)
+    val hasData = lines.any { line -> line.data.any { it > 0f } }
+
+    Card(
+        modifier = modifier
+                .fillMaxWidth()
+                .height(if (lines.size > 1) 250.dp else 220.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        if (!hasData || state.weeklyLabels.isEmpty()) {
+            WeeklyTrendEmptyState(modifier = Modifier.fillMaxSize())
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f)) {
+                    WeeklyTrendChartContent(lines = lines, labels = state.weeklyLabels)
+                }
+                if (lines.size > 1) {
+                    TrendChartLegend(lines = lines)
+                }
             }
         }
     }
@@ -1005,6 +1269,17 @@ fun WeeklyTrendChart(
     labels: List<String>,
     modifier: Modifier = Modifier,
 ) {
+    val defaultLine = listOf(
+        ChartLineData(
+            id = "DEFAULT",
+            name = "",
+            data = data,
+            color = MaterialTheme.colorScheme.primary,
+            showArea = true,
+        ),
+    )
+    val hasData = data.any { it > 0f }
+
     Card(
         modifier = modifier
                 .fillMaxWidth()
@@ -1014,13 +1289,10 @@ fun WeeklyTrendChart(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        // Data selalu berisi 7 slot (0 = tanpa transaksi). Bila semua nol, berarti
-        // benar-benar tidak ada transaksi minggu ini → tampilkan empty state,
-        // bukan garis datar di dasar grafik.
-        if (data.isEmpty() || labels.isEmpty() || data.all { it <= 0f }) {
+        if (!hasData || labels.isEmpty()) {
             WeeklyTrendEmptyState(modifier = Modifier.fillMaxSize())
         } else {
-            WeeklyTrendChartContent(data = data, labels = labels)
+            WeeklyTrendChartContent(lines = defaultLine, labels = labels)
         }
     }
 }
@@ -1047,28 +1319,47 @@ private fun WeeklyTrendEmptyState(modifier: Modifier = Modifier) {
 
 @Composable
 private fun WeeklyTrendChartContent(
-    data: List<Float>,
+    lines: List<ChartLineData>,
     labels: List<String>,
 ) {
     val modelProducer = remember { CartesianChartModelProducer() }
 
-    // Di-remember per `labels`: lambda formatter yang dibuat baru setiap recomposition
-    // membuat HorizontalAxis ikut re-create tiap recomposition (grafik berkedip).
-    // Catatan: JANGAN kembalikan string kosong — Vico memvalidasi hasil formatter
-    // sumbu (check(isNotBlank)) dan akan crash dengan IllegalStateException.
     val bottomAxisFormatter = remember(labels) {
         CartesianValueFormatter { _, value, _ ->
             labels.getOrElse(value.toInt()) { labels.lastOrNull() ?: "?" }
         }
     }
 
-    LaunchedEffect(data) {
+    LaunchedEffect(lines) {
         modelProducer.runTransaction {
             lineSeries {
-                series(x = data.indices.toList(), y = data)
+                lines.forEach { line ->
+                    series(x = line.data.indices.toList(), y = line.data)
+                }
             }
         }
     }
+
+    val chartLines = lines.map { line ->
+        LineCartesianLayer.rememberLine(
+            fill = LineCartesianLayer.LineFill.single(Fill(line.color)),
+            stroke = LineCartesianLayer.LineStroke.Continuous(
+                thickness = if (line.showArea) 2.dp else 1.dp,
+            ),
+            areaFill = if (line.showArea) {
+                LineCartesianLayer.AreaFill.single(
+                    Fill(
+                        Brush.verticalGradient(
+                            listOf(line.color.copy(alpha = 0.4f), Color.Transparent),
+                        ),
+                    ),
+                )
+            } else null,
+            interpolator = LineCartesianLayer.Interpolator.catmullRom(),
+        )
+    }
+
+    val lineNames = remember(lines) { lines.map { it.name } }
 
     CartesianChartHost(
         modifier = Modifier
@@ -1077,19 +1368,7 @@ private fun WeeklyTrendChartContent(
                 .padding(8.dp),
         chart = rememberCartesianChart(
             rememberLineCartesianLayer(
-                lineProvider = LineCartesianLayer.LineProvider.series(
-                    LineCartesianLayer.rememberLine(
-                        fill = LineCartesianLayer.LineFill.single(Fill(MaterialTheme.colorScheme.primary)),
-                        areaFill = LineCartesianLayer.AreaFill.single(
-                            Fill(
-                                Brush.verticalGradient(
-                                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.4f), Color.Transparent),
-                                ),
-                            ),
-                        ),
-                        interpolator = LineCartesianLayer.Interpolator.catmullRom(),
-                    ),
-                ),
+                lineProvider = LineCartesianLayer.LineProvider.series(chartLines),
                 rangeProvider = RangeProvider,
             ),
             startAxis = VerticalAxis.rememberStart(
@@ -1113,12 +1392,14 @@ private fun WeeklyTrendChartContent(
                         fontWeight = FontWeight.SemiBold,
                     ),
                     background = rememberShapeComponent(
-                        fill = Fill(MaterialTheme.colorScheme.primary),
+                        fill = Fill(
+                            lines.firstOrNull()?.color ?: MaterialTheme.colorScheme.primary,
+                        ),
                         shape = RoundedCornerShape(6.dp),
                     ),
                     padding = Insets(all = 6.dp),
                 ),
-                valueFormatter = rememberMarkerValueFormatter(labels),
+                valueFormatter = rememberMarkerValueFormatter(labels, lineNames),
                 labelPosition = DefaultCartesianMarker.LabelPosition.AroundPoint,
                 indicator = { color -> ShapeComponent(fill = Fill(color), shape = CircleShape) },
                 indicatorSize = 10.dp,
@@ -1280,7 +1561,9 @@ private fun DetailCategoryContentPreview() {
 private fun SubCategoryBudgetCardPreview() {
     NexCashApplicationTheme {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Sub dengan induk ber-budget → tampil budget induk + kontribusi
