@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import com.example.nexcashapplication.core.component.AppBackButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -114,9 +114,7 @@ fun AddEditTypeAccountContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.acct_title_assets), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AddEditTypeAccountEvent.OnBackClick) }) {
-                        Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.acct_back))
-                    }
+                    AppBackButton(onClick = { onEvent(AddEditTypeAccountEvent.OnBackClick) })
                 },
             )
         },

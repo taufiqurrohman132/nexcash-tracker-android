@@ -73,7 +73,7 @@ fun TransactionItem(
         headlineContent = {
             Text(
                 text = transaction.name,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         },
@@ -81,7 +81,7 @@ fun TransactionItem(
             Text(
                 // account null = akun sudah dihapus → teks cadangan dari resource
                 text = "${transaction.account ?: stringResource(R.string.common_account_deleted)} - ${transaction.time}",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
@@ -95,7 +95,7 @@ fun TransactionItem(
                     else
                         "- ${transaction.amount.formatCurrency()}",
                     color = transaction.typeTransaction.toAmountColor(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Box(

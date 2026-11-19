@@ -464,18 +464,23 @@ private fun CategoryBudgetProgressItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "${stringResource(R.string.stat_spent_label)} ${item.spentAmount.formatCurrency()} / ${item.budgetAmount.formatCurrency()}",
+                text = "${stringResource(R.string.stat_spent_label)} ${item.spentAmount.formatCompact()} / ${item.budgetAmount.formatCompact()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
+            Spacer(Modifier.width(8.dp))
             Text(
                 text = if (item.isOverBudget) {
-                    "${stringResource(R.string.stat_over_label)} ${(-item.remainingAmount).formatCurrency()}"
+                    "${stringResource(R.string.stat_over_label)} ${(-item.remainingAmount).formatCompact()}"
                 } else {
-                    "${stringResource(R.string.stat_remaining_label)} ${item.remainingAmount.formatCurrency()}"
+                    "${stringResource(R.string.stat_remaining_label)} ${item.remainingAmount.formatCompact()}"
                 },
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = if (item.isOverBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
             )
         }
     }
@@ -648,7 +653,7 @@ fun SummaryStatCard(
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
         }

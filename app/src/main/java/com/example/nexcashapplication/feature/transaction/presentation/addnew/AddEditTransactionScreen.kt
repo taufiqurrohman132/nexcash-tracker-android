@@ -97,6 +97,7 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.common.AttachmentStorageHelper
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppButton
 import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
@@ -242,12 +243,7 @@ fun AddEditTransactionContent(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ),
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AddEditTransactionEvent.OnBackClick) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.tx_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(AddEditTransactionEvent.OnBackClick) })
                 },
             )
         },
@@ -565,6 +561,9 @@ fun AddEditTransactionContent(
                                     }
                         }
                     },
+                    isSubCategorized = { categoryId ->
+                        state.keepsCategorySheetOpen(categoryId)
+                    }
                 )
             }
         }

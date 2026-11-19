@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Slider
@@ -55,7 +56,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.extension.formatCompact
 import com.example.nexcashapplication.core.extension.formatCurrency
+import com.example.nexcashapplication.core.extension.formatDecimal2
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.core.navigations.Route
@@ -110,12 +113,7 @@ fun EditPresentageBudgetContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.budget_edit_allocations_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(EditPresentageBudgetEvent.OnBackClick) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.budget_back_cd),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(EditPresentageBudgetEvent.OnBackClick) })
                 },
                 actions = {
                     TextButton(
@@ -133,14 +131,6 @@ fun EditPresentageBudgetContent(
                 },
             )
         },
-//        bottomBar = {
-//            EditAnggaranBottomBar(
-//                isValid = state.isValid,
-//                isSaving = state.isSaving,
-//                onBatal = { onEvent(EditAnggaranEvent.OnBatalClick) },
-//                onSimpan = { onEvent(EditAnggaranEvent.OnSimpanClick) }
-//            )
-//        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -319,7 +309,7 @@ fun CategoryAllocationCard(
             Column(Modifier.weight(1f)) {
                 Text(category.name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(R.string.budget_percentage_of_total, category.percentage),
+                    stringResource(R.string.budget_percentage_of_total, category.percentage.formatDecimal2()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline,
                 )
@@ -379,7 +369,7 @@ fun CategoryAllocationCard(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(R.string.budget_percentage_value, category.percentage),
+                stringResource(R.string.budget_percentage_value, category.percentage.formatDecimal2()),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelLarge,
             )
@@ -404,7 +394,7 @@ fun SummaryBudgetCard(
                 )
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(10.dp),
+                .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
@@ -412,8 +402,8 @@ fun SummaryBudgetCard(
             style = MaterialTheme.typography.labelMedium,
         )
         Text(
-            text = value.formatCurrency(),
-            style = MaterialTheme.typography.titleLarge,
+            text = value.formatCompact(),
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
         )
     }

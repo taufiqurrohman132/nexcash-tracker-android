@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.sp
 
 // Gunakan FontFamily.Default (Roboto bawaan sistem).
 // Jika nanti ingin memakai Google Fonts (Plus Jakarta Sans / Inter), tinggal deklarasikan di sini.
-val AppFontFamily = FontFamily.Default
+val AppFontFamily = FontFamily.SansSerif
 
 val Typography = Typography(
     // =====================================================================

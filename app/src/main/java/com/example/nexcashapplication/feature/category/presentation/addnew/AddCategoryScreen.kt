@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,6 +70,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppButton
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.IconRounded
@@ -127,12 +127,7 @@ fun AddCategoryContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AddCategoryEvent.OnBackClicked) }) {
-                        Icon(
-                            Icons.Default.KeyboardArrowLeft,
-                            contentDescription = stringResource(R.string.cat_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(AddCategoryEvent.OnBackClicked) })
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )

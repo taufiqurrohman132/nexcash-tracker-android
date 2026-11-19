@@ -124,7 +124,7 @@ private fun AccountItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = account.name,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold
             )
             account.provider?.name?.let {

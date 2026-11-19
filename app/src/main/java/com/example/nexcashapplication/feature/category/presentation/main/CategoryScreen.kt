@@ -72,8 +72,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.domain.model.TypeCategory
+import com.example.nexcashapplication.core.extension.formatCompact
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.navigations.Route.CategoryRoute.AddNew
@@ -178,12 +180,7 @@ fun CategoryContent(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(CategoryEvent.OnBackClicked) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.notif_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(CategoryEvent.OnBackClicked) })
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -338,7 +335,7 @@ fun BudgetSummaryCard(
                 )
                 Text(
                     text = totalBudget.formatCurrency(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -351,7 +348,7 @@ fun BudgetSummaryCard(
                 )
                 Text(
                     text = (remainingBudget).formatCurrency(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -365,7 +362,7 @@ fun BudgetSummaryCard(
                 )
                 Text(
                     text = totalPemasukan.formatCurrency(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -560,7 +557,7 @@ fun CategoryCard(
         Spacer(Modifier.height(10.dp))
         Text(
             item.nama,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -573,7 +570,7 @@ fun CategoryCard(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = (item.terpakai).formatCurrency(),
+                text = (item.terpakai).formatCompact(),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -581,7 +578,7 @@ fun CategoryCard(
             Text(
                 text = stringResource(
                     R.string.cat_used_of_budget_format,
-                    item.budget.formatCurrency(),
+                    item.budget.formatCompact(),
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

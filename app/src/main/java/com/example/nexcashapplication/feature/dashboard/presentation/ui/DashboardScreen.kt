@@ -1,13 +1,12 @@
 package com.example.nexcashapplication.feature.dashboard.presentation.ui
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -23,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -33,9 +31,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.FormField
+import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.navigations.Route
@@ -45,13 +43,13 @@ import com.example.nexcashapplication.feature.dashboard.presentation.ui.componen
 import com.example.nexcashapplication.feature.dashboard.presentation.ui.components.BudgetCard
 import com.example.nexcashapplication.feature.dashboard.presentation.ui.components.HeaderSection
 import com.example.nexcashapplication.feature.dashboard.presentation.ui.components.QuickActionSection
-import com.example.nexcashapplication.core.component.TransactionItem
+import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 
 @Composable
 fun DashboardScreen(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    viewModel: DashboardViewModel = hiltViewModel()
+    viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -92,8 +90,15 @@ fun DashboardScreen(
                 DashboardEffect.NavigateToAddAccount ->
                     navController.navigate(Route.AccountRoute.AddEditTypeAccount)
 
-                DashboardEffect.NavigateToStatistics ->
-                    navController.navigate(Route.StatisticRoute.Main)
+                DashboardEffect.NavigateToStatistics -> {
+                    navController.navigate(Route.StatisticRoute.Main) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        restoreState = true
+                        launchSingleTop = true
+                    }
+                }
 
                 // Snackbar host belum ada di layar ini; effect belum dipakai VM.
                 is DashboardEffect.ShowError -> Unit
@@ -104,23 +109,26 @@ fun DashboardScreen(
     DashboardContent(
         state = state,
         onEvent = viewModel::onEvent,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
 @Preview
 @Composable
 fun DashboardScreenPreview() {
-    DashboardScreen(
-        navController = rememberNavController(),
-    )
+    NexCashApplicationTheme {
+        DashboardContent(
+            state = DashboardState(),
+            onEvent = { event -> },
+        )
+    }
 }
 
 @Composable
 fun DashboardContent(
     state: DashboardState,
     onEvent: (DashboardEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
 
     Scaffold(
@@ -129,11 +137,11 @@ fun DashboardContent(
             FloatingActionButton(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                onClick = onAddClick
+                onClick = onAddClick,
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
         },
@@ -145,7 +153,7 @@ fun DashboardContent(
             modifier = modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(padding)
+                    .padding(padding),
         ) {
 
             HeaderSection(
@@ -162,7 +170,7 @@ fun DashboardContent(
                 isVisible = state.isBalanceVisible,
                 onEyeClick = {
                     onEvent(DashboardEvent.OnToggleBalanceVisibility)
-                }
+                },
             )
 
             QuickActionSection(
@@ -182,7 +190,7 @@ fun DashboardContent(
                 title = stringResource(R.string.dash_recent_transactions),
                 actionText = stringResource(R.string.semua),
                 onActionClick = { onEvent(DashboardEvent.OnSemuaTransaksiClick) },
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = 16.dp),
             ) {
                 Card(
                     shape = RoundedCornerShape(16.dp),
@@ -192,8 +200,8 @@ fun DashboardContent(
                             .border(
                                 width = 1.dp,
                                 color = MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(16.dp)
-                            )
+                                shape = RoundedCornerShape(16.dp),
+                            ),
                 ) {
                     if (state.isLoading && state.transactions.isEmpty()) {
                         // frame pertama tanpa cache: area kosong, bukan kartu
@@ -236,13 +244,13 @@ fun DashboardContent(
                                     transaction.id?.let { id ->
                                         onEvent(DashboardEvent.OnTransactionClick(id))
                                     }
-                                }
+                                },
                             )
 
                             if (index != state.transactions.lastIndex) {
                                 HorizontalDivider(
                                     color = MaterialTheme.colorScheme.outlineVariant,
-                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                    modifier = Modifier.padding(horizontal = 16.dp),
                                 )
                             }
                         }

@@ -61,6 +61,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.IconRounded
@@ -139,12 +140,7 @@ fun AddEditAccountContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AddEditInfoAccountEvent.BackClicked) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.acct_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(AddEditInfoAccountEvent.BackClicked) })
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )

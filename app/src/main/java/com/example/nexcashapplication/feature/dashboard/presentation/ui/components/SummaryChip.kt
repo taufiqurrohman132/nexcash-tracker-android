@@ -94,7 +94,7 @@ fun SummaryChip(
             Text(
                 text = shownAmount,
                 maxLines = 1,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary,
                 onTextLayout = { result ->

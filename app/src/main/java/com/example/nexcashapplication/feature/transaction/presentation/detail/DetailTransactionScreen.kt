@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -39,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Text
@@ -170,12 +170,7 @@ fun DetailTransactionContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(DetailTransactionEvent.OnBackClick) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = stringResource(R.string.tx_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(DetailTransactionEvent.OnBackClick) })
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
@@ -336,18 +331,7 @@ fun DetailTransactionContent(
 
                 Spacer(Modifier.height(20.dp))
 
-                Text(
-                    text = stringResource(
-                        R.string.tx_transaction_id,
-                        transaction.transactionId ?: "-",
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 16.dp),
-                    textAlign = TextAlign.Center,
-                )
+
             }
 
         }
@@ -461,15 +445,15 @@ fun DetailContentRow(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = label.uppercase(),
+                text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = value,
-                style = MaterialTheme.typography.bodyLarge,
+                text = if (value.isBlank()) "-" else value,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }

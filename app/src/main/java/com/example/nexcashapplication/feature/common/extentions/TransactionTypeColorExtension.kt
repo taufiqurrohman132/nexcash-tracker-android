@@ -8,6 +8,6 @@ import com.example.nexcashapplication.ui.theme.income
 
 @Composable
 fun TypeCategory.toAmountColor(): Color = when (this) {
-    TypeCategory.INCOME -> MaterialTheme.colorScheme.income
-    TypeCategory.EXPENSE -> MaterialTheme.colorScheme.error
+    TypeCategory.INCOME -> Color(0xFF42D500)
+    TypeCategory.EXPENSE -> Color.Red
 }

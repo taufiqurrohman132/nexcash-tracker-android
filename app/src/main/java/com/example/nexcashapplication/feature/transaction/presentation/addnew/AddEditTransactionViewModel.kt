@@ -45,7 +45,8 @@ class AddEditTransactionViewModel internal constructor(
      * jalur di device tetap identik lewat konstruktor ini.
      * Pola yang sama dipakai `DetailCategoryViewModel`.
      */
-    @Inject constructor(
+    @Inject
+    constructor(
         savedStateHandle: SavedStateHandle,
         transactionRepository: TransactionRepository,
         categoryRepository: CategoryRepository,
@@ -256,6 +257,9 @@ class AddEditTransactionViewModel internal constructor(
             is AddEditTransactionEvent.OnCategorySelected -> {
                 val categoryId = event.category.id
 
+                // jika parent category di select kedua kalinya, maka lanjut account
+                val isDoubleSelectedParentCategory = state.value.selectedCategoryId == categoryId
+
                 // induk ber-sub menahan sheet terbuka; aturannya ada di state
                 // supaya screen (yang menjalankan animasi hide) memakai aturan yang sama
                 val hasSubCategories = state.value.keepsCategorySheetOpen(categoryId)
@@ -269,7 +273,7 @@ class AddEditTransactionViewModel internal constructor(
                 updateState {
                     it.copy(
                         selectedCategoryId = categoryId,
-                        showCategoryBottomSheet = hasSubCategories,
+                        showCategoryBottomSheet = hasSubCategories && !isDoubleSelectedParentCategory,
                         showAccountBottomSheet = if (lanjutKeAccount) {
                             true
                         } else {

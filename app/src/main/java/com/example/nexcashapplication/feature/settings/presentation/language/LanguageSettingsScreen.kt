@@ -46,6 +46,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppButton
 import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.AppSearchBar
@@ -135,12 +136,7 @@ fun LanguageSettingsContent(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ),
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(LanguageSettingsEvent.OnBackClick) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.settings_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(LanguageSettingsEvent.OnBackClick) })
                 },
             )
         },

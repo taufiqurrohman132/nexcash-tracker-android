@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HelpOutline
@@ -51,6 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.IconCircular
 import com.example.nexcashapplication.core.domain.model.CategoryIcon
 import com.example.nexcashapplication.core.i18n.UiText
@@ -126,12 +126,7 @@ fun DeleteCategoryContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(DeleteCategoryEvent.Cancel) }) {
-                        Icon(
-                            Icons.Filled.ArrowBackIosNew,
-                            contentDescription = stringResource(R.string.cat_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(DeleteCategoryEvent.Cancel) })
                 },
             )
         },

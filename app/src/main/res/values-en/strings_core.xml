@@ -3,6 +3,7 @@
     <!-- Tombol dialog generik -->
     <string name="common_ok">OK</string>
     <string name="common_cancel">Cancel</string>
+    <string name="common_back">Back</string>
 
     <!-- MonthPicker -->
     <string name="core_month_picker_title">Select Month</string>

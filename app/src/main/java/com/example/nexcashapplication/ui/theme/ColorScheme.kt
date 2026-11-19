@@ -123,7 +123,7 @@ private val DarkOutline = Color(0xFF374151)
 // ============================================================================
 
 val ColorScheme.income: Color
-    get() = if (surface.luminance() < 0.5f) Color(0xFF4ADE80) else Color(0xFF16A34A)
+    get() = if (surface.luminance() < 0.5f) Color(0xFF4ACE00) else Color(0xFF44AF01)
 
 val ColorScheme.incomeContainer: Color
     get() = if (surface.luminance() < 0.5f) Color(0xFF064E3B) else Color(0xFFDCFCE7)

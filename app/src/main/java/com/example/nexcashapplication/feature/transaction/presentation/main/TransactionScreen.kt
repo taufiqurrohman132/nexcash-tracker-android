@@ -87,6 +87,7 @@ import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 import com.example.nexcashapplication.ui.theme.income
 import com.example.nexcashapplication.ui.theme.warning
 import java.time.YearMonth
+import kotlin.math.abs
 
 /** Durasi (ms) animasi fade in/out saat item transaksi muncul atau di-collapse. */
 private const val FADE_ANIMATION_DURATION = 180
@@ -411,7 +412,7 @@ fun TransactionGroupHeader(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
 
@@ -438,11 +439,11 @@ fun TransactionGroupHeader(
                 text = stringResource(
                     R.string.tx_group_net_format,
                     if (isPositive) "+" else "-",
-                    Math.abs(total).formatCurrency(),
+                    abs(total).formatCurrency(),
                 ),
-                color = if (isPositive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                color = if (isPositive) MaterialTheme.colorScheme.income else Color.Red,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
             )
 
             Icon(
@@ -507,7 +508,7 @@ fun SummaryCard(
             )
             Text(
                 text = amount.formatCompact(),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 softWrap = false,
                 fontWeight = FontWeight.SemiBold,

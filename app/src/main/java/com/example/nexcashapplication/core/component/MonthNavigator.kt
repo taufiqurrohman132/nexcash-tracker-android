@@ -84,7 +84,7 @@ fun MonthNavigator(
                         LocalLocale.current.platformLocale,
                     )
                 } ${month.year}",
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
             )
 

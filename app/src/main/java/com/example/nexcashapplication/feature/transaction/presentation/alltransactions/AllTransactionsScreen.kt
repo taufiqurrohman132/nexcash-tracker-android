@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.i18n.asString
@@ -95,12 +96,7 @@ fun AllTransactionsContent(
             TopAppBar(
                 title = { Text(state.title.asString()) },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AllTransactionsEvent.OnBackClick) }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.tx_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(AllTransactionsEvent.OnBackClick) })
                 },
             )
         },

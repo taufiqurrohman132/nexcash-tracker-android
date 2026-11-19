@@ -369,7 +369,7 @@ fun TotalBalanceCard(
                                 append(String.format("%.2f", monthlyChangePercent) + "%")
                             },
                             color = changeColor,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -384,7 +384,7 @@ fun TotalBalanceCard(
                     Text(
                         stringResource(R.string.acct_active_account_count, activeAssetCount),
                         color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -467,7 +467,7 @@ private fun AccountRow(
 
             Text(
                 text = account.balance.formatCurrency(),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
             )

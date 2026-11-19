@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Surface
@@ -145,12 +146,7 @@ fun AddEditBudgetContent(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AddEditBudgetEvent.BatalClicked) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.budget_back_cd),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(AddEditBudgetEvent.BatalClicked) })
                 },
                 actions = {
                     // Hapus hanya bila budget sudah ada (bukan saat menambah baru)
@@ -454,7 +450,7 @@ private fun RecurringBudgetCard(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.budget_recurring_card_title),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
@@ -520,7 +516,7 @@ private fun ChangeSummaryCard(oldValue: String, newValue: String) {
                     )
                     Text(
                         oldValue,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -537,7 +533,7 @@ private fun ChangeSummaryCard(oldValue: String, newValue: String) {
                     )
                     Text(
                         newValue,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )

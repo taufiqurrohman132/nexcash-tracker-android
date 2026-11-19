@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 
@@ -128,12 +129,7 @@ fun NotificationSettingsContent(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ),
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(NotificationSettingsEvent.BackClicked) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.notif_back),
-                        )
-                    }
+                    AppBackButton(onClick = { onEvent(NotificationSettingsEvent.BackClicked) })
                 },
             )
         },
