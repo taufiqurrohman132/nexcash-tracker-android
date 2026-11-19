@@ -67,6 +67,10 @@ class DetailAccountViewModel internal constructor(
                 updateState { it.copy(deleteDialogDesision = null) }
             }
 
+            is DetailAccountEvent.OnFilterChange -> {
+                updateState { it.copy(selectedFilter = event.filter) }
+            }
+
             // Muat ulang setelah gagal: reset loading + error, lalu pasang ulang observer.
             DetailAccountEvent.OnRetryLoad -> {
                 updateState { it.copy(isLoading = true, errorMessage = null) }
@@ -169,7 +173,13 @@ class DetailAccountViewModel internal constructor(
                                 typeAccount = detailData.account.accountType,
                                 providers = detailData.account.providerAccount,
                                 balance = detailData.account.currentBalance,
-                                recentTransactions = detailData.recentTransactions.map { transactionWithDetails -> transactionWithDetails.toItemUiModel() },
+                                allTransactions = detailData.allTransactions.map { tx -> tx.toItemUiModel() },
+                                recentTransactions = detailData.recentTransactions.map { tx -> tx.toItemUiModel() },
+                                monthlyIncome = detailData.monthlyIncome,
+                                monthlyExpense = detailData.monthlyExpense,
+                                netFlow = detailData.netFlow,
+                                assetSharePercent = detailData.assetSharePercent,
+                                totalTransactionsCount = detailData.totalTransactionsCount,
                                 errorMessage = null,
                             )
                         }

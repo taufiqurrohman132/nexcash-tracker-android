@@ -64,4 +64,17 @@
     <string name="acct_delete_confirm">Delete Account</string>
     <string name="acct_close">Close</string>
     <string name="acct_cancel">Cancel</string>
+
+    <!-- Cash flow summary DetailAccountScreen -->
+    <string name="acct_cash_flow_title">This Month\'s Cash Flow</string>
+    <string name="acct_monthly_income">Income</string>
+    <string name="acct_monthly_expense">Expense</string>
+    <string name="acct_net_flow">Net Flow</string>
+    <string name="acct_net_flow_surplus">Surplus</string>
+    <string name="acct_net_flow_deficit">Deficit</string>
+    <string name="acct_asset_share_format">%1$.1f%% of your total assets</string>
+    <string name="acct_filter_all">All</string>
+    <string name="acct_filter_income">Income</string>
+    <string name="acct_filter_expense">Expense</string>
+    <string name="acct_total_tx_count_format">%1$d recorded transactions</string>
 </resources>

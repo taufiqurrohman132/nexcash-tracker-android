@@ -64,4 +64,17 @@
     <string name="acct_delete_confirm">Hapus Akun</string>
     <string name="acct_close">Tutup</string>
     <string name="acct_cancel">Batal</string>
+
+    <!-- Ringkasan data & arus kas DetailAccountScreen -->
+    <string name="acct_cash_flow_title">Arus Kas Bulan Ini</string>
+    <string name="acct_monthly_income">Pemasukan</string>
+    <string name="acct_monthly_expense">Pengeluaran</string>
+    <string name="acct_net_flow">Arus Bersih</string>
+    <string name="acct_net_flow_surplus">Surplus</string>
+    <string name="acct_net_flow_deficit">Defisit</string>
+    <string name="acct_asset_share_format">%1$.1f%% dari total aset</string>
+    <string name="acct_filter_all">Semua</string>
+    <string name="acct_filter_income">Masuk</string>
+    <string name="acct_filter_expense">Keluar</string>
+    <string name="acct_total_tx_count_format">%1$d transaksi tercatat</string>
 </resources>

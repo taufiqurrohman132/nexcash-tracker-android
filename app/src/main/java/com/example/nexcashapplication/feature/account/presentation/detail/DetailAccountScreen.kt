@@ -23,11 +23,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Replay
@@ -39,7 +40,10 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +74,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppButton
 import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.component.FormField
@@ -109,7 +114,7 @@ fun DetailAccountScreen(
 
                 is DetailAccountEffect.NavigateToAddTransaction -> {
                     navController.navigate(
-                        Route.TransactionRoute.AddEdit,
+                        Route.TransactionRoute.AddEdit(accountId = effect.assetId),
                     )
                 }
 
@@ -167,9 +172,7 @@ fun DetailAssetContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(DetailAccountEvent.OnBackClick) }) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = stringResource(R.string.acct_back))
-                    }
+                    AppBackButton(onClick = { onEvent(DetailAccountEvent.OnBackClick) })
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
@@ -222,11 +225,14 @@ fun DetailAssetContent(
                     Spacer(Modifier.height(16.dp))
                     BalanceCard(state)
                     Spacer(Modifier.height(16.dp))
+                    MonthlyCashFlowCard(state)
+                    Spacer(Modifier.height(16.dp))
                     AppButton(
                         title = stringResource(R.string.acct_transaction),
                         onClick = { onEvent(DetailAccountEvent.OnAddTransactionClick) },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    Spacer(Modifier.height(20.dp))
                     FormField(
                         title = stringResource(R.string.acct_recent_transactions),
                         icon = Icons.Default.Replay,
@@ -234,7 +240,9 @@ fun DetailAssetContent(
                         onActionClick = { onEvent(DetailAccountEvent.OnLihatSemuaClick) },
                     ) {
                         RecentTransactionsSection(
-                            transactions = state.recentTransactions,
+                            transactions = state.filteredTransactions,
+                            selectedFilter = state.selectedFilter,
+                            onFilterChange = { onEvent(DetailAccountEvent.OnFilterChange(it)) },
                             onItemClick = { id ->
                                 onEvent(DetailAccountEvent.OnTransactionClick(id))
                             },
@@ -333,12 +341,15 @@ private fun SettingsRow(
 @Composable
 private fun RecentTransactionsSection(
     transactions: List<TransactionItemUiModel>,
+    selectedFilter: AccountTransactionFilter,
+    onFilterChange: (AccountTransactionFilter) -> Unit,
     onItemClick: (String?) -> Unit,
     onAddTransactionClick: () -> Unit,
 ) {
 
     Card(
         shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier
                 .fillMaxWidth()
                 .border(
@@ -347,34 +358,177 @@ private fun RecentTransactionsSection(
                     shape = RoundedCornerShape(16.dp),
                 ),
     ) {
-        if (transactions.isEmpty()) {
-            AppEmptyState(
-                icon = Icons.Default.Replay,
-                title = stringResource(R.string.acct_recent_empty),
-                description = stringResource(R.string.acct_recent_empty_desc),
-                actionText = stringResource(R.string.acct_transaction),
-                onActionClick = onAddTransactionClick,
-                isCompact = true,
-            )
-        } else {
-            transactions.take(5).forEachIndexed { index, transaction ->
-                TransactionItem(
-                    transaction = transaction,
-                    onClick = { id ->
-                        onItemClick(id)
-                    },
+        Column {
+            Row(
+                modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = selectedFilter == AccountTransactionFilter.ALL,
+                    onClick = { onFilterChange(AccountTransactionFilter.ALL) },
+                    label = { Text(stringResource(R.string.acct_filter_all), style = MaterialTheme.typography.labelSmall) },
                 )
+                FilterChip(
+                    selected = selectedFilter == AccountTransactionFilter.INCOME,
+                    onClick = { onFilterChange(AccountTransactionFilter.INCOME) },
+                    label = { Text(stringResource(R.string.acct_filter_income), style = MaterialTheme.typography.labelSmall) },
+                )
+                FilterChip(
+                    selected = selectedFilter == AccountTransactionFilter.EXPENSE,
+                    onClick = { onFilterChange(AccountTransactionFilter.EXPENSE) },
+                    label = { Text(stringResource(R.string.acct_filter_expense), style = MaterialTheme.typography.labelSmall) },
+                )
+            }
 
-                if (index != transactions.take(5).lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant,
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+
+            if (transactions.isEmpty()) {
+                AppEmptyState(
+                    icon = Icons.Default.Replay,
+                    title = stringResource(R.string.acct_recent_empty),
+                    description = stringResource(R.string.acct_recent_empty_desc),
+                    actionText = stringResource(R.string.acct_transaction),
+                    onActionClick = onAddTransactionClick,
+                    isCompact = true,
+                )
+            } else {
+                transactions.take(6).forEachIndexed { index, transaction ->
+                    TransactionItem(
+                        transaction = transaction,
+                        onClick = { id ->
+                            onItemClick(id)
+                        },
                     )
+
+                    if (index != transactions.take(6).lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+                    }
                 }
             }
         }
     }
 
+}
+
+@Composable
+fun MonthlyCashFlowCard(
+    state: DetailAccountState,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier
+                .fillMaxWidth()
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    shape = RoundedCornerShape(16.dp),
+                ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.acct_cash_flow_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                // Pemasukan
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDownward,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.acct_monthly_income),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "+ ${state.monthlyIncome.formatCurrency()}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+
+                Spacer(Modifier.width(16.dp))
+
+                // Pengeluaran
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowUpward,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.acct_monthly_expense),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "- ${state.monthlyExpense.formatCurrency()}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(10.dp))
+
+            // Net Flow
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.acct_net_flow),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val isSurplus = state.netFlow >= 0
+                val netColor = if (isSurplus) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                val statusText = if (isSurplus) stringResource(R.string.acct_net_flow_surplus) else stringResource(R.string.acct_net_flow_deficit)
+                Text(
+                    text = "${if (isSurplus) "+ " else ""}${state.netFlow.formatCurrency()} ($statusText)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = netColor,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -402,62 +556,93 @@ fun BalanceCard(
     state: DetailAccountState,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-                .padding(16.dp),
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+        ),
+        modifier = modifier
+                .fillMaxWidth()
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                    shape = RoundedCornerShape(20.dp),
+                ),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.padding(18.dp),
         ) {
-            Text(
-                stringResource(R.string.acct_total_balance),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AssistChip(
-                onClick = {},
-                shape = CircleShape,
-                label = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.acct_total_balance),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Box(
+                    modifier = Modifier
+                            .clip(RoundedCornerShape(50.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
                     Text(
                         stringResource(state.typeAccount.labelResId),
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                ),
-                border = AssistChipDefaults.assistChipBorder(
-                    enabled = true,
-                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                    borderWidth = 1.dp,
-                ),
-                modifier = Modifier.height(28.dp), // paksa lebih pendek dari minimum touch target
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = state.balance.formatCurrency(),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = state.balance.formatCurrency(),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(
-                R.string.acct_type_provider_format,
-                stringResource(state.typeAccount.labelResId),
-                state.providers?.name.orEmpty(),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+            Spacer(Modifier.height(6.dp))
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                state.providers?.name?.let { providerName ->
+                    Text(
+                        text = providerName,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                if (state.totalTransactionsCount > 0) {
+                    Text(
+                        text = stringResource(R.string.acct_total_tx_count_format, state.totalTransactionsCount),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (state.assetSharePercent > 0f) {
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "📊  " + stringResource(R.string.acct_asset_share_format, state.assetSharePercent),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
 }
 
 // AssetDetailScreenPreview.kt
