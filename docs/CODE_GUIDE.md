@@ -9,7 +9,7 @@ app/src/main/java/com/example/nexcashapplication/
 ├── di/                       # Hilt modules (Database, Repository, UseCase, DataStore)
 ├── core/
 │   ├── common/               # BaseViewModel, helper tanggal (DateUtils, DateFormatter, YearMonthExt)
-│   ├── component/            # Composable reusable (AppButton, TransactionItem, MonthPicker, donutchart/)
+│   ├── component/            # Composable reusable (AppBackButton, AppButton, TransactionItem, MonthPicker, donutchart/)
 │   ├── currency/             # Holder + format mata uang aplikasi (AppCurrencyHolder)
 │   ├── datasource/local/     # Room Entities, DAOs, Database, DataStore, mapper, result
 │   ├── domain/               # Model domain + interface repository
@@ -79,6 +79,30 @@ Bottom bar berada di `Scaffold` level app (`NexcashApp`):
 *   `pendingDestination` (deep link notifikasi) dinavigasi lewat `LaunchedEffect`
     supaya layar tujuan terbuka **di atas** Dashboard dan tombol Kembali kembali ke
     Dashboard, bukan keluar aplikasi.
+
+### 2.5. Standard Navigation Back Button (`AppBackButton`)
+
+Seluruh layar child yang memiliki navigasi kembali (`navigationIcon` pada `TopAppBar`)
+wajib menggunakan `AppBackButton(onClick = { ... })` dari `core.component`:
+- **Ikon Standar**: `Icons.AutoMirrored.Filled.ArrowBack` untuk adaptasi otomatis mode RTL/LTR.
+- **Debounced Action**: Menggunakan `rememberSingleClick` untuk mencegah `popBackStack` ganda.
+- **Aksesibilitas**: Target sentuh 48dp x 48dp (`IconButton`) dengan content description terlokalisasi (`R.string.common_back`).
+
+### 2.6. Standar Kontras Tema & Surface Layering (`ui/theme`)
+
+Aplikasi menerapkan standar Material Design 3 untuk kontras tema terang (*light mode*):
+- **Dasar Layar (`MaterialTheme.colorScheme.background`)**: `Color(0xFFF8F9FA)` (Neutral Soft Gray).
+- **Komponen Kartu & Dialog (`MaterialTheme.colorScheme.surface`)**: `Color(0xFFFFFFFF)` (Putih Murni).
+- **Prinsip Komponen Baru**:
+  - Kontainer kartu (Card, Box, Grouped Column) wajib memiliki background `surface` (`#FFFFFF`).
+  - Scaffold dan TopAppBar dibiarkan berlatar `background` (`#F8F9FA`) sehingga kartu-kartu konten tampak mengambang (*elevated*) dan memiliki kedalaman visual (*depth*) alami tanpa menyilaukan mata.
+
+### 2.7. Tren Mingguan Multi-Line Kategori (`feature/category/presentation/detail`)
+
+Layar `DetailCategoryScreen` mendukung visualisasi tren 7 hari dinamis untuk Kategori Induk:
+- **Transaksi Langsung Induk vs Sub**: Memisahkan transaksi yang dicatat langsung pada induk (`[Induk] (Langsung)`) dengan transaksi sub-kategorinya.
+- **Interactive Filter Chips**: Menyediakan opsi `[Semua]` (multi-line komparasi + legend), `[Total]` (1 garis konsolidasi), `[Induk] (Langsung)`, dan masing-masing sub-kategori.
+- **Kondisi Khusus**: Filter chips otomatis disembunyikan jika layar dibuka untuk sub-kategori atau kategori induk tanpa sub guna menjaga tampilan tetap minimalis.
 
 ## 3. UI State Management
 

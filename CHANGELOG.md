@@ -6,9 +6,69 @@ versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### Ditambahkan
+
+#### Visualisasi Tren Multi-Line & Filter Chip pada Detail Kategori (DetailCategoryScreen)
+
+- **Multi-Line Chart Tren Mingguan**:
+  - Mendukung perbandingan tren 7 hari antara transaksi yang dicatat langsung pada Kategori Induk (`[Nama Induk] (Langsung)`) dengan transaksi masing-masing sub-kategorinya.
+  - Menggunakan palet warna kontras untuk membedakan garis tiap sub-kategori, dilengkapi komponen **`TrendChartLegend`** di bawah grafik saat mode multi-line aktif.
+  - Formatter marker tooltip interaktif yang menampilkan nama sub-kategori beserta nominal harian saat titik grafik disentuh.
+- **Filter Chips Interaktif**:
+  - Deretan `FilterChip` horizontal di atas grafik: `[Semua]`, `[Total]`, `[Nama Induk] (Langsung)`, dan masing-masing sub-kategori.
+  - Mode `[Semua]`: Menampilkan multi-line komparasi seluruh lini yang aktif.
+  - Mode `[Total]`: Menampilkan 1 garis tunggal konsolidasi (Induk + seluruh sub) dengan aksen gradient area fill.
+  - Mode Spesifik Sub / Induk: Menampilkan fokus tren garis tunggal kategori yang dipilih.
+  - Otomatis disembunyikan jika layar dibuka untuk sub-kategori atau kategori induk tanpa sub guna menjaga tampilan tetap ringkas dan minimalis.
+- **Pembaruan Query & Domain**:
+  - `TransactionDao.getWeeklyTrendByCategories`: Query SQL efisien yang mengelompokkan total harian per `dayOfWeek` dan `categoryId` menggunakan filter `category_id IN (:categoryIds)` dan `deleted_at IS NULL`.
+  - Model domain `WeeklyTrend` diperkaya dengan `totalData`, `directParentSeries`, dan `subSeries` bertipe `CategoryWeeklySeries`.
+  - `CategoryRepository.getWeeklyTrend` dan `CategoryRepositoryImpl` mendukung pengambilan multi-kategori untuk seluruh keluarga kategori.
+
 ### Diubah
 
-#### Komponen UI Statistik & Transaksi
+#### Layout Menu Bahasa & Mata Uang (SettingsScreen)
+
+- **Standardisasi Two-Line Subtitle**: Nilai aktif pada preferensi **Bahasa** dan **Mata Uang** dipindahkan dari slot kanan (`trailingContent`) ke slot **`subtitle`** (`supportingContent` pada Material 3 `ListItem`), seragam dengan item `Notifikasi`.
+- **Eliminasi Redundansi Teks**: Menghilangkan pengulangan format `"Bahasa (Bahasa Indonesia)"` menjadi `"Bahasa Indonesia"`.
+- **Pencegahan Text Overload**: Mencegah teks bertumpuk atau terpotong pada layar ponsel, menjadikan slot kanan (`trailingContent`) bersih hanya menampilkan ikon panah navigasi `>`.
+
+#### Optimalisasi Kontras Tema Background vs Komponen (ui/theme)
+
+- **Standarisasi Background Layar**: Mengubah `BackgroundLight` dan `md_theme_light_background` dari `#FFFFFF` menjadi **`#F8F9FA` (Neutral Soft Gray)**.
+- **Komponen Kartu Tetap Putih Murni**: `SurfaceWhite` dan `md_theme_light_surface` tetap dipertahankan **`#FFFFFF`**.
+- **Efek Elevasi & Kedalaman Visual**: Komponen kartu (Card transaksi, ringkasan anggaran, kotak preferensi) kini tampak putih bersih, cerah, dan mengambang (*elevated*) di atas latar belakang abu-abu lembut tanpa menyilaukan mata.
+- **Penyesuaian SettingsScreen**: Menambahkan `.background(MaterialTheme.colorScheme.surface)` pada container kartu grup *Preferensi* dan *Kelola Data*, serta menyelaraskan TopAppBar dengan `MaterialTheme.colorScheme.background` agar menyatu mulus dengan dasar layar.
+
+#### Standardisasi Tombol Kembali (AppBackButton)
+
+- Komponen baru **`AppBackButton`** (`core/component/AppBackButton.kt`):
+  - Menggunakan ikon standar resmi Material 3 **`Icons.AutoMirrored.Filled.ArrowBack`** (mendukung RTL layout).
+  - Dilengkapi **`rememberSingleClick`** untuk memproteksi backstack dari double-pop akibat penekanan cepat.
+  - Memenuhi standar touch target minimum 48dp x 48dp (`IconButton`) dan aksesibilitas deskripsi teks terlokalisasi (`common_back`: "Kembali" / "Back").
+  - Diterapkan secara seragam di seluruh 17 layar aplikasi (Akun, Anggaran, Kategori, Notifikasi, Pengaturan, Transaksi), menggantikan variasi manual sebelumnya (`KeyboardArrowLeft`, `ArrowBackIosNew`, dll).
+
+#### Pengayaan Data Layar Detail Akun (DetailAccountScreen)
+
+- **`GetAccountDetailUseCase`** (`feature/account/domain/usecase`):
+  - Menghitung agregasi performa finansial akun: `monthlyIncome`, `monthlyExpense`, `netFlow`, `assetSharePercent`, dan `totalTransactionsCount`.
+- **`MonthlyCashFlowCard`**: Kartu visual arus kas bulan berjalan pada detail akun menampilkan total pemasukan, pengeluaran, serta net flow (status Surplus / Defisit).
+- **Metrik Portofolio pada `BalanceCard`**: Porsi persentase saldo akun terhadap total seluruh aset (`assetSharePercent`) dan total transaksi tercatat.
+- **Filter Cepat Mutasi Transaksi**: `FilterChip` (Semua, Masuk, Keluar) untuk menyaring riwayat transaksi terakhir pada akun.
+
+#### Dukungan Nilai Negatif pada CurrencyExtension
+
+- `formatCurrency()`: Menempatkan tanda minus sebelum simbol mata uang (`-Rp 50.000` / `-$50,000`).
+- `formatCompact()`: Menghasilkan notasi ringkas negatif yang konsisten (`-Rp 50K`, `-Rp 1,5Jt`).
+- `parseCurrency()` & `parseCurrencyCompact()`: Mendukung pembacaan angka negatif (tanda minus ASCII `-`, Unicode `−`, dan format akuntansi tanda kurung `(...)`).
+- Unit test komprehensif `CurrencyExtensionTest` (7 skenario pengujian nilai positif, negatif, nol, dan variasi locale ID/US).
+
+### Diubah
+
+#### Komponen UI & Layout Safety
+
+- **`StatistikScreen`**: Baris indikator kesehatan anggaran (`BudgetHealthItem`) kini menggunakan `formatCompact()`, `Modifier.weight(1f, fill = false)`, `TextOverflow.Ellipsis`, dan jeda pemisah 8dp untuk mencegah benturan/overflow teks saat nominal uang berukuran besar.
+- **Fintech Compact Typography Tuning**: Penyelarasan peran semantik Material 3 pada komponen list item transaksi (`TransactionItem`), kartu anggaran (`BudgetCard`), chip ringkasan (`SummaryChip`), dan item akun (`AccountAssetScreen`) ke skala `bodyMedium` (14sp) dan `titleSmall` (14sp Bold) agar tata letak finansial padat informasi, rapi, dan proporsional.
 
 - **`SegmentedTypeToggle` jadi generik** (`feature/transaction/presentation/addnew`) dan
   tidak lagi private: sekarang menerima `options: List<ToggleOption<T>>` untuk tipe
