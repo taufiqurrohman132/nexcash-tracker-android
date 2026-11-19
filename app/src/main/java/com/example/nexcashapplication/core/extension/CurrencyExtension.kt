@@ -13,37 +13,57 @@ import java.util.Locale
  * Simbol mata uang ("Rp", "$", ...) ikut pilihan di pengaturan Mata Uang lewat
  * [AppCurrencyHolder] — jadi format di sini sudah termasuk prefix siap tampil;
  * pemanggil tidak perlu menambah "Rp" sendiri (baik lewat kode maupun resource).
- * `parseCurrency`/`parseCurrencyCompact` tetap aman karena membuang semua non-digit.
+ *
+ * Mendukung nilai negatif:
+ * - Format menghasilkan tanda minus di depan simbol (misal: `-Rp 50.000` atau `-$50,000`).
+ * - Parsing mendeteksi tanda minus ASCII (`-`), Unicode minus (`−`), atau tanda kurung akuntansi `(...)`.
  */
 private val numberFormatter = LocaleCached { locale: Locale -> NumberFormat.getNumberInstance(locale) }
 
 fun Long.formatCurrency(): String {
-    return AppCurrencyHolder.value.prefix + numberFormatter.get().format(this)
+    val isNegative = this < 0
+    val absValue = when {
+        this == Long.MIN_VALUE -> Long.MAX_VALUE
+        this < 0 -> -this
+        else -> this
+    }
+    val formatted = numberFormatter.get().format(absValue)
+    val prefix = AppCurrencyHolder.value.prefix
+    return if (isNegative) "-$prefix$formatted" else "$prefix$formatted"
 }
 
 // Untuk currency formatted string
 fun String.parseCurrency(): Long {
-    return this.replace("[^\\d]".toRegex(), "").toLongOrNull() ?: 0L
+    val trimmed = this.trim()
+    val isNegative = trimmed.contains('-') || trimmed.contains('−') || (trimmed.startsWith("(") && trimmed.endsWith(")"))
+    val digits = trimmed.replace("[^\\d]".toRegex(), "")
+    val value = digits.toLongOrNull() ?: 0L
+    return if (isNegative && value != 0L) -value else value
 }
 
 // Untuk compact formatted string
 fun String.parseCurrencyCompact(): Long {
     return try {
-        val cleaned = this.trim().uppercase()
-        when {
-            cleaned.endsWith("T") -> (cleaned.removeSuffix("T").replace(",", ".")
-                    .toDouble() * 1_000_000_000_000).toLong()
+        val trimmed = this.trim()
+        val isNegative = trimmed.contains('-') || trimmed.contains('−') || (trimmed.startsWith("(") && trimmed.endsWith(")"))
+        val upper = trimmed.uppercase()
+        val (multiplier, rawNumeric) = when {
+            upper.endsWith("JT") -> 1_000_000.0 to upper.removeSuffix("JT")
+            upper.endsWith("T") -> 1_000_000_000_000.0 to upper.removeSuffix("T")
+            upper.endsWith("M") -> 1_000_000_000.0 to upper.removeSuffix("M")
+            upper.endsWith("K") -> 1_000.0 to upper.removeSuffix("K")
+            else -> 1.0 to upper
+        }
 
-            cleaned.endsWith("M") -> (cleaned.removeSuffix("M").replace(",", ".")
-                    .toDouble() * 1_000_000_000).toLong()
-
-            cleaned.endsWith("JT") -> (cleaned.removeSuffix("JT").replace(",", ".")
-                    .toDouble() * 1_000_000).toLong()
-
-            cleaned.endsWith("K") -> (cleaned.removeSuffix("K").replace(",", ".")
-                    .toDouble() * 1_000).toLong()
-
-            else -> this.replace("[^\\d]".toRegex(), "").toLongOrNull() ?: 0L
+        if (multiplier == 1.0) {
+            val digits = rawNumeric.replace("[^\\d]".toRegex(), "")
+            val value = digits.toLongOrNull() ?: 0L
+            if (isNegative && value != 0L) -value else value
+        } else {
+            val numberString = rawNumeric.replace("[^\\d.,]".toRegex(), "").replace(",", ".")
+            val numericValue = numberString.toDoubleOrNull() ?: 0.0
+            val result = (numericValue * multiplier).toLong()
+            if (isNegative && result != 0L) -result else result
         }
     } catch (e: Exception) {
         0L
@@ -51,30 +71,37 @@ fun String.parseCurrencyCompact(): Long {
 }
 
 fun Long.formatCompact(): String {
+    val isNegative = this < 0
+    val absValue = when {
+        this == Long.MIN_VALUE -> Long.MAX_VALUE
+        this < 0 -> -this
+        else -> this
+    }
     val compact = when {
-        this >= 1_000_000_000_000 -> {
-            val value = this / 1_000_000_000_000.0
+        absValue >= 1_000_000_000_000 -> {
+            val value = absValue / 1_000_000_000_000.0
             "${formatDecimal(value)}T"
         }
 
-        this >= 1_000_000_000 -> {
-            val value = this / 1_000_000_000.0
+        absValue >= 1_000_000_000 -> {
+            val value = absValue / 1_000_000_000.0
             "${formatDecimal(value)}M"
         }
 
-        this >= 1_000_000 -> {
-            val value = this / 1_000_000.0
+        absValue >= 1_000_000 -> {
+            val value = absValue / 1_000_000.0
             "${formatDecimal(value)}Jt"
         }
 
-        this >= 1_000 -> {
-            val value = this / 1_000.0
+        absValue >= 1_000 -> {
+            val value = absValue / 1_000.0
             "${formatDecimal(value)}K"
         }
 
-        else -> this.toString()
+        else -> absValue.toString()
     }
-    return AppCurrencyHolder.value.prefix + compact
+    val prefix = AppCurrencyHolder.value.prefix
+    return if (isNegative) "-$prefix$compact" else "$prefix$compact"
 }
 
 private fun formatDecimal(value: Double): String {
@@ -82,13 +109,12 @@ private fun formatDecimal(value: Double): String {
     // pemisah koma maupun titik.
     return String.format(Locale.getDefault(), "%.2f", value)
             .trimEnd('0')  // hapus 0 di belakang → 1.50 jadi 1.5
-            .trimEnd('.')  // hapus titik kalau tidak ada desimal → 1. jadi 1
+            .trimEnd('.', ',')  // hapus titik/koma kalau tidak ada desimal → 1. / 1, jadi 1
 }
-
 
 // visibilty
 fun Long.toFormatCurrencyVisibility(isVisible: Boolean, isTotalSaldoOverflow: Boolean = false): String {
-    return  if (!isVisible) {
+    return if (!isVisible) {
         AppCurrencyHolder.value.prefix + "••••••••"
     } else if (isTotalSaldoOverflow) {
         this.formatCompact()
