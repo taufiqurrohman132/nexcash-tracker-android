@@ -1,8 +1,9 @@
 package com.example.nexcashapplication.feature.budgets.presentation.addedit
 
-import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
@@ -30,8 +30,6 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -40,18 +38,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import com.example.nexcashapplication.core.component.AppBackButton
-import com.example.nexcashapplication.core.component.AppSnackbarHost
-import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,31 +55,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.common.toEpochMillis
 import com.example.nexcashapplication.core.common.toLocalDate
+import com.example.nexcashapplication.core.component.AppBackButton
+import com.example.nexcashapplication.core.component.AppButton
+import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.currency.AppCurrencyHolder
 import com.example.nexcashapplication.core.extension.formatCurrency
-import com.example.nexcashapplication.core.i18n.UiText
+import com.example.nexcashapplication.core.extension.rememberSingleClick
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.feature.budgets.domain.model.RecurrenceType
 import com.example.nexcashapplication.feature.common.components.AppDatePickerDialog
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.AmountOutlinedTextField
+import com.example.nexcashapplication.feature.transaction.presentation.addnew.CompactSelector
 import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -105,6 +101,7 @@ fun AddEditBudgetScreen(
                 AddEditBudgetEffect.NavigateBack -> navController.popBackStack()
                 is AddEditBudgetEffect.ShowSnackbar ->
                     snackbarHostState.showSnackbar(effect.message.resolve(context))
+
                 AddEditBudgetEffect.ShowDiscardConfirmation -> navController.popBackStack()
             }
         }
@@ -135,12 +132,11 @@ fun AddEditBudgetContent(
                     Column {
                         Text(
                             stringResource(R.string.budget_edit_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                         )
                         Text(
                             stringResource(R.string.budget_category_label, state.kategoriNama),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -161,11 +157,9 @@ fun AddEditBudgetContent(
                         }
                     }
                 },
-//                actions = {
-//                    IconButton(onClick = { onEvent(AddEditBudgetEvent.OpenMenu) }) {
-//                        Icon(Icons.Default.MoreVert, contentDescription = "Menu")
-//                    }
-//                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
             )
         },
         bottomBar = {
@@ -234,18 +228,20 @@ fun AddEditBudgetContent(
                 icon = Icons.Outlined.CalendarMonth,
             ) {
                 Column {
+
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        DateField(
+                        CompactSelector(
                             label = stringResource(R.string.budget_start_label),
-                            date = state.tanggalMulai.toString(),
-                            enabled = state.periodeTipe == RecurrenceType.CUSTOM,
-                            onClick = { onEvent(AddEditBudgetEvent.TanggalMulaiClicked(state.tanggalMulai)) },
                             modifier = Modifier.weight(1f),
+                            text = state.tanggalMulai.toString(),
+                            isActive = state.periodeTipe == RecurrenceType.CUSTOM,
+                            onClick = { onEvent(AddEditBudgetEvent.TanggalMulaiClicked(state.tanggalMulai)) },
                         )
-                        DateField(
+                        CompactSelector(
                             label = stringResource(R.string.budget_end_label),
-                            date = state.tanggalBerakhir.toString(),
-                            enabled = state.periodeTipe == RecurrenceType.CUSTOM,
+                            modifier = Modifier.weight(1f),
+                            text = state.tanggalBerakhir.toString(),
+                            isActive = state.periodeTipe == RecurrenceType.CUSTOM,
                             onClick = {
                                 onEvent(
                                     AddEditBudgetEvent.TanggalBerakhirClicked(
@@ -253,10 +249,11 @@ fun AddEditBudgetContent(
                                     ),
                                 )
                             },
-                            modifier = Modifier.weight(1f),
                         )
+
                     }
 
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.budget_duration_days, state.durasiHari),
                         style = MaterialTheme.typography.bodySmall,
@@ -302,9 +299,14 @@ fun AddEditBudgetContent(
                     val selected = millis.toLocalDate(zoneId = ZoneOffset.UTC)
                     onEvent(
                         when (target) {
-                            DateFieldTarget.TanggalMulai -> AddEditBudgetEvent.TanggalMulaiChanged(selected)
-                            DateFieldTarget.TanggalAkhir -> AddEditBudgetEvent.TanggalBerakhirChanged(selected)
-                        }
+                            DateFieldTarget.TanggalMulai -> AddEditBudgetEvent.TanggalMulaiChanged(
+                                selected,
+                            )
+
+                            DateFieldTarget.TanggalAkhir -> AddEditBudgetEvent.TanggalBerakhirChanged(
+                                selected,
+                            )
+                        },
                     )
                 },
             )
@@ -314,6 +316,7 @@ fun AddEditBudgetContent(
         if (state.showDeleteConfirmation) {
             AlertDialog(
                 onDismissRequest = { onEvent(AddEditBudgetEvent.BatalHapusClicked) },
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text(stringResource(R.string.budget_delete_dialog_title)) },
                 text = {
                     Text(
@@ -397,25 +400,20 @@ private fun DateField(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
-        OutlinedCard(
+        Box(
             modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-            onClick = onClick,
-            enabled = enabled,
-            shape = RoundedCornerShape(12.dp),
+                    .height(50.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable(enabled = enabled, onClick = onClick)
+                    .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.CenterStart, // teks rata kiri, center vertikal
         ) {
-            Box(
-                modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.CenterStart, // teks rata kiri, center vertikal
-            ) {
-                Text(
-                    date,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            Text(
+                date,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
@@ -432,7 +430,7 @@ private fun RecurringBudgetCard(
     Column(
         modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
+                .smoothShadow(
                     elevation = 8.dp,
                     shape = RoundedCornerShape(16.dp),
                     ambientColor = MaterialTheme.colorScheme.primary,
@@ -447,7 +445,7 @@ private fun RecurringBudgetCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(R.string.budget_recurring_card_title),
                     style = MaterialTheme.typography.bodyMedium,
@@ -459,6 +457,7 @@ private fun RecurringBudgetCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(Modifier.width(4.dp))
             Switch(checked = isRecurring, onCheckedChange = { onToggle(it) }, enabled = enabled)
         }
 
@@ -486,58 +485,56 @@ private fun RecurringBudgetCard(
 
 @Composable
 private fun ChangeSummaryCard(oldValue: String, newValue: String) {
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(
-                alpha = 0.15f,
-            ),
-        ),
-    ) {
-        Column(
-            modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                stringResource(R.string.budget_change_summary_title),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.error,
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        stringResource(R.string.budget_old_value_label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        oldValue,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.padding(horizontal = 20.dp),
+    Column(
+        modifier = Modifier
+                .fillMaxWidth()
+                .smoothShadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    MaterialTheme.colorScheme.errorContainer.copy(
+                        alpha = 0.15f,
+                    ),
                 )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        stringResource(R.string.budget_new_value_label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        newValue,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.budget_change_summary_title),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    stringResource(R.string.budget_old_value_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    oldValue,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    stringResource(R.string.budget_new_value_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    newValue,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }
@@ -553,23 +550,25 @@ private fun EditBudgetBottomBar(onCancel: () -> Unit, onSave: () -> Unit) {
                     .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedButton(
+
+            AppButton(
+                textColor = MaterialTheme.colorScheme.outline,
+                backgroundColor = MaterialTheme.colorScheme.surface,
+                title = stringResource(R.string.budget_cancel_action),
                 onClick = onCancel,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(24.dp),
-            ) {
-                Text(stringResource(R.string.budget_cancel_action))
-            }
-            Button(
+                modifier = Modifier.weight(1f)
+                        .border(
+                            2.dp,
+                            MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(16.dp),
+                        ),
+            )
+            AppButton(
+                title = stringResource(R.string.budget_save_changes_action),
                 onClick = singleSave,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(24.dp),
-            ) {
-                Text(
-                    stringResource(R.string.budget_save_changes_action),
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            )
+
         }
     }
 }

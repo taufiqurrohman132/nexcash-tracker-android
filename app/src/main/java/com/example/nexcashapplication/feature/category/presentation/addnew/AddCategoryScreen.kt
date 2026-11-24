@@ -24,13 +24,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -64,7 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,6 +73,7 @@ import com.example.nexcashapplication.core.component.IconRounded
 import com.example.nexcashapplication.core.domain.model.CategoryIcon
 import com.example.nexcashapplication.core.domain.model.CategoryIconGroup
 import com.example.nexcashapplication.core.domain.model.TypeCategory
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.feature.category.presentation.addnew.constant.CategoryIcons
 import com.example.nexcashapplication.feature.category.presentation.addnew.constant.nameResId
 import com.example.nexcashapplication.feature.category.presentation.main.CategoryEffect
@@ -122,14 +119,13 @@ fun AddCategoryContent(
                 title = {
                     Text(
                         text = stringResource(R.string.cat_add_title),
-                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(AddCategoryEvent.OnBackClicked) })
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
@@ -139,7 +135,6 @@ fun AddCategoryContent(
                     .padding(padding)
                     .padding(horizontal = 20.dp)
                     .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Spacer(Modifier.height(4.dp))
 
@@ -173,7 +168,6 @@ fun AddCategoryContent(
                     ),
                     textStyle = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
-                            .height(50.dp)
                             .fillMaxWidth(),
                 )
             }
@@ -189,6 +183,7 @@ fun AddCategoryContent(
 
 
             ColorSwatchRow(
+                modifier = Modifier.padding(vertical = 16.dp),
                 colors = state.recentColors,
                 selectedColor = state.selectedColor,
                 onAddColorClick = { onEvent(AddCategoryEvent.OnAddColorClicked) },
@@ -225,7 +220,7 @@ fun AddCategoryContent(
                 )
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(24.dp))
 
             // Tombol Aksi
             AppButton(
@@ -235,6 +230,7 @@ fun AddCategoryContent(
                 },
             )
 
+            Spacer(Modifier.height(16.dp))
             AppButton(
                 title = stringResource(R.string.cat_cancel_back_action),
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -300,48 +296,46 @@ fun ParentCategoryBanner(
     nameCategory: String,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(bannerColor),
+    Row(
+        modifier = modifier
+                .fillMaxWidth()
+                .smoothShadow(elevation = 8.dp, shape = RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(bannerColor)
+                .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            IconRounded(
-                iconColor = Color.White,
-                backgroundColor = iconColor,
-                imageVector = icon,
+        IconRounded(
+            iconColor = Color.White,
+            backgroundColor = iconColor,
+            imageVector = icon,
+        )
+
+        Column {
+            Text(
+                text = stringResource(R.string.cat_subcategory_of),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            Column(
-
-            ) {
-                Text(
-                    text = stringResource(R.string.cat_subcategory_of),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = nameCategory,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-
+            Text(
+                text = nameCategory,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
 
 @Composable
 fun ColorSwatchRow(
+    modifier: Modifier = Modifier,
     colors: List<Color>,
     selectedColor: Color,
     onAddColorClick: () -> Unit,
     onColorSelected: (Color) -> Unit,
 ) {
     Row(
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         colors.forEach { color ->
@@ -350,7 +344,11 @@ fun ColorSwatchRow(
                         .size(46.dp)
                         .then(
                             if (color == selectedColor) {
-                                Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                Modifier.border(
+                                    2.dp,
+                                    MaterialTheme.colorScheme.onSurface,
+                                    CircleShape,
+                                )
                             } else Modifier,
                         )
                         .padding(4.dp)

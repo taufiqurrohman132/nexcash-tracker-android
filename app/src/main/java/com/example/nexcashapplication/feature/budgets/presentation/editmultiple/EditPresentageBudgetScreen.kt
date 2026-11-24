@@ -1,6 +1,7 @@
 package com.example.nexcashapplication.feature.budgets.presentation.editmultiple
 
 import androidx.compose.foundation.background
+import com.example.nexcashapplication.core.extension.smoothShadow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -129,6 +131,9 @@ fun EditPresentageBudgetContent(
                         )
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
             )
         },
     ) { innerPadding ->
@@ -173,6 +178,7 @@ fun EditPresentageBudgetContent(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         stringResource(R.string.budget_expense_categories_title),
@@ -223,6 +229,7 @@ fun EditPresentageBudgetContent(
                     ?.name ?: stringResource(R.string.budget_this_category)
             AlertDialog(
                 onDismissRequest = { onEvent(EditPresentageBudgetEvent.OnDismissDeleteClick) },
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text(stringResource(R.string.budget_delete_allocation_dialog_title)) },
                 text = {
                     Text(
@@ -294,8 +301,8 @@ fun CategoryAllocationCard(
 
     Column(
         Modifier
-                .shadow(
-                    elevation = 4.dp,
+                .smoothShadow(
+                    elevation = 8.dp,
                     shape = RoundedCornerShape(16.dp),
                 )
                 .clip(RoundedCornerShape(16.dp))
@@ -386,8 +393,8 @@ fun SummaryBudgetCard(
 
     Column(
         modifier = modifier
-                .shadow(
-                    elevation = 4.dp,
+                .smoothShadow(
+                    elevation = 6.dp,
                     ambientColor = MaterialTheme.colorScheme.primary,
                     spotColor = MaterialTheme.colorScheme.primary,
                     shape = RoundedCornerShape(10.dp),

@@ -9,7 +9,6 @@ package com.example.nexcashapplication.feature.category.presentation.main
 
 // ===== Compose Runtime & UI =====
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
@@ -64,10 +62,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -77,6 +75,7 @@ import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCompact
 import com.example.nexcashapplication.core.extension.formatCurrency
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.navigations.Route.CategoryRoute.AddNew
 import com.example.nexcashapplication.core.navigations.Route.CategoryRoute.Detail
@@ -161,8 +160,7 @@ fun CategoryContent(
                 title = {
                     Text(
                         text = stringResource(R.string.cat_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                     )
                 },
                 actions = {
@@ -183,11 +181,10 @@ fun CategoryContent(
                     AppBackButton(onClick = { onEvent(CategoryEvent.OnBackClicked) })
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.background,
                 ),
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier,
     ) { padding ->
         Column(
@@ -265,7 +262,10 @@ fun CategorySearchBar(
                 .height(50.dp),
         singleLine = true,
         placeholder = {
-            Text(stringResource(R.string.cat_search_hint))
+            Text(
+                stringResource(R.string.cat_search_hint),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         },
         leadingIcon = {
             Icon(
@@ -273,16 +273,10 @@ fun CategorySearchBar(
                 contentDescription = null,
             )
         },
-//        trailingIcon = {
-//            Icon(
-//                imageVector = Icons.Default.Lock,
-//                contentDescription = "Filter",
-//            )
-//        },
         shape = RoundedCornerShape(50.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
 
             focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -305,7 +299,14 @@ fun BudgetSummaryCard(
     Row(
         modifier = Modifier
                 .fillMaxWidth()
+                .smoothShadow(
+                    elevation = 10.dp,
+                    shape = RoundedCornerShape(20.dp),
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                )
                 .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                 .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -388,7 +389,7 @@ fun CategoryPager(
     Column(modifier = modifier) {
         PrimaryTabRow(
             selectedTabIndex = pagerState.currentPage,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.primary,
             indicator = {
                 TabRowDefaults.PrimaryIndicator(
@@ -514,9 +515,12 @@ fun CategoryCard(
 
     Column(
         modifier = modifier
+                .smoothShadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(16.dp),
+                )
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                 .clickable { onClick() }
                 .padding(14.dp),
     ) {
@@ -568,20 +572,29 @@ fun CategoryCard(
         )
 
         Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(
+            verticalAlignment = Alignment.Bottom
+        ) {
             Text(
-                text = (item.terpakai).formatCompact(),
+                text = item.terpakai.formatCompact(),
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface
             )
+
             Text(
                 text = stringResource(
                     R.string.cat_used_of_budget_format,
-                    item.budget.formatCompact(),
+                    item.budget.formatCompact()
                 ),
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
