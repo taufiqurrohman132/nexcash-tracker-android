@@ -13,8 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import com.example.nexcashapplication.core.extension.smoothShadow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,38 +49,31 @@ fun BalanceCard(
 ) {
     var isTotalSaldoOverflow by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .shadow(
-                    elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp),
-                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                ),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = 0.dp,   // dimatiin, shadow udah dihandle Modifier.shadow()
+    val shape = RoundedCornerShape(24.dp)
+    val backgroundBrush = Brush.linearGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        shape = RoundedCornerShape(24.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
-                            start = Offset(0f, 0f),
-                            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-                        ),
+        start = Offset(0f, 0f),
+        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+    )
 
-                        )
-                    .padding(24.dp),
-        ) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .smoothShadow(
+                elevation = 12.dp,
+                shape = shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary,
+            )
+            .clip(shape)
+            .background(brush = backgroundBrush)
+            .padding(24.dp),
+    ) {
 
             Text(
                 text = stringResource(R.string.dash_total_balance_label),
@@ -163,7 +155,6 @@ fun BalanceCard(
             }
         }
     }
-}
 
 @Preview
 @Composable

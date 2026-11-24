@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.draw.clip
+import com.example.nexcashapplication.core.extension.smoothShadow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,16 +44,12 @@ fun SummaryChip(
 ) {
     var isTextOverflow by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f)
-        ),
-        shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.1f))
+            .padding(16.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
 
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -105,7 +101,6 @@ fun SummaryChip(
             )
         }
     }
-}
 
 @Preview
 @Composable

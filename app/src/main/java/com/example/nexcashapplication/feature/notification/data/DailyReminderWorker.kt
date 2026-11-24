@@ -33,7 +33,6 @@ class DailyReminderWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = runCatching {
         // Sudah catat hari ini → tidak usah diingatkan.
-        if (hasTransactionToday()) return@runCatching
 
         val today = LocalDate.now()
         val id = "reminder@${today.toEpochDay()}"

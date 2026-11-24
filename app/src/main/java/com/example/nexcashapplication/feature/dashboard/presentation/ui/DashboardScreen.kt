@@ -1,6 +1,5 @@
 package com.example.nexcashapplication.feature.dashboard.presentation.ui
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +35,7 @@ import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.extension.rememberSingleClick
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.feature.dashboard.presentation.event.DashboardEvent
@@ -192,16 +193,13 @@ fun DashboardContent(
                 onActionClick = { onEvent(DashboardEvent.OnSemuaTransaksiClick) },
                 modifier = Modifier.padding(horizontal = 16.dp),
             ) {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
+                Column(
                     modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(16.dp),
-                            ),
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .smoothShadow(elevation = 10.dp, shape = RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface),
                 ) {
                     if (state.isLoading && state.transactions.isEmpty()) {
                         // frame pertama tanpa cache: area kosong, bukan kartu

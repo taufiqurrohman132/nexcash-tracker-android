@@ -2,7 +2,7 @@ package com.example.nexcashapplication.feature.settings.presentation.main
 
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import com.example.nexcashapplication.core.extension.smoothShadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -180,13 +180,9 @@ fun SettingsContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .smoothShadow(elevation = 10.dp, shape = RoundedCornerShape(16.dp))
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(16.dp),
-                        ),
+                        .background(MaterialTheme.colorScheme.surface),
                 ) {
 
                     SettingsItem(
@@ -259,13 +255,9 @@ fun SettingsContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .smoothShadow(elevation = 10.dp, shape = RoundedCornerShape(16.dp))
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(16.dp),
-                        ),
+                        .background(MaterialTheme.colorScheme.surface),
                 ) {
                     SettingsItem(
                         icon = Icons.Outlined.Category,
@@ -297,6 +289,7 @@ fun SettingsContent(
                     onEvent(SettingsEvent.OnThemeSheetDismiss)
                 },
                 sheetState = sheetState,
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 ThemeColorSheet(
                     onThemeClick = { mode ->

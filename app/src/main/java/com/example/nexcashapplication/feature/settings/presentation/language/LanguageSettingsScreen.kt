@@ -7,7 +7,7 @@ import android.content.ContextWrapper
 import android.os.Build
 import android.os.LocaleList
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import com.example.nexcashapplication.core.extension.smoothShadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -128,12 +128,11 @@ fun LanguageSettingsContent(
                 title = {
                     Text(
                         text = stringResource(R.string.settings_title),
-                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.background,
                 ),
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(LanguageSettingsEvent.OnBackClick) })
@@ -210,12 +209,8 @@ private fun InformationCard(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
                 .fillMaxWidth()
+                .smoothShadow(elevation = 8.dp, shape = RoundedCornerShape(16.dp))
                 .clip(RoundedCornerShape(16.dp))
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant,
-                    RoundedCornerShape(16.dp),
-                )
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(16.dp),
     ) {

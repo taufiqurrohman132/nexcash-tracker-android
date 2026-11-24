@@ -26,6 +26,30 @@ fun AppTimePickerDialog(
         is24Hour = true,
     )
 
+    val timePickerColors = TimePickerDefaults.colors(
+        // Container keseluruhan dialog
+        containerColor = MaterialTheme.colorScheme.surface,
+
+        // Clock dial (lingkaran jam)
+        clockDialColor = MaterialTheme.colorScheme.surfaceVariant,
+        clockDialSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+        clockDialUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
+        selectorColor = MaterialTheme.colorScheme.primary, // jarum jam + titik selected
+
+        // Time selector (kotak jam & menit di atas)
+        timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        timeSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        timeSelectorSelectedContentColor = MaterialTheme.colorScheme.primary,
+        timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
+
+        // Period selector (AM/PM toggle)
+        periodSelectorBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
+        periodSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surface,
+        periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+        periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
+    )
+
     TimePickerDialog(
         title = { Text(stringResource(R.string.core_time_picker_title)) },
         onDismissRequest = onDismiss,
@@ -42,32 +66,11 @@ fun AppTimePickerDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         TimePicker(
             state = timePickerState,
-            colors = TimePickerDefaults.colors(
-                // Container keseluruhan dialog
-                containerColor = MaterialTheme.colorScheme.surface,
-
-                // Clock dial (lingkaran jam)
-                clockDialColor = MaterialTheme.colorScheme.surfaceVariant,
-                clockDialSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                clockDialUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                selectorColor = MaterialTheme.colorScheme.primary, // jarum jam + titik selected
-
-                // Time selector (kotak jam & menit di atas)
-                timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                timeSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                timeSelectorSelectedContentColor = MaterialTheme.colorScheme.primary,
-                timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
-
-                // Period selector (AM/PM toggle)
-                periodSelectorBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
-                periodSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surface,
-                periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
+            colors = timePickerColors,
         )
     }
 }

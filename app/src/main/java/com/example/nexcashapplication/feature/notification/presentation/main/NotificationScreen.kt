@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Settings
@@ -96,12 +95,11 @@ fun NotificationContent(
                 title = {
                     Text(
                         stringResource(R.string.notif_title),
-                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.background,
                 ),
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(NotificationEvent.BackClicked) })
@@ -179,7 +177,7 @@ private fun NotificationList(
                     } else {
                         stringResource(R.string.notif_all_read)
                     },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val singleMarkAllRead =
@@ -193,7 +191,7 @@ private fun NotificationList(
         state.groups.forEachIndexed { index, group ->
             item(key = "header-$index") {
                 Text(
-                    text = group.header.asString().uppercase(),
+                    text = group.header.asString(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp, top = 8.dp),
@@ -288,14 +286,13 @@ private fun NotificationEmptyState(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(12.dp, alignment = Alignment.CenterVertically),
     ) {
         Icon(
             Icons.Outlined.NotificationsNone, contentDescription = null,
             modifier = Modifier.size(48.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.notif_empty_title),
             style = MaterialTheme.typography.titleMedium,

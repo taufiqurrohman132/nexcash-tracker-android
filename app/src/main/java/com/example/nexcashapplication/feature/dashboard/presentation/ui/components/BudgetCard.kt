@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import androidx.compose.foundation.background
+import com.example.nexcashapplication.core.extension.smoothShadow
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +28,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nexcashapplication.R
@@ -70,20 +70,15 @@ fun BudgetCard(
             }
         }
 
-        Card(
+        Column(
             modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-            ),
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .smoothShadow(elevation = 10.dp, shape = RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(16.dp),
         ) {
-
-            Column(
-                modifier = Modifier
-                        .padding(16.dp),
-            ) {
                 // Periode bulan/tahun berjalan, terlokalisasi (bukan placeholder
                 // hardcoded "Oktober 2023")
                 val now = YearMonth.now()
@@ -173,7 +168,6 @@ fun BudgetCard(
             }
         }
     }
-}
 
 @Preview(showBackground = true)
 @Composable

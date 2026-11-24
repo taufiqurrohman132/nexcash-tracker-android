@@ -1,7 +1,6 @@
 package com.example.nexcashapplication.feature.dashboard.presentation.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,7 +37,7 @@ fun QuickActionSection(
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement =
-            Arrangement.SpaceEvenly
+            Arrangement.SpaceEvenly,
     ) {
 
         // Hanya pintu yang benar-benar ada (semua route terdaftar di NavHost).
@@ -68,7 +66,7 @@ fun QuickActionSection(
 fun QuickActionItem(
     icon: Painter,
     label: String,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
 ) {
     val singleClick = rememberSingleClick(onClick = onClick)
 
@@ -78,29 +76,24 @@ fun QuickActionItem(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape,
-                )
-                .border(
-                    1.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = CircleShape
-                )
-                .clickable { singleClick() },
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                    )
+                    .clickable { singleClick() },
         ) {
             Icon(
                 modifier = Modifier.size(32.dp),
                 painter = icon,
                 contentDescription = label,
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
 
         Spacer(
-            modifier = Modifier.height(8.dp)
+            modifier = Modifier.height(8.dp),
         )
 
         Text(
