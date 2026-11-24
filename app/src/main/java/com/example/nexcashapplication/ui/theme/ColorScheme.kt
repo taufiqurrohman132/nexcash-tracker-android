@@ -137,7 +137,7 @@ val ColorScheme.warningContainer: Color
 /**
  * Menghasilkan [ColorScheme] baru dengan menimpa warna aksen utama
  * (`primary`, `onPrimary`, `primaryContainer`, `onPrimaryContainer`)
- * sesuai dengan [accentColor] yang dipilih pengguna.
+ * serta background adaptif (Dynamic Tinting) sesuai dengan [accentColor] yang dipilih pengguna.
  */
 fun ColorScheme.withAccentColor(accentColor: Color, isDark: Boolean): ColorScheme {
     if (accentColor == PrimaryCyan) return this
@@ -148,6 +148,8 @@ fun ColorScheme.withAccentColor(accentColor: Color, isDark: Boolean): ColorSchem
         val container = accentColor.copy(alpha = 0.12f).compositeOver(Color.White)
         val onContainer = if (isBright) Color(0xFF111827) else accentColor
         val onPrimary = if (isBright) Color(0xFF111827) else Color.White
+        // Material 3 Dynamic Tint: membaurkan 3% warna aksen di atas putih untuk background yang harmonis
+        val dynamicBackground = accentColor.copy(alpha = 0.03f).compositeOver(Color.White)
 
         this.copy(
             primary = accentColor,
@@ -155,6 +157,7 @@ fun ColorScheme.withAccentColor(accentColor: Color, isDark: Boolean): ColorSchem
             primaryContainer = container,
             onPrimaryContainer = onContainer,
             surfaceTint = accentColor,
+            background = dynamicBackground,
         )
     } else {
         val container = accentColor.copy(alpha = 0.25f).compositeOver(DarkBackground)

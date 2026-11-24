@@ -28,7 +28,12 @@ fun AppSearchBar(
     OutlinedTextField(
         value = searchQuery,
         onValueChange = onSearchQueryChange,
-        placeholder = { Text(placeholder) },
+        placeholder = {
+            Text(
+                placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
         leadingIcon = {
             Icon(Icons.Outlined.Search, contentDescription = null)
         },
@@ -43,8 +48,8 @@ fun AppSearchBar(
             }
         },
         modifier = modifier
-            .fillMaxWidth()
-            .height(50.dp),
+                .fillMaxWidth()
+                .height(50.dp),
         shape = RoundedCornerShape(50.dp),
         singleLine = true,
         colors = TextFieldDefaults.colors(

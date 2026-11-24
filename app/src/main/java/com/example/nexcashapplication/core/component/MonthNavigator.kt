@@ -48,7 +48,7 @@ fun MonthNavigator(
         modifier = modifier
                 .clip(RoundedCornerShape(50))
                 .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.background)
                 .height(40.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -57,6 +57,7 @@ fun MonthNavigator(
             iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             iconToCountainerRatio = 2,
+            backgroundColor = MaterialTheme.colorScheme.background,
             onClick = { onMonthSelected(month.minusMonths(1)) },
         )
 
@@ -94,6 +95,7 @@ fun MonthNavigator(
             iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             iconToCountainerRatio = 2,
+            backgroundColor = MaterialTheme.colorScheme.background,
             onClick = { onMonthSelected(month.plusMonths(1)) },
         )
 

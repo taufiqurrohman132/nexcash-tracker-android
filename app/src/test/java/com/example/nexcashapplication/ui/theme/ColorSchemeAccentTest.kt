@@ -32,6 +32,7 @@ class ColorSchemeAccentTest {
         assertEquals(customColor, result.surfaceTint)
         assertNotEquals(LightColors.primaryContainer, result.primaryContainer)
         assertNotEquals(LightColors.onPrimaryContainer, result.onPrimaryContainer)
+        assertNotEquals(LightColors.background, result.background)
     }
 
     @Test
@@ -64,5 +65,6 @@ class ColorSchemeAccentTest {
             "primaryContainer di dark mode harus gelap",
         )
         assertEquals(Color(0xFFE5E7EB), result.onPrimaryContainer)
+        assertEquals(DarkColors.background, result.background)
     }
 }

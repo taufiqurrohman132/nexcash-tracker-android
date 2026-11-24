@@ -36,10 +36,10 @@ fun FormField(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit = {}
 ) {
-    Column() {
+    Column {
 
         Row(
-            modifier = modifier.padding(top = 8.dp)
+            modifier = modifier.padding(top = 4.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
