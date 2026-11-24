@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.example.nexcashapplication.core.datasource.local.model.CategoryAndSubcategoryEntity
 import com.example.nexcashapplication.core.datasource.local.model.CategoryEntity
@@ -82,11 +83,8 @@ interface CategoryDao {
     )
     suspend fun getParentCategoriesNameByType(type: String): List<CategoryNameResult>
 
-    @Query(
-        """
-            SELECT * FROM categories ORDER BY name ASC
-        """,
-    )
+    @Transaction
+    @Query("SELECT * FROM categories WHERE parent_id IS NULL")
     suspend fun getCategoriesAndSubCategories(): List<CategoryAndSubcategoryEntity>
 
     // CRUD ────────────────────────────────────────────

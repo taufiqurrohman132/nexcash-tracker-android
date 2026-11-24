@@ -60,23 +60,24 @@ class GetSubCategoriesWithBudgetUseCase @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(parentId: String): Flow<SubCategoriesBudgetResult> =
         categoryRepository.getSubCategories(parentId).flatMapLatest { subCategories ->
-            if (subCategories.isEmpty()) {
-                flowOf(
-                    SubCategoriesBudgetResult(
-                        parentBudgetAmount = 0L,
-                        parentUsedAmount = 0L,
-                        subCategories = emptyList(),
-                    ),
-                )
-            } else {
-                val today = LocalDate.now()
-                combine(
-                    budgetRepository.getActiveBudgetsForCategories(
-                        categoryIds = subCategories.map { it.id },
-                        referenceDate = today.toEpochMillis(),
-                    ),
-                    budgetRepository.getActiveBudgetForCategory(parentId, today),
-                ) { subBudgets, parentBudget -> subBudgets to parentBudget }
+//            if (subCategories.isEmpty()) {
+//                flowOf(
+//                    SubCategoriesBudgetResult(
+//                        parentBudgetAmount = 0L,
+//                        parentUsedAmount = 0L,
+//                        subCategories = emptyList(),
+//                    ),
+//                )
+//            } else {
+//            }
+            val today = LocalDate.now()
+            combine(
+                budgetRepository.getActiveBudgetsForCategories(
+                    categoryIds = subCategories.map { it.id },
+                    referenceDate = today.toEpochMillis(),
+                ),
+                budgetRepository.getActiveBudgetForCategory(parentId, today),
+            ) { subBudgets, parentBudget -> subBudgets to parentBudget }
                     .flatMapLatest { (subBudgets, parentBudget) ->
                         observeUsedAmounts(
                             parentId = parentId,
@@ -85,7 +86,6 @@ class GetSubCategoriesWithBudgetUseCase @Inject constructor(
                             parentBudget = parentBudget,
                         )
                     }
-            }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
