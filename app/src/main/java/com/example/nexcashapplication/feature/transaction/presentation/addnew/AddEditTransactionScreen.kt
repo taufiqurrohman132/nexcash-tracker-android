@@ -3,10 +3,15 @@ package com.example.nexcashapplication.feature.transaction.presentation.addnew
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,6 +48,8 @@ import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -111,6 +118,7 @@ import com.example.nexcashapplication.feature.common.utils.formatTime
 import com.example.nexcashapplication.feature.common.utils.hour
 import com.example.nexcashapplication.feature.common.utils.minute
 import com.example.nexcashapplication.feature.common.utils.toDatePickerMillis
+import com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.components.AccountBottomSheetContent
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.components.CategoryBottomSheetContent
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.model.ToggleOption
@@ -281,14 +289,15 @@ fun AddEditTransactionContent(
                 options = listOf(
                     ToggleOption(
                         value = TypeCategory.EXPENSE,
-                        label = stringResource(R.string.tx_amount_out),
+                        label = stringResource(R.string.cat_type_expense),
+                        selectedColor = MaterialTheme.colorScheme.error,
                     ),
                     ToggleOption(
                         value = TypeCategory.INCOME,
-                        label = stringResource(R.string.tx_amount_in),
+                        label = stringResource(R.string.cat_type_income),
+                        selectedColor = MaterialTheme.colorScheme.primary,
                     ),
-
-                    ),
+                ),
                 onSelect = { onEvent(AddEditTransactionEvent.OnTypeChange(it)) },
             )
 
@@ -498,6 +507,69 @@ fun AddEditTransactionContent(
                     checked = state.isRecurring,
                     onCheckedChange = { onEvent(AddEditTransactionEvent.OnRecurringChange(it)) },
                 )
+            }
+
+            AnimatedVisibility(
+                visible = state.isRecurring,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                Column(
+                    modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.tx_frequency),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        val frequencies = listOf(
+                            RecurrenceFrequency.DAILY to stringResource(R.string.tx_freq_daily),
+                            RecurrenceFrequency.WEEKLY to stringResource(R.string.tx_freq_weekly),
+                            RecurrenceFrequency.MONTHLY to stringResource(R.string.tx_freq_monthly),
+                            RecurrenceFrequency.YEARLY to stringResource(R.string.tx_freq_yearly),
+                        )
+                        frequencies.forEach { (freq, label) ->
+                            val isSelected = state.recurrenceFrequency == freq
+                            FilterChip(
+                                shape = CircleShape,
+                                selected = isSelected,
+                                onClick = { onEvent(AddEditTransactionEvent.OnFrequencyChange(freq)) },
+                                label = {
+                                    Text(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center,
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(
+                                        alpha = 0.1f,
+                                    ),
+                                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    borderWidth = 1.5.dp,
+                                    selectedBorderWidth = 1.5.dp,
+                                    enabled = true,
+                                    selected = isSelected,
+                                    selectedBorderColor = MaterialTheme.colorScheme.primary,
+                                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                                ),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -1015,12 +1087,12 @@ private fun AttachmentBox(
     }
 }
 
-@Preview(showBackground = true, heightDp = 800)
+@Preview(showBackground = true, heightDp = 1400)
 @Composable
 private fun AddTransactionPreview() {
     NexCashApplicationTheme {
         AddEditTransactionContent(
-            state = AddEditTransactionState(),
+            state = AddEditTransactionState(isRecurring = true),
             onEvent = {},
             modifier = Modifier.fillMaxSize(),
         )

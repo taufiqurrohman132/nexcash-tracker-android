@@ -15,6 +15,7 @@ import com.example.nexcashapplication.core.datasource.local.dao.MonthlyCategoryS
 import com.example.nexcashapplication.core.datasource.local.dao.MonthlySnapshotDao
 import com.example.nexcashapplication.core.datasource.local.dao.NotificationDao
 import com.example.nexcashapplication.core.datasource.local.dao.NotificationPreferenceDao
+import com.example.nexcashapplication.core.datasource.local.dao.RecurringTransactionDao
 import com.example.nexcashapplication.core.datasource.local.dao.TransactionDao
 import com.example.nexcashapplication.core.datasource.local.model.AccountEntity
 import com.example.nexcashapplication.core.datasource.local.model.BillEntity
@@ -27,6 +28,7 @@ import com.example.nexcashapplication.core.datasource.local.model.MonthlyCategor
 import com.example.nexcashapplication.core.datasource.local.model.MonthlySnapshotEntity
 import com.example.nexcashapplication.core.datasource.local.model.NotificationEntity
 import com.example.nexcashapplication.core.datasource.local.model.NotificationPreferenceEntity
+import com.example.nexcashapplication.core.datasource.local.model.RecurringTransactionEntity
 import com.example.nexcashapplication.core.datasource.local.model.TransactionEntity
 
 @Database(
@@ -42,9 +44,10 @@ import com.example.nexcashapplication.core.datasource.local.model.TransactionEnt
         MonthlyCategorySnapshotEntity::class,
         MonthlySnapshotEntity::class,
         NotificationEntity::class,
-        NotificationPreferenceEntity::class
+        NotificationPreferenceEntity::class,
+        RecurringTransactionEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -55,6 +58,8 @@ abstract class NexCashDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
 
     abstract fun transactionDao(): TransactionDao
+
+    abstract fun recurringTransactionDao(): RecurringTransactionDao
 
     abstract fun billDao(): BillDao
 

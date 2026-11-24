@@ -85,5 +85,9 @@ sealed interface AddEditTransactionEvent {
         val isRecurring: Boolean,
     ) : AddEditTransactionEvent
 
+    data class OnFrequencyChange(
+        val frequency: com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency,
+    ) : AddEditTransactionEvent
+
     data object OnSaveClick : AddEditTransactionEvent
 }

@@ -31,6 +31,13 @@
     <string name="tx_take_photo">Ambil foto atau pilih berkas</string>
     <string name="tx_change_attachment">Ketuk untuk ganti foto</string>
     <string name="tx_recurring">Transaksi Berulang</string>
+    <string name="tx_frequency">Frekuensi Pengulangan</string>
+    <string name="tx_freq_daily">Harian</string>
+    <string name="tx_freq_weekly">Mingguan</string>
+    <string name="tx_freq_monthly">Bulanan</string>
+    <string name="tx_freq_yearly">Tahunan</string>
+    <string name="notif_recurring_tx_title">Transaksi Berulang Dicatat</string>
+    <string name="notif_recurring_tx_body">%1$d transaksi berulang berhasil dicatat otomatis.</string>
     <string name="tx_save_failed">Transaksi gagal disimpan. Coba lagi.</string>
 
     <!-- Layar kosong (TransactionEmptyScreen) -->

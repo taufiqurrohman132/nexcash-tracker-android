@@ -32,6 +32,7 @@ import java.util.UUID
         // jadi harus bisa pakai index — tanpa ini tiap query = full table scan.
         // Nama index mengikuti konvensi Room: index_transactions_transaction_date.
         Index(value = ["transaction_date"]),
+        Index(value = ["recurring_id"]),
     ],
 )
 data class TransactionEntity(
@@ -70,6 +71,9 @@ data class TransactionEntity(
 
     @ColumnInfo(name = "deleted_at")
     val deletedAt: Long? = null,
+
+    @ColumnInfo(name = "recurring_id")
+    val recurringId: String? = null,
 )
 
 data class TransactionWithDetailsEntity(

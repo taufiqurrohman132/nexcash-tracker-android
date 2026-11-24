@@ -18,6 +18,8 @@ import com.example.nexcashapplication.feature.budgets.domain.usecase.EnsureUpToD
 import com.example.nexcashapplication.feature.notification.data.DailyReminderWorker
 import com.example.nexcashapplication.feature.notification.presentation.main.SystemAlertNotifier
 import com.example.nexcashapplication.feature.settings.domain.repository.SettingsRepository
+import com.example.nexcashapplication.feature.transaction.data.worker.RecurringTransactionWorker
+import com.example.nexcashapplication.feature.transaction.domain.usecase.ProcessRecurringTransactionsUseCase
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,9 @@ class MyApps : Application(), Configuration.Provider {
 
     @Inject
     lateinit var ensureUpToDateBudgets: EnsureUpToDateBudgetsUseCase
+
+    @Inject
+    lateinit var processRecurringTransactions: ProcessRecurringTransactionsUseCase
 
     @Inject
     lateinit var notificationHelper: NotificationHelper
@@ -79,12 +84,15 @@ class MyApps : Application(), Configuration.Provider {
         applicationScope.launch {
             runCatching { ensureUpToDateBudgets() }
                 .onFailure { Log.e(TAG, "Gagal generate periode anggaran", it) }
+            runCatching { processRecurringTransactions() }
+                .onFailure { Log.e(TAG, "Gagal memproses transaksi berulang", it) }
         }
 
         // Alert budget: reaktif terhadap transaksi, tanpa WorkManager — lihat kelasnya.
         systemAlertNotifier.start(applicationScope)
 
         scheduleDailyReminder()
+        RecurringTransactionWorker.schedule(this)
     }
 
     /**

@@ -3,10 +3,12 @@ package com.example.nexcashapplication.di
 import com.example.nexcashapplication.core.datasource.repository.BudgetRepositoryImpl
 import com.example.nexcashapplication.core.datasource.repository.CategoryRepositoryImpl
 import com.example.nexcashapplication.core.datasource.repository.PreferencesRepositoryImpl
+import com.example.nexcashapplication.core.datasource.repository.RecurringTransactionRepositoryImpl
 import com.example.nexcashapplication.core.datasource.repository.TransactionRepositoryImpl
 import com.example.nexcashapplication.core.domain.repository.BudgetRepository
 import com.example.nexcashapplication.core.domain.repository.CategoryRepository
 import com.example.nexcashapplication.core.domain.repository.PreferencesRepository
+import com.example.nexcashapplication.core.domain.repository.RecurringTransactionRepository
 import com.example.nexcashapplication.core.domain.repository.TransactionRepository
 import com.example.nexcashapplication.feature.account.data.AccountRepositoryImpl
 import com.example.nexcashapplication.feature.account.domain.repository.AccountRepository
@@ -74,5 +76,11 @@ abstract class RepositoryModule {
     abstract fun bindNotificationHistoryRepository(
         impl: NotificationHistoryRepositoryImpl,
     ): NotificationHistoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRecurringTransactionRepository(
+        impl: RecurringTransactionRepositoryImpl,
+    ): RecurringTransactionRepository
 
 }

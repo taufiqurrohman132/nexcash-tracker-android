@@ -16,6 +16,7 @@ fun TransactionEntity.toDomain() = Transaction(
     typeTransaction = TypeCategory.valueOf(type.uppercase()),
     accountId = accountId,
     receiptUrl = receiptUrl,
+    recurringId = recurringId,
 )
 
 fun Transaction.toEntity() = TransactionEntity(
@@ -27,6 +28,7 @@ fun Transaction.toEntity() = TransactionEntity(
     transactionDate = dateTime.toEpochMilliseconds(),
     type = typeTransaction.name.lowercase(),
     accountId = accountId,
-    source = "",
+    source = if (recurringId != null) "recurring" else "",
     receiptUrl = receiptUrl,
+    recurringId = recurringId,
 )

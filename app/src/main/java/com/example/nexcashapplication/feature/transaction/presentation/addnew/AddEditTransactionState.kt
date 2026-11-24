@@ -2,6 +2,7 @@ package com.example.nexcashapplication.feature.transaction.presentation.addnew
 
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiModel
+import com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.model.TransactionCategoryAndSubModel
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.model.TransactionCategoryItemModel
 import kotlin.time.Clock
@@ -20,6 +21,7 @@ data class AddEditTransactionState(
     val attachmentPath: String? = null,
     val attachmentName: String? = null,
     val isRecurring: Boolean = false,
+    val recurrenceFrequency: RecurrenceFrequency = RecurrenceFrequency.MONTHLY,
 
     // mencegah Save dobel saat proses insert/update masih berjalan
     val isSaving: Boolean = false,

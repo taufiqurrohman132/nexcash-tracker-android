@@ -9,6 +9,7 @@ import com.example.nexcashapplication.feature.category.domain.model.CategoryDele
 import com.example.nexcashapplication.feature.category.domain.model.CategoryName
 import com.example.nexcashapplication.feature.category.domain.model.WeeklyTrend
 import com.example.nexcashapplication.feature.transaction.domain.usecase.FakeAccountRepository
+import com.example.nexcashapplication.feature.transaction.domain.usecase.FakeRecurringTransactionRepository
 import com.example.nexcashapplication.feature.transaction.domain.usecase.FakeTransactionRepository
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.model.TransactionCategoryItemModel
 import kotlinx.coroutines.CompletableDeferred
@@ -127,6 +128,31 @@ class AddEditTransactionViewModelTest {
         }
 
     @Test
+    fun `toggle isRecurring dan ubah frekuensi memperbarui state dengan benar`() =
+        runTest(testDispatcher) {
+            val vm = createViewModel(emptyList())
+
+            assertFalse(vm.state.value.isRecurring)
+            assertEquals(
+                com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency.MONTHLY,
+                vm.state.value.recurrenceFrequency,
+            )
+
+            vm.onEvent(AddEditTransactionEvent.OnRecurringChange(true))
+            assertTrue(vm.state.value.isRecurring)
+
+            vm.onEvent(
+                AddEditTransactionEvent.OnFrequencyChange(
+                    com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency.WEEKLY,
+                ),
+            )
+            assertEquals(
+                com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency.WEEKLY,
+                vm.state.value.recurrenceFrequency,
+            )
+        }
+
+    @Test
     fun `tutup sheet dengan scrim di tengah alur cepat membatalkan lanjutan`() =
         runTest(testDispatcher) {
             val vm = createViewModel(listOf(group("c1", "Makanan")))
@@ -220,6 +246,7 @@ class AddEditTransactionViewModelTest {
         transactionRepository = FakeTransactionRepository(),
         categoryRepository = SeedCategoryRepository(categories, loadGate),
         accountRepository = FakeAccountRepository(),
+        recurringTransactionRepository = FakeRecurringTransactionRepository(),
     )
 
     /** Ambil model kategori (induk maupun sub) persis seperti dibaca sheet. */

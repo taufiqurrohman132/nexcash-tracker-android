@@ -15,6 +15,7 @@ data class Transaction(
     val typeTransaction: TypeCategory,
     val accountId: String?,
     val receiptUrl: String? = null,
+    val recurringId: String? = null,
 ) {
     fun applyAmount(): Long {
         return when (typeTransaction) {

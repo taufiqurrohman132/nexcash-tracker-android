@@ -31,6 +31,13 @@
     <string name="tx_take_photo">Take a photo or choose a file</string>
     <string name="tx_change_attachment">Tap to change photo</string>
     <string name="tx_recurring">Recurring Transaction</string>
+    <string name="tx_frequency">Recurrence Frequency</string>
+    <string name="tx_freq_daily">Daily</string>
+    <string name="tx_freq_weekly">Weekly</string>
+    <string name="tx_freq_monthly">Monthly</string>
+    <string name="tx_freq_yearly">Yearly</string>
+    <string name="notif_recurring_tx_title">Recurring Transaction Recorded</string>
+    <string name="notif_recurring_tx_body">%1$d recurring transactions recorded automatically.</string>
     <string name="tx_save_failed">Transaction failed to save. Try again.</string>
 
     <!-- Layar kosong (TransactionEmptyScreen) -->

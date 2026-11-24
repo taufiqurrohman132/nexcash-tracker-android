@@ -7,6 +7,7 @@ import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.common.BaseViewModel
 import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.domain.repository.CategoryRepository
+import com.example.nexcashapplication.core.domain.repository.RecurringTransactionRepository
 import com.example.nexcashapplication.core.domain.repository.TransactionRepository
 import com.example.nexcashapplication.core.i18n.toUiText
 import com.example.nexcashapplication.core.i18n.uiText
@@ -16,13 +17,17 @@ import com.example.nexcashapplication.feature.account.presentation.main.mapper.t
 import com.example.nexcashapplication.feature.common.utils.toPickedLocalDate
 import com.example.nexcashapplication.feature.common.utils.withDate
 import com.example.nexcashapplication.feature.common.utils.withTime
+import com.example.nexcashapplication.feature.transaction.domain.model.RecurrenceFrequency
+import com.example.nexcashapplication.feature.transaction.domain.model.RecurringTransaction
 import com.example.nexcashapplication.feature.transaction.domain.model.Transaction
+import com.example.nexcashapplication.feature.transaction.domain.usecase.ProcessRecurringTransactionsUseCase
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.mapper.toAddEditTransactionState
 import com.example.nexcashapplication.feature.transaction.presentation.addnew.mapper.toUIModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,6 +36,7 @@ class AddEditTransactionViewModel internal constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val accountRepository: AccountRepository,
+    private val recurringTransactionRepository: RecurringTransactionRepository,
 ) : BaseViewModel<AddEditTransactionState, AddEditTransactionEvent, AddEditTransactionEffect>(
     initialState = AddEditTransactionState(),
 ) {
@@ -51,11 +57,13 @@ class AddEditTransactionViewModel internal constructor(
         transactionRepository: TransactionRepository,
         categoryRepository: CategoryRepository,
         accountRepository: AccountRepository,
+        recurringTransactionRepository: RecurringTransactionRepository,
     ) : this(
         route = savedStateHandle.toRoute<Route.TransactionRoute.AddEdit>(),
         transactionRepository = transactionRepository,
         categoryRepository = categoryRepository,
         accountRepository = accountRepository,
+        recurringTransactionRepository = recurringTransactionRepository,
     )
 
     private val transactionId = route.transactionId
@@ -195,6 +203,12 @@ class AddEditTransactionViewModel internal constructor(
                 }
             }
 
+            is AddEditTransactionEvent.OnFrequencyChange -> {
+                updateState {
+                    it.copy(recurrenceFrequency = event.frequency)
+                }
+            }
+
             is AddEditTransactionEvent.OnTypeChange -> {
                 updateState {
                     // kategori lama tidak sah untuk tipe baru → buang,
@@ -306,6 +320,10 @@ class AddEditTransactionViewModel internal constructor(
         updateState { it.copy(isSaving = true) }
 
         viewModelScope.launch {
+            val recurringId = if (currentState.isRecurring && currentState.transactionId == null) {
+                UUID.randomUUID().toString()
+            } else null
+
             val transaction = Transaction(
                 id = currentState.transactionId, // sesuaikan strategi ID-mu
                 title = currentState.nameTransaction,
@@ -316,6 +334,7 @@ class AddEditTransactionViewModel internal constructor(
                 accountId = currentState.selectedAccountId,
                 dateTime = currentState.transactionAt,
                 receiptUrl = currentState.attachmentPath,
+                recurringId = recurringId,
             )
 
             // runCancellable, bukan runCatching: pembatalan (mis. user segera
@@ -326,6 +345,29 @@ class AddEditTransactionViewModel internal constructor(
                     transactionRepository.updateTransaction(transaction)
                 } else {
                     transactionRepository.insertTransaction(transaction)
+
+                    if (currentState.isRecurring && recurringId != null) {
+                        val nextDue = ProcessRecurringTransactionsUseCase.calculateNextDueDate(
+                            currentState.transactionAt.toEpochMilliseconds(),
+                            currentState.recurrenceFrequency,
+                        )
+                        val recurring = RecurringTransaction(
+                            id = recurringId,
+                            accountId = currentState.selectedAccountId!!,
+                            categoryId = currentState.selectedCategoryId!!,
+                            type = currentState.type,
+                            title = currentState.nameTransaction,
+                            amount = currentState.amount,
+                            description = currentState.note.ifBlank { null },
+                            frequency = currentState.recurrenceFrequency,
+                            startDate = currentState.transactionAt.toEpochMilliseconds(),
+                            endDate = null,
+                            nextDueDate = nextDue,
+                            lastGeneratedAt = currentState.transactionAt.toEpochMilliseconds(),
+                            isActive = true,
+                        )
+                        recurringTransactionRepository.insert(recurring)
+                    }
                 }
             }
 
@@ -367,6 +409,9 @@ class AddEditTransactionViewModel internal constructor(
                         .collect { transaction ->
                             // sementara pakai let
                             transaction?.let {
+                                val recurringTemplate = it.transaction.recurringId?.let { recId ->
+                                    recurringTransactionRepository.getById(recId)
+                                }
                                 updateState { current ->
                                     transaction.toAddEditTransactionState(
                                         allCategories = current.allCategories,
@@ -376,6 +421,7 @@ class AddEditTransactionViewModel internal constructor(
                                         showTimePicker = current.showTimePicker,
                                         showCategoryBottomSheet = current.showCategoryBottomSheet,
                                         showAccountBottomSheet = current.showAccountBottomSheet,
+                                        recurrenceFrequency = recurringTemplate?.frequency ?: current.recurrenceFrequency,
                                     )
                                 }
                             }

@@ -9,6 +9,7 @@ import com.example.nexcashapplication.core.datasource.local.dao.BudgetDao
 import com.example.nexcashapplication.core.datasource.local.dao.CategoryDao
 import com.example.nexcashapplication.core.datasource.local.dao.NotificationDao
 import com.example.nexcashapplication.core.datasource.local.dao.NotificationPreferenceDao
+import com.example.nexcashapplication.core.datasource.local.dao.RecurringTransactionDao
 import com.example.nexcashapplication.core.datasource.local.dao.TransactionDao
 import com.example.nexcashapplication.core.datasource.local.database.NexCashDatabase
 import dagger.Module
@@ -179,6 +180,44 @@ object DatabaseModule {
         }
     }
 
+    /**
+     * v4 -> v5: tabel transaksi berulang (recurring_transactions) dan penambahan
+     * kolom recurring_id di tabel transactions.
+     */
+    private val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS recurring_transactions (
+                    id TEXT NOT NULL PRIMARY KEY,
+                    account_id TEXT NOT NULL,
+                    category_id TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    amount INTEGER NOT NULL,
+                    description TEXT,
+                    frequency TEXT NOT NULL,
+                    start_date INTEGER NOT NULL,
+                    end_date INTEGER,
+                    next_due_date INTEGER NOT NULL,
+                    last_generated_at INTEGER,
+                    is_active INTEGER NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE RESTRICT,
+                    FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE RESTRICT
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_recurring_transactions_account_id ON recurring_transactions(account_id)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_recurring_transactions_category_id ON recurring_transactions(category_id)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_recurring_transactions_next_due_date ON recurring_transactions(next_due_date)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_recurring_transactions_is_active ON recurring_transactions(is_active)")
+
+            db.execSQL("ALTER TABLE transactions ADD COLUMN recurring_id TEXT DEFAULT NULL")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_recurring_id ON transactions(recurring_id)")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideNexCashDatabase(@ApplicationContext context: Context): NexCashDatabase =
@@ -186,7 +225,7 @@ object DatabaseModule {
             context,
             NexCashDatabase::class.java,
             "nex_cash_db",
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
 
     @Provides
     @Singleton
@@ -202,6 +241,11 @@ object DatabaseModule {
     @Singleton
     fun provideTransactionDao(database: NexCashDatabase): TransactionDao =
         database.transactionDao()
+
+    @Provides
+    @Singleton
+    fun provideRecurringTransactionDao(database: NexCashDatabase): RecurringTransactionDao =
+        database.recurringTransactionDao()
 
     @Provides
     @Singleton
