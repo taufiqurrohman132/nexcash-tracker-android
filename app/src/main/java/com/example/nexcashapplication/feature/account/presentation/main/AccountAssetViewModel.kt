@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
-private const val TAG = "AssetVm"
+const val TAG = "AssetVm"
 
 @HiltViewModel
 class AccountAssetViewModel @Inject constructor(
@@ -50,7 +50,7 @@ class AccountAssetViewModel @Inject constructor(
             cached.copy(
                 error = null,
                 // belum pernah ada daftar akun → indikator tetap menyala
-                isLoading = cached.bankAccounts.isEmpty() && cached.eWallets.isEmpty(),
+                isLoading = cached.groupedAccounts.isEmpty() ,
             )
         }
         Log.d(TAG, "snapshot dipakai → frame pertama langsung terisi")
@@ -141,7 +141,7 @@ class AccountAssetViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             error = null,
-                            bankAccounts = groups,
+                            groupedAccounts = groups,
                         )
                     }
                     lastSnapshot = state.value

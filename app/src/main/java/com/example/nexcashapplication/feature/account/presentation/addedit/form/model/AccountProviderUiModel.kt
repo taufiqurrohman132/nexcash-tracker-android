@@ -7,6 +7,6 @@ data class AccountProviderUiModel(
     val id: String,
     val name: String,
     val typeAccount: TypeAccount,
-    val color: Color
-    // iconRes: Int  // ganti dengan resource icon provider sesungguhnya
+    val color: Color,
+    val shortLabel: String
 )

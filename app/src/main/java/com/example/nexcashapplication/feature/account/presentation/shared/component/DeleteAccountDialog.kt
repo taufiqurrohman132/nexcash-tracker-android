@@ -1,6 +1,7 @@
 package com.example.nexcashapplication.feature.account.presentation.shared.component
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ fun DeleteAccountDialog(
         is DeleteAccountDesision.Blocked -> {
             AlertDialog(
                 onDismissRequest = onDismiss,
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text(stringResource(R.string.acct_delete_blocked_title)) },
                 text = {
                     Text(
@@ -39,6 +41,7 @@ fun DeleteAccountDialog(
         is DeleteAccountDesision.ConfirmWithHistory -> {
             AlertDialog(
                 onDismissRequest = onDismiss,
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text(stringResource(R.string.acct_delete_confirm_title)) },
                 text = {
                     Text(
@@ -60,6 +63,7 @@ fun DeleteAccountDialog(
         DeleteAccountDesision.ConfirmSimple -> {
             AlertDialog(
                 onDismissRequest = onDismiss,
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text(stringResource(R.string.acct_delete_confirm_title)) },
                 text = { Text(stringResource(R.string.acct_delete_simple_message)) },
                 confirmButton = {

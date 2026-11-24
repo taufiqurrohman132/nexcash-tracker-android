@@ -3,7 +3,6 @@ package com.example.nexcashapplication.feature.account.presentation.main
 import androidx.compose.runtime.Immutable
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiGroupModel
-import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiModel
 
 @Immutable
 data class AccountAssetState(
@@ -14,8 +13,6 @@ data class AccountAssetState(
     val isBalanceVisible: Boolean = true,
     val monthlyChangePercent: Double = 0.0,
     val activeAssetCount: Int = 0,
-    val bankAccounts: List<AccountUiGroupModel> = emptyList(),
-    val eWallets: List<AccountUiModel> = emptyList(),
-//    val investments: List<InvestmentUiModel> = emptyList(),
+    val groupedAccounts: List<AccountUiGroupModel> = emptyList(),
     val error: UiText? = null,
 )

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -37,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -54,7 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -66,16 +65,15 @@ import com.example.nexcashapplication.core.component.IconCircular
 import com.example.nexcashapplication.core.currency.AppCurrencyHolder
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.extension.rememberSingleClick
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.core.extension.toFormatCurrencyVisibility
+import com.example.nexcashapplication.core.extension.toShortLabel
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.core.navigations.Route
-import com.example.nexcashapplication.feature.account.domain.model.TypeAccount
-import com.example.nexcashapplication.feature.account.presentation.addedit.form.model.AccountProviderUiModel
-import com.example.nexcashapplication.feature.account.presentation.addedit.typeoption.mapper.toUiItem
-import com.example.nexcashapplication.feature.account.presentation.main.mapper.labelResId
-import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiGroupModel
+import com.example.nexcashapplication.feature.account.data.dummy.DummyData
+import com.example.nexcashapplication.feature.account.presentation.main.mapper.toAccountUiModelList
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiModel
 import com.example.nexcashapplication.ui.theme.DangerRed
 import com.example.nexcashapplication.ui.theme.SuccessGreen
@@ -149,11 +147,14 @@ fun AccountAssetContent(
                         )
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
             )
         },
     ) { padding ->
         when {
-            state.isLoading && state.bankAccounts.isEmpty() && state.eWallets.isEmpty() -> {
+            state.isLoading && state.groupedAccounts.isEmpty() -> {
                 // eWallets tidak pernah diisi VM (semua grup, termasuk E-Wallet, masuk
                 // `bankAccounts`) — kondisinya tetap dipertahankan agar aman bila kelak diisi.
                 // Dulu cabang ini cuma Spacer kosong: layar putih sampai data pertama masuk.
@@ -167,7 +168,7 @@ fun AccountAssetContent(
                 }
             }
 
-            state.error != null && state.bankAccounts.isEmpty() -> {
+            state.error != null && state.groupedAccounts.isEmpty() -> {
                 Box(
                     Modifier
                             .fillMaxSize()
@@ -187,7 +188,7 @@ fun AccountAssetContent(
                 }
             }
 
-            state.bankAccounts.isEmpty() && state.eWallets.isEmpty() -> {
+            state.groupedAccounts.isEmpty() -> {
                 // loading sudah selesai tapi tidak ada akun sama sekali
                 Box(
                     Modifier
@@ -223,19 +224,18 @@ fun AccountAssetContent(
                                 onToggleVisibility = { onEvent(AccountAssetEvent.OnToggleBalanceVisibility) },
                             )
                         }
-                        state.bankAccounts.forEach { group ->
+                        state.groupedAccounts.forEach { group ->
                             stickyHeader(key = group.nameGroupRes) {
                                 Box(
                                     modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(MaterialTheme.colorScheme.surface),
+                                            .fillMaxWidth(),
                                 ) {
                                     // Semua akun grup sudah ikut dirender di daftar ini, dan
                                     // belum ada layar tujuan untuk "semua akun per tipe" →
                                     // action "Lihat Semua" sengaja tidak ditampilkan dulu.
                                     FormField(
                                         title = stringResource(group.nameGroupRes),
-                                        icon = Icons.Outlined.AccountBalanceWallet,
+                                        icon = group.iconGroup,
                                     )
                                 }
                             }
@@ -276,6 +276,12 @@ fun TotalBalanceCard(
     Box(
         modifier = modifier
                 .fillMaxWidth()
+                .smoothShadow(
+                    elevation = 10.dp,
+                    shape = RoundedCornerShape(20.dp),
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                )
                 .clip(RoundedCornerShape(20.dp))
                 .background(
                     Brush.linearGradient(
@@ -408,12 +414,7 @@ private fun AccountRow(
                 .padding(bottom = 8.dp)
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
-                .shadow(
-                    elevation = 4.dp,
-                    shape = RoundedCornerShape(16.dp),
-                    ambientColor = MaterialTheme.colorScheme.outlineVariant,
-                    spotColor = MaterialTheme.colorScheme.outlineVariant,
-                )
+                .smoothShadow()
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .clickable(onClick = onClick),
@@ -433,24 +434,34 @@ private fun AccountRow(
             // Icon & warna diambil dari provider akun: tipe akun menentukan icon,
             // warna brand bank/e-wallet menentukan background → konsisten dengan
             // AccountBottomSheetContent.
-            val typeIcon = account.provider?.typeAccount?.toUiItem()?.icon
-                ?: Icons.Outlined.AccountBalanceWallet
 
+            val colorProvider = (account.provider?.color
+                ?: Color.Gray)
             Box(
                 modifier = Modifier
                         .size(44.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(16.dp))
                         .background(
-                            (account.provider?.color
-                                ?: MaterialTheme.colorScheme.surfaceVariant).copy(alpha = 0.1f),
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    colorProvider,
+                                    colorProvider.copy(alpha = 0.4f),
+                                    colorProvider,
+                                ),
+                                start = Offset(0f, 0f),                          // kiri atas
+                                end = Offset(
+                                    Float.POSITIVE_INFINITY,
+                                    Float.POSITIVE_INFINITY,
+                                ), // kanan bawah
+                            ),
                         ),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = typeIcon,
-                    contentDescription = null,
-                    tint = (account.provider?.color ?: MaterialTheme.colorScheme.surfaceVariant),
-                    modifier = Modifier.size(24.dp),
+                Text(
+                    account.provider?.shortLabel ?: account.name.toShortLabel(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
                 )
             }
 
@@ -499,74 +510,8 @@ private fun AccountAssetContentLoadedPreview() {
             isBalanceVisible = true,
             monthlyChangePercent = 4.2,
             activeAssetCount = 5,
-            bankAccounts = listOf(
-                AccountUiGroupModel(
-                    nameGroupRes = TypeAccount.BANK.labelResId,
-                    listAccount = listOf(
-                        AccountUiModel(
-                            id = "1",
-                            name = "BCA Utama",
-                            provider = AccountProviderUiModel(
-                                "kad",
-                                "BCA",
-                                TypeAccount.BANK,
-                                Color.Red,
-                            ),
-                            balance = 8_500_000L,
-                        ),
-                        AccountUiModel(
-                            id = "2",
-                            name = "Mandiri Tabungan",
-                            provider = AccountProviderUiModel(
-                                "kad",
-                                "BCA",
-                                TypeAccount.BANK,
-                                Color.Red,
-                            ),
-
-                            balance = 3_200_000L,
-                        ),
-                    ),
-                ),
-                AccountUiGroupModel(
-                    nameGroupRes = TypeAccount.CARD.labelResId,
-                    listAccount = listOf(
-                        AccountUiModel(
-                            id = "3",
-                            name = "BCA Utama",
-                            provider = AccountProviderUiModel(
-                                "kad",
-                                "BCA",
-                                TypeAccount.BANK,
-                                Color.Red,
-                            ),
-
-                            balance = 8_500_000L,
-                        ),
-                        AccountUiModel(
-                            id = "4",
-                            name = "Mandiri Tabungan",
-                            provider = AccountProviderUiModel(
-                                "kad",
-                                "BCA",
-                                TypeAccount.BANK,
-                                Color.Red,
-                            ),
-
-                            balance = 3_200_000L,
-                        ),
-                    ),
-                ),
-            ),
-            eWallets = listOf(
-                AccountUiModel(
-                    id = "5",
-                    name = "GoPay",
-                    provider = AccountProviderUiModel("kad", "BCA", TypeAccount.BANK, Color.Red),
-
-                    balance = 450_000L,
-                ),
-            ),
+            groupedAccounts =
+                DummyData.accounts.toAccountUiModelList(),
         ),
         onEvent = {},
         snackbarHostState = remember { SnackbarHostState() },
@@ -584,8 +529,7 @@ private fun AccountAssetContentLoadingPreview() {
             isBalanceVisible = true,
             monthlyChangePercent = 0.0,
             activeAssetCount = 0,
-            bankAccounts = emptyList(),
-            eWallets = emptyList(),
+            groupedAccounts = emptyList(),
         ),
         onEvent = {},
         snackbarHostState = remember { SnackbarHostState() },
@@ -603,8 +547,7 @@ private fun AccountAssetContentErrorPreview() {
             isBalanceVisible = true,
             monthlyChangePercent = 0.0,
             activeAssetCount = 0,
-            bankAccounts = emptyList(),
-            eWallets = emptyList(),
+            groupedAccounts = emptyList(),
         ),
         onEvent = {},
         snackbarHostState = remember { SnackbarHostState() },

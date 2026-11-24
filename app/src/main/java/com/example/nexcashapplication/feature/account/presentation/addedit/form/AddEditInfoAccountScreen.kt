@@ -135,14 +135,13 @@ fun AddEditAccountContent(
                 title = {
                     Text(
                         text = stringResource(R.string.acct_add_account),
-                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(AddEditInfoAccountEvent.BackClicked) })
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
         bottomBar = {
@@ -160,7 +159,6 @@ fun AddEditAccountContent(
                             .padding(padding)
                             .padding(horizontal = 16.dp)
                             .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     LangkahTerakhirBanner()
                     FormFieldEdit(
@@ -304,7 +302,6 @@ fun FormFieldEdit(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 ),
                 modifier = Modifier
-                        .height(50.dp)
                         .fillMaxWidth(),
             )
             Spacer(Modifier.height(6.dp))
@@ -366,7 +363,6 @@ fun FormFieldEdit(
                     disabledTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier
-                        .height(50.dp)
                         .fillMaxWidth(),
             )
         }
@@ -376,7 +372,6 @@ fun FormFieldEdit(
             icon = Icons.Outlined.AccountBalanceWallet,
         ) {
             AmountOutlinedTextField(
-                modifier = Modifier.height(50.dp),
                 rawAmount = saldoAwal,
                 onAmountChange = { newValue ->
                     onSaldoAwalChange(newValue)

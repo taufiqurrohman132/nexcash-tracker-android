@@ -2,7 +2,6 @@ package com.example.nexcashapplication.feature.account.presentation.detail
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,22 +34,15 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Work
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import com.example.nexcashapplication.core.component.AppSnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -69,7 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -77,21 +68,21 @@ import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppBackButton
 import com.example.nexcashapplication.core.component.AppButton
 import com.example.nexcashapplication.core.component.AppEmptyState
+import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.FormField
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
+import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCurrency
-import com.example.nexcashapplication.core.i18n.UiText
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.core.navigations.Route
-import com.example.nexcashapplication.core.navigations.Route.AccountRoute.*
-import com.example.nexcashapplication.core.navigations.Route.TransactionRoute.*
+import com.example.nexcashapplication.core.navigations.Route.AccountRoute.AddEditInfo
 import com.example.nexcashapplication.feature.account.domain.model.TypeAccount
 import com.example.nexcashapplication.feature.account.presentation.addedit.form.model.AccountProviderUiModel
 import com.example.nexcashapplication.feature.account.presentation.main.mapper.labelResId
 import com.example.nexcashapplication.feature.account.presentation.shared.component.DeleteAccountDialog
-import com.example.nexcashapplication.core.domain.model.TypeCategory
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -123,6 +114,7 @@ fun DetailAccountScreen(
                         Route.TransactionRoute.All(accountId = effect.assetId),
                     )
                 }
+
                 is DetailAccountEffect.NavigateToAssetSettings -> TODO()
                 is DetailAccountEffect.NavigateToEditAssetName -> navController.navigate(
                     AddEditInfo(accountId = effect.assetId),
@@ -137,8 +129,10 @@ fun DetailAccountScreen(
                 is DetailAccountEffect.ShowSnackbar -> {
                     snackbarHostState.showSnackbar(effect.message.resolve(context))
                 }
+
                 is DetailAccountEffect.ShowToast -> {
-                    Toast.makeText(context, effect.message.resolve(context), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, effect.message.resolve(context), Toast.LENGTH_SHORT)
+                            .show()
                 }
             }
         }
@@ -167,14 +161,13 @@ fun DetailAssetContent(
                 title = {
                     Text(
                         text = state.assetName,
-                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(DetailAccountEvent.OnBackClick) })
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
 
@@ -347,69 +340,81 @@ private fun RecentTransactionsSection(
     onAddTransactionClick: () -> Unit,
 ) {
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Column(
         modifier = Modifier
                 .fillMaxWidth()
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(16.dp),
-                ),
+                .smoothShadow(elevation = 10.dp, shape = RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface),
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilterChip(
-                    selected = selectedFilter == AccountTransactionFilter.ALL,
-                    onClick = { onFilterChange(AccountTransactionFilter.ALL) },
-                    label = { Text(stringResource(R.string.acct_filter_all), style = MaterialTheme.typography.labelSmall) },
-                )
-                FilterChip(
-                    selected = selectedFilter == AccountTransactionFilter.INCOME,
-                    onClick = { onFilterChange(AccountTransactionFilter.INCOME) },
-                    label = { Text(stringResource(R.string.acct_filter_income), style = MaterialTheme.typography.labelSmall) },
-                )
-                FilterChip(
-                    selected = selectedFilter == AccountTransactionFilter.EXPENSE,
-                    onClick = { onFilterChange(AccountTransactionFilter.EXPENSE) },
-                    label = { Text(stringResource(R.string.acct_filter_expense), style = MaterialTheme.typography.labelSmall) },
-                )
-            }
-
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-
-            if (transactions.isEmpty()) {
-                AppEmptyState(
-                    icon = Icons.Default.Replay,
-                    title = stringResource(R.string.acct_recent_empty),
-                    description = stringResource(R.string.acct_recent_empty_desc),
-                    actionText = stringResource(R.string.acct_transaction),
-                    onActionClick = onAddTransactionClick,
-                    isCompact = true,
-                )
-            } else {
-                transactions.take(6).forEachIndexed { index, transaction ->
-                    TransactionItem(
-                        transaction = transaction,
-                        onClick = { id ->
-                            onItemClick(id)
-                        },
+        Row(
+            modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                shape = CircleShape,
+                selected = selectedFilter == AccountTransactionFilter.ALL,
+                onClick = { onFilterChange(AccountTransactionFilter.ALL) },
+                label = {
+                    Text(
+                        stringResource(R.string.acct_filter_all),
+                        style = MaterialTheme.typography.labelSmall,
                     )
+                },
+            )
+            FilterChip(
+                shape = CircleShape,
+                selected = selectedFilter == AccountTransactionFilter.INCOME,
+                onClick = { onFilterChange(AccountTransactionFilter.INCOME) },
+                label = {
+                    Text(
+                        stringResource(R.string.acct_filter_income),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                },
+            )
+            FilterChip(
+                shape = CircleShape,
+                selected = selectedFilter == AccountTransactionFilter.EXPENSE,
+                onClick = { onFilterChange(AccountTransactionFilter.EXPENSE) },
+                label = {
+                    Text(
+                        stringResource(R.string.acct_filter_expense),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                },
+            )
+        }
 
-                    if (index != transactions.take(6).lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                        )
-                    }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+
+        if (transactions.isEmpty()) {
+            AppEmptyState(
+                icon = Icons.Default.Replay,
+                title = stringResource(R.string.acct_recent_empty),
+                description = stringResource(R.string.acct_recent_empty_desc),
+                actionText = stringResource(R.string.acct_transaction),
+                onActionClick = onAddTransactionClick,
+                isCompact = true,
+            )
+        } else {
+            transactions.take(6).forEachIndexed { index, transaction ->
+                TransactionItem(
+                    transaction = transaction,
+                    onClick = { id ->
+                        onItemClick(id)
+                    },
+                )
+
+                if (index != transactions.take(6).lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
                 }
             }
         }
@@ -422,111 +427,106 @@ fun MonthlyCashFlowCard(
     state: DetailAccountState,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Column(
         modifier = modifier
                 .fillMaxWidth()
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(16.dp),
-                ),
+                .smoothShadow(elevation = 10.dp, shape = RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(16.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
+        Text(
+            text = stringResource(R.string.acct_cash_flow_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(R.string.acct_cash_flow_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                // Pemasukan
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDownward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.acct_monthly_income),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
+            // Pemasukan
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowDownward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
                     Text(
-                        text = "+ ${state.monthlyIncome.formatCurrency()}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.acct_monthly_income),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-
-                Spacer(Modifier.width(16.dp))
-
-                // Pengeluaran
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowUpward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.acct_monthly_expense),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "- ${state.monthlyExpense.formatCurrency()}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(Modifier.height(10.dp))
-
-            // Net Flow
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.acct_net_flow),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val isSurplus = state.netFlow >= 0
-                val netColor = if (isSurplus) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                val statusText = if (isSurplus) stringResource(R.string.acct_net_flow_surplus) else stringResource(R.string.acct_net_flow_deficit)
-                Text(
-                    text = "${if (isSurplus) "+ " else ""}${state.netFlow.formatCurrency()} ($statusText)",
+                    text = "+ ${state.monthlyIncome.formatCurrency()}",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    color = netColor,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
+
+            Spacer(Modifier.width(16.dp))
+
+            // Pengeluaran
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowUpward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.acct_monthly_expense),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "- ${state.monthlyExpense.formatCurrency()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(10.dp))
+
+        // Net Flow
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.acct_net_flow),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val isSurplus = state.netFlow >= 0
+            val netColor =
+                if (isSurplus) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            val statusText =
+                if (isSurplus) stringResource(R.string.acct_net_flow_surplus) else stringResource(R.string.acct_net_flow_deficit)
+            Text(
+                text = "${if (isSurplus) "+ " else ""}${state.netFlow.formatCurrency()} ($statusText)",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = netColor,
+            )
         }
     }
 }
@@ -538,7 +538,10 @@ private fun ActionButtons(onEvent: (DetailAccountEvent) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
     ) {
         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
@@ -556,90 +559,92 @@ fun BalanceCard(
     state: DetailAccountState,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-        ),
+    Column(
         modifier = modifier
                 .fillMaxWidth()
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(20.dp),
-                ),
+                .smoothShadow(
+                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                    elevation = 10.dp,
+                    shape = RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                .padding(18.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                stringResource(R.string.acct_total_balance),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Box(
+                modifier = Modifier
+                        .clip(RoundedCornerShape(50.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 Text(
-                    stringResource(R.string.acct_total_balance),
-                    style = MaterialTheme.typography.bodyMedium,
+                    stringResource(state.typeAccount.labelResId),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = state.balance.formatCurrency(),
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(6.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            state.providers?.name?.let { providerName ->
+                Text(
+                    text = providerName,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Box(
-                    modifier = Modifier
-                            .clip(RoundedCornerShape(50.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        stringResource(state.typeAccount.labelResId),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
             }
+
+            if (state.totalTransactionsCount > 0) {
+                Text(
+                    text = stringResource(
+                        R.string.acct_total_tx_count_format,
+                        state.totalTransactionsCount,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        if (state.assetSharePercent > 0f) {
+            Spacer(Modifier.height(10.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             Spacer(Modifier.height(8.dp))
-            Text(
-                text = state.balance.formatCurrency(),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                state.providers?.name?.let { providerName ->
-                    Text(
-                        text = providerName,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                if (state.totalTransactionsCount > 0) {
-                    Text(
-                        text = stringResource(R.string.acct_total_tx_count_format, state.totalTransactionsCount),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            if (state.assetSharePercent > 0f) {
-                Spacer(Modifier.height(10.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "📊  " + stringResource(R.string.acct_asset_share_format, state.assetSharePercent),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "📊  " + stringResource(
+                        R.string.acct_asset_share_format,
+                        state.assetSharePercent,
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -742,7 +747,7 @@ private val dummyState = DetailAccountState(
     assetName = "BCA Utama",
     typeAccount = TypeAccount.OTHER,
     balance = 12_450_000L,
-    providers = AccountProviderUiModel("kd", "SEABANK", TypeAccount.DEBIT_CARD, Color.Red),
+    providers = AccountProviderUiModel("kd", "SEABANK", TypeAccount.DEBIT_CARD, Color.Red, "BCA"),
     recentTransactions = dummyTransactions,
     showDeleteConfirmation = false,
 )

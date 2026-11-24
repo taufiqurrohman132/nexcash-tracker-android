@@ -46,27 +46,38 @@ class AccountAssetViewModelTest {
     }
 
     @Test
-    fun `muat aset - mengisi ringkasan bulanan dan mengelompokkan akun`() = runTest(testDispatcher) {
-        accountRepository.monthlySummary.value = MonthlySummaryAccount(
-            totalBalance = 3_000_000L,
-            activeAccount = 2,
-            monthlyIncome = 1_000_000L,
-            monthlyExpense = 500_000L,
-        )
-        accountRepository.seed(
-            AccountModel(id = "b1", name = "BCA", currentBalance = 2_000_000L, accountType = TypeAccount.BANK),
-            AccountModel(id = "w1", name = "GoPay", currentBalance = 1_000_000L, accountType = TypeAccount.EWALLET),
-        )
+    fun `muat aset - mengisi ringkasan bulanan dan mengelompokkan akun`() =
+        runTest(testDispatcher) {
+            accountRepository.monthlySummary.value = MonthlySummaryAccount(
+                totalBalance = 3_000_000L,
+                activeAccount = 2,
+                monthlyIncome = 1_000_000L,
+                monthlyExpense = 500_000L,
+            )
+            accountRepository.seed(
+                AccountModel(
+                    id = "b1",
+                    name = "BCA",
+                    currentBalance = 2_000_000L,
+                    accountType = TypeAccount.BANK,
+                ),
+                AccountModel(
+                    id = "w1",
+                    name = "GoPay",
+                    currentBalance = 1_000_000L,
+                    accountType = TypeAccount.EWALLET,
+                ),
+            )
 
-        val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
-        awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
+            val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+            awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
 
-        val state = viewModel.state.value
-        assertFalse(state.isLoading)
-        assertEquals(3_000_000L, state.totalBalance)
-        assertEquals(2, state.activeAssetCount)
-        assertEquals(2, state.bankAccounts.size)
-    }
+            val state = viewModel.state.value
+            assertFalse(state.isLoading)
+            assertEquals(3_000_000L, state.totalBalance)
+            assertEquals(2, state.activeAssetCount)
+            assertEquals(2, state.groupedAccounts.size)
+        }
 
     @Test
     fun `toggle visibilitas saldo - mengubah nilai isBalanceVisible`() = runTest(testDispatcher) {
@@ -106,19 +117,20 @@ class AccountAssetViewModelTest {
     }
 
     @Test
-    fun `gagal memuat akun - memperbarui error dan mengirim efek ShowError`() = runTest(testDispatcher) {
-        accountRepository.failGetAll = true
-        val effects = mutableListOf<AccountAssetEffect>()
+    fun `gagal memuat akun - memperbarui error dan mengirim efek ShowError`() =
+        runTest(testDispatcher) {
+            accountRepository.failGetAll = true
+            val effects = mutableListOf<AccountAssetEffect>()
 
-        val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
-        backgroundScope.launch { viewModel.effect.collect { effects += it } }
-        awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
-        runCurrent()
+            val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+            backgroundScope.launch { viewModel.effect.collect { effects += it } }
+            awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
+            runCurrent()
 
-        assertFalse(viewModel.state.value.isLoading)
-        assertNotNull(viewModel.state.value.error)
-        assertTrue(effects.any { it is AccountAssetEffect.ShowError })
-    }
+            assertFalse(viewModel.state.value.isLoading)
+            assertNotNull(viewModel.state.value.error)
+            assertTrue(effects.any { it is AccountAssetEffect.ShowError })
+        }
 
     @Test
     fun `retry setelah gagal - mereset error dan memuat ulang data`() = runTest(testDispatcher) {
@@ -128,13 +140,19 @@ class AccountAssetViewModelTest {
 
         // Sembuhkan repository dan lakukan retry
         accountRepository.failGetAll = false
-        accountRepository.seed(AccountModel(id = "b1", name = "BCA", accountType = TypeAccount.BANK))
+        accountRepository.seed(
+            AccountModel(
+                id = "b1",
+                name = "BCA",
+                accountType = TypeAccount.BANK,
+            ),
+        )
 
         viewModel.onEvent(AccountAssetEvent.OnRetry)
         awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
 
         assertFalse(viewModel.state.value.isLoading)
         assertEquals(null, viewModel.state.value.error)
-        assertEquals(1, viewModel.state.value.bankAccounts.size)
+        assertEquals(1, viewModel.state.value.groupedAccounts.size)
     }
 }

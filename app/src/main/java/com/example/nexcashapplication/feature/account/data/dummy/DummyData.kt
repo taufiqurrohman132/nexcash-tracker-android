@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.example.nexcashapplication.core.datasource.local.result.MonthlySummaryAccountResult
 import com.example.nexcashapplication.feature.account.domain.model.AccountModel
 import com.example.nexcashapplication.feature.account.domain.model.TypeAccount
+import com.example.nexcashapplication.feature.account.presentation.addedit.form.catalog.ProviderCatalog
 import com.example.nexcashapplication.feature.account.presentation.addedit.form.model.AccountProviderUiModel
 
 // data/dummy/DummyData.kt
@@ -23,28 +24,25 @@ object DummyData {
             id = "acc-002",
             accountType = TypeAccount.BANK,
             name = "BCA Tabungan",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
+            providerAccount = ProviderCatalog.getById("bca"),
             currentBalance = 15_750_000L,
             isActive = true,
             deletedAt = null,
         ),
         AccountModel(
             id = "acc-003",
-            accountType = TypeAccount.PREPAID_CARD,
+            accountType = TypeAccount.EWALLET,
             name = "GoPay",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
-
+            providerAccount = ProviderCatalog.getById("gopay"),
             currentBalance = 350_000L,
             isActive = true,
             deletedAt = null,
         ),
         AccountModel(
             id = "acc-004",
-            accountType = TypeAccount.BANK,
+            accountType = TypeAccount.EWALLET,
             name = "OVO",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
-
-
+            providerAccount = ProviderCatalog.getById("ovo"),
             currentBalance = 125_000L,
             isActive = true,
             deletedAt = null,
@@ -53,18 +51,16 @@ object DummyData {
             id = "acc-005",
             accountType = TypeAccount.BANK,
             name = "BSI Syariah",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
-
+            providerAccount = ProviderCatalog.getById("bsi"),
             currentBalance = 8_000_000L,
             isActive = true,
             deletedAt = null,
         ),
         AccountModel(
             id = "acc-006",
-            accountType = TypeAccount.INSURANCE,
+            accountType = TypeAccount.CARD,
             name = "BCA Credit Card",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
-
+            providerAccount = ProviderCatalog.getById("bca"),
             currentBalance = -2_300_000L, // minus = hutang kartu kredit
             isActive = true,
             deletedAt = null,
@@ -73,8 +69,7 @@ object DummyData {
             id = "acc-007",
             accountType = TypeAccount.INVESTMENT,
             name = "Bibit Reksa Dana",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
-
+            providerAccount = ProviderCatalog.getById("bibit"),
             currentBalance = 5_200_000L,
             isActive = true,
             deletedAt = null,
@@ -83,8 +78,7 @@ object DummyData {
             id = "acc-008",
             accountType = TypeAccount.BANK,
             name = "Mandiri Lama",
-            providerAccount = AccountProviderUiModel("kad" , "BCA", TypeAccount.BANK, Color.Red),
-
+            providerAccount = ProviderCatalog.getById("mandiri"),
             currentBalance = 0L,
             isActive = false,
             deletedAt = System.currentTimeMillis(), // sudah dihapus/nonaktif
