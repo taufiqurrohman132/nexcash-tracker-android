@@ -38,6 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -215,7 +216,6 @@ fun DetailAssetContent(
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 20.dp),
                 ) {
-                    Spacer(Modifier.height(16.dp))
                     BalanceCard(state)
                     Spacer(Modifier.height(16.dp))
                     MonthlyCashFlowCard(state)
@@ -354,6 +354,10 @@ private fun RecentTransactionsSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilterChip(
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                ),
                 shape = CircleShape,
                 selected = selectedFilter == AccountTransactionFilter.ALL,
                 onClick = { onFilterChange(AccountTransactionFilter.ALL) },
@@ -365,6 +369,10 @@ private fun RecentTransactionsSection(
                 },
             )
             FilterChip(
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                ),
                 shape = CircleShape,
                 selected = selectedFilter == AccountTransactionFilter.INCOME,
                 onClick = { onFilterChange(AccountTransactionFilter.INCOME) },
@@ -376,6 +384,10 @@ private fun RecentTransactionsSection(
                 },
             )
             FilterChip(
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                ),
                 shape = CircleShape,
                 selected = selectedFilter == AccountTransactionFilter.EXPENSE,
                 onClick = { onFilterChange(AccountTransactionFilter.EXPENSE) },
@@ -563,10 +575,10 @@ fun BalanceCard(
         modifier = modifier
                 .fillMaxWidth()
                 .smoothShadow(
-                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                    elevation = 10.dp,
-                    shape = RoundedCornerShape(20.dp))
+                    shape = RoundedCornerShape(20.dp),
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                )
                 .clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
@@ -610,42 +622,39 @@ fun BalanceCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            state.providers?.name?.let { providerName ->
-                Text(
-                    text = providerName,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
 
-            if (state.totalTransactionsCount > 0) {
-                Text(
-                    text = stringResource(
-                        R.string.acct_total_tx_count_format,
-                        state.totalTransactionsCount,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = state.providers?.name ?: "",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+
+            Text(
+                text = stringResource(
+                    R.string.acct_total_tx_count_format,
+                    state.totalTransactionsCount,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
-        if (state.assetSharePercent > 0f) {
-            Spacer(Modifier.height(10.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "📊  " + stringResource(
-                        R.string.acct_asset_share_format,
-                        state.assetSharePercent,
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+
+        Spacer(Modifier.height(10.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(
+                    R.string.acct_asset_share_format,
+                    state.assetSharePercent,
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
