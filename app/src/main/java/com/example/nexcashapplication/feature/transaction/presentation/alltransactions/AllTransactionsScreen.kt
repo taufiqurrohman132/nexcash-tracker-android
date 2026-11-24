@@ -1,15 +1,20 @@
 package com.example.nexcashapplication.feature.transaction.presentation.alltransactions
 
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CreditCard
@@ -23,12 +28,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,6 +52,10 @@ import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.i18n.uiText
 import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.core.domain.model.TypeCategory
+import com.example.nexcashapplication.core.extension.smoothShadow
+import com.example.nexcashapplication.feature.transaction.presentation.main.FADE_ANIMATION_DURATION
+import com.example.nexcashapplication.feature.transaction.presentation.main.PLACEMENT_ANIMATION_DURATION
+import com.example.nexcashapplication.feature.transaction.presentation.main.TransactionEvent
 import com.example.nexcashapplication.feature.transaction.presentation.main.TransactionGroupHeader
 import com.example.nexcashapplication.feature.transaction.presentation.main.component.TransactionEmptyScreen
 import com.example.nexcashapplication.feature.transaction.presentation.main.model.TransactionHeaderUiModel
@@ -94,6 +106,9 @@ fun AllTransactionsContent(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
                 title = { Text(state.title.asString()) },
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(AllTransactionsEvent.OnBackClick) })
@@ -143,8 +158,14 @@ fun AllTransactionsContent(
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 state.groupedTransactions.forEach { group ->
-                    val isExpanded = !state.collapsedGroups.contains(group.header.id)
-
+                    val isExpanded =
+                        !state.collapsedGroups.contains(group.header.title)
+                    val hasItems = isExpanded && group.listTransaction.isNotEmpty()
+                    val headerShape = if (hasItems) {
+                        RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                    } else {
+                        RoundedCornerShape(16.dp)
+                    }
                     stickyHeader(key = group.header.id) {
                         TransactionGroupHeader(
                             label = group.header.title,
@@ -152,26 +173,70 @@ fun AllTransactionsContent(
                             total = group.header.totalAmount,
                             isExpanded = isExpanded,
                             onToggle = {
-                                onEvent(AllTransactionsEvent.OnGroupToggle(group.header.id))
+                                onEvent(
+                                    AllTransactionsEvent.OnGroupToggle(
+                                        group.header.title,
+                                    ),
+                                )
                             },
+                            shape = headerShape,
+                            modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                                    .padding(
+                                        top = 10.dp,
+                                        bottom = if (hasItems) 0.dp else 4.dp,
+                                    )
+                                    .smoothShadow(),
                         )
                     }
 
                     if (isExpanded) {
-                        items(
+                        itemsIndexed(
                             group.listTransaction,
-                            key = { it.id ?: it.hashCode() },
-                        ) { item ->
-                            Column {
+                            key = { _, item -> item.id ?: item.hashCode() },
+                        ) { index, item ->
+                            val isLast = index == group.listTransaction.lastIndex
+                            val itemShape = if (isLast) {
+                                RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
+                            } else {
+                                RectangleShape
+                            }
+
+                            Column(
+                                modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp)
+                                        .padding(bottom = if (isLast) 10.dp else 0.dp)
+                                        .smoothShadow()
+                                        .clip(itemShape)
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .animateItem(
+                                            fadeInSpec = tween(FADE_ANIMATION_DURATION),
+                                            placementSpec = tween(
+                                                PLACEMENT_ANIMATION_DURATION,
+                                            ),
+                                            fadeOutSpec = tween(FADE_ANIMATION_DURATION),
+                                        ),
+                            ) {
                                 TransactionItem(
                                     transaction = item,
-                                    onClick = { id ->
-                                        if (id != null) {
-                                            onEvent(AllTransactionsEvent.OnTransactionClick(id))
-                                        }
+                                    onClick = {
+                                        onEvent(
+                                            AllTransactionsEvent.OnTransactionClick(
+                                                item.id,
+                                            ),
+                                        )
                                     },
                                 )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                if (!isLast) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(
+                                            horizontal = 16.dp,
+                                        ),
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                    )
+                                }
                             }
                         }
                     }

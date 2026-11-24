@@ -9,4 +9,5 @@ sealed interface DetailTransactionEvent {
     data object OnDeleteConfirm : DetailTransactionEvent
     data object OnDismissDeleteDialog : DetailTransactionEvent
     data object OnAttachmentClick : DetailTransactionEvent
+    data object OnAttachmentCloseClick : DetailTransactionEvent
 }

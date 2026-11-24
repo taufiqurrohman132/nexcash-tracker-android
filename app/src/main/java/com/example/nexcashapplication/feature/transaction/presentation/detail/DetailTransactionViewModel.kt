@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.common.BaseViewModel
+import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.domain.repository.TransactionRepository
 import com.example.nexcashapplication.core.i18n.UiText
 import com.example.nexcashapplication.core.i18n.uiText
@@ -12,7 +13,7 @@ import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.feature.common.utils.formatDate
 import com.example.nexcashapplication.feature.common.utils.formatTime
 import com.example.nexcashapplication.feature.transaction.domain.model.Transaction
-import com.example.nexcashapplication.core.domain.model.TypeCategory
+import com.example.nexcashapplication.feature.transaction.presentation.detail.DetailTransactionEffect.NavigateToEdit
 import com.example.nexcashapplication.feature.transaction.presentation.detail.mapper.toDeleteDialogUiState
 import com.example.nexcashapplication.feature.transaction.presentation.detail.mapper.toDetailTransactionUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,7 +40,8 @@ class DetailTransactionViewModel internal constructor(
      * [Route.TransactionRoute.Detail] langsung — jalur di device tetap identik.
      * Pola yang sama dipakai `AddEditTransactionViewModel` dan `DetailCategoryViewModel`.
      */
-    @Inject constructor(
+    @Inject
+    constructor(
         savedStateHandle: SavedStateHandle,
         transactionRepository: TransactionRepository,
     ) : this(
@@ -56,14 +58,12 @@ class DetailTransactionViewModel internal constructor(
     override fun onEvent(event: DetailTransactionEvent) {
         when (event) {
             DetailTransactionEvent.OnAttachmentClick -> {
-                // TODO: buka viewer lampiran setelah mapper memetakan data attachment
-                // (sekarang selalu null). Sengaja bukan TODO() — baris ini bisa diklik.
                 viewModelScope.launch {
-                    sendEffect(
-                        DetailTransactionEffect.ShowSnackbar(
-                            uiText(R.string.tx_attachment_preview_unavailable),
-                        ),
-                    )
+                    updateState {
+                        it.copy(
+                            showAttachmentPreview = true,
+                        )
+                    }
                 }
             }
 
@@ -99,12 +99,18 @@ class DetailTransactionViewModel internal constructor(
 
             DetailTransactionEvent.OnEditClick -> {
                 viewModelScope.launch {
-                    sendEffect(DetailTransactionEffect.NavigateToEdit(transactionId))
+                    sendEffect(NavigateToEdit(transactionId))
                 }
             }
 
             DetailTransactionEvent.OnShareClick -> {
                 handleShare()
+            }
+
+            DetailTransactionEvent.OnAttachmentCloseClick -> updateState {
+                it.copy(
+                    showAttachmentPreview = false,
+                )
             }
         }
     }

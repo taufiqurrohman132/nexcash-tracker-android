@@ -2,7 +2,6 @@ package com.example.nexcashapplication.feature.transaction.presentation.main
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,8 +35,6 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -50,14 +48,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -73,12 +74,13 @@ import com.example.nexcashapplication.core.component.MonthNavigator
 import com.example.nexcashapplication.core.component.MonthPicker
 import com.example.nexcashapplication.core.component.TransactionItem
 import com.example.nexcashapplication.core.domain.model.TransactionItemUiModel
+import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCompact
 import com.example.nexcashapplication.core.extension.formatCurrency
 import com.example.nexcashapplication.core.extension.rememberSingleClick
+import com.example.nexcashapplication.core.extension.smoothShadow
 import com.example.nexcashapplication.core.i18n.asString
 import com.example.nexcashapplication.core.navigations.Route
-import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.feature.transaction.presentation.main.component.TransactionEmptyScreen
 import com.example.nexcashapplication.feature.transaction.presentation.main.model.CategoryNameItemUiModel
 import com.example.nexcashapplication.feature.transaction.presentation.main.model.TransactionHeaderUiModel
@@ -90,10 +92,10 @@ import java.time.YearMonth
 import kotlin.math.abs
 
 /** Durasi (ms) animasi fade in/out saat item transaksi muncul atau di-collapse. */
-private const val FADE_ANIMATION_DURATION = 180
+const val FADE_ANIMATION_DURATION = 180
 
 /** Durasi (ms) animasi pergeseran pelan saat item lain ditambah/dihapus. */
-private const val PLACEMENT_ANIMATION_DURATION = 220
+const val PLACEMENT_ANIMATION_DURATION = 220
 
 @Composable
 fun TransactionScreen(
@@ -139,6 +141,9 @@ fun TransactionContent(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
                 title = {
 
                     Text(
@@ -177,7 +182,12 @@ fun TransactionContent(
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = { onEvent(TransactionEvent.OnSearchQueryChange(it)) },
-                placeholder = { Text(stringResource(R.string.tx_search_hint)) },
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.tx_search_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
                 leadingIcon = {
                     Icon(Icons.Outlined.Search, contentDescription = null)
                 },
@@ -202,8 +212,8 @@ fun TransactionContent(
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
                 ),
             )
 
@@ -231,6 +241,7 @@ fun TransactionContent(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            containerColor = MaterialTheme.colorScheme.surface,
                         ),
                         shape = RoundedCornerShape(50.dp),
                     )
@@ -243,16 +254,37 @@ fun TransactionContent(
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 if (state.searchQuery.isNotBlank()) {
-                    items(
+                    itemsIndexed(
                         state.trasactionsSearchList,
-                        key = { it.id ?: it.hashCode() },
-                    ) { item ->
-                        Column {
+                        key = { _, item -> item.id ?: item.hashCode() },
+                    ) { index, item ->
+                        val isFirst = index == 0
+                        val isLast = index == state.trasactionsSearchList.lastIndex
+                        val shape = when {
+                            isFirst && isLast -> RoundedCornerShape(16.dp)
+                            isFirst -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                            isLast -> RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
+                            else -> RectangleShape
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                                    .padding(
+                                        top = if (isFirst) 6.dp else 0.dp,
+                                        bottom = if (isLast) 10.dp else 0.dp,
+                                    )
+                                    .clip(shape)
+                                    .background(MaterialTheme.colorScheme.surface),
+                        ) {
                             TransactionItem(
                                 transaction = item,
                                 onClick = { onEvent(TransactionEvent.OnTransactionClick(item.id)) },
                             )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            if (!isLast) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
                         }
                     }
                 } else {
@@ -261,7 +293,7 @@ fun TransactionContent(
                         Row(
                             modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             SummaryCard(
@@ -328,6 +360,12 @@ fun TransactionContent(
                         state.groupedTransactions.forEach { uiGroupModel ->
                             val isExpanded =
                                 !state.collapsGroups.contains(uiGroupModel.header.title)
+                            val hasItems = isExpanded && uiGroupModel.listTransaction.isNotEmpty()
+                            val headerShape = if (hasItems) {
+                                RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                            } else {
+                                RoundedCornerShape(16.dp)
+                            }
 
                             stickyHeader(key = uiGroupModel.header.id) {
                                 TransactionGroupHeader(
@@ -335,24 +373,52 @@ fun TransactionContent(
                                     count = uiGroupModel.listTransaction.size,
                                     total = uiGroupModel.header.totalAmount,
                                     isExpanded = isExpanded,
-                                    onToggle = { onEvent(TransactionEvent.OnGroupToggle(uiGroupModel.header.title)) },
+                                    onToggle = {
+                                        onEvent(
+                                            TransactionEvent.OnGroupToggle(
+                                                uiGroupModel.header.title,
+                                            ),
+                                        )
+                                    },
+                                    shape = headerShape,
+                                    modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp)
+                                            .padding(
+                                                top = 10.dp,
+                                                bottom = if (hasItems) 0.dp else 4.dp,
+                                            )
+                                            .smoothShadow(),
                                 )
                             }
 
                             if (isExpanded) {
-                                items(
+                                itemsIndexed(
                                     uiGroupModel.listTransaction,
-                                    key = { it.id ?: it.hashCode() },
-                                ) { item ->
+                                    key = { _, item -> item.id ?: item.hashCode() },
+                                ) { index, item ->
+                                    val isLast = index == uiGroupModel.listTransaction.lastIndex
+                                    val itemShape = if (isLast) {
+                                        RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
+                                    } else {
+                                        RectangleShape
+                                    }
+
                                     Column(
-                                        // animasi ringan: fade in saat muncul,
-                                        // geser pelan saat item lain ditambah/dihapus,
-                                        // fade out saat group di-collapse
-                                        modifier = Modifier.animateItem(
-                                            fadeInSpec = tween(FADE_ANIMATION_DURATION),
-                                            placementSpec = tween(PLACEMENT_ANIMATION_DURATION),
-                                            fadeOutSpec = tween(FADE_ANIMATION_DURATION),
-                                        ),
+                                        modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp)
+                                                .padding(bottom = if (isLast) 10.dp else 0.dp)
+                                                .smoothShadow()
+                                                .clip(itemShape)
+                                                .background(MaterialTheme.colorScheme.surface)
+                                                .animateItem(
+                                                    fadeInSpec = tween(FADE_ANIMATION_DURATION),
+                                                    placementSpec = tween(
+                                                        PLACEMENT_ANIMATION_DURATION,
+                                                    ),
+                                                    fadeOutSpec = tween(FADE_ANIMATION_DURATION),
+                                                ),
                                     ) {
                                         TransactionItem(
                                             transaction = item,
@@ -364,7 +430,14 @@ fun TransactionContent(
                                                 )
                                             },
                                         )
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                        if (!isLast) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(
+                                                    horizontal = 16.dp,
+                                                ),
+                                                color = MaterialTheme.colorScheme.outlineVariant,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -395,17 +468,19 @@ fun TransactionGroupHeader(
     total: Long,
     isExpanded: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(16.dp),
 ) {
     val rotationState by animateFloatAsState(targetValue = if (isExpanded) 180f else 0f)
 
     Column(
-        modifier = Modifier
-                .fillMaxWidth(),
+        modifier = modifier
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surface),
     ) {
         Row(
             modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
                     .clickable { onToggle() }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -455,19 +530,12 @@ fun TransactionGroupHeader(
                 contentDescription = null,
             )
         }
-        Box(
-            modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.05f),
-                                Color.Transparent,
-                            ),
-                        ),
-                    ),
-        )
+        if (isExpanded) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+        }
     }
 }
 
@@ -479,42 +547,34 @@ fun SummaryCard(
     icon: ImageVector,
     iconColor: Color,
 ) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant,
-        ),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+    Column(
+        modifier = modifier
+                .smoothShadow(elevation = 8.dp, shape = RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(10.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-        ) {
-            IconCircular(
-                icon = icon,
-                iconColor = iconColor,
-                backgroundColor = iconColor.copy(alpha = 0.1f),
-                iconSize = 26.dp,
-                iconToCountainerRatio = 2,
-            )
-            Text(
-                modifier = Modifier.padding(vertical = 4.dp),
-                text = title,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Text(
-                text = amount.formatCompact(),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                softWrap = false,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-
+        IconCircular(
+            icon = icon,
+            iconColor = iconColor,
+            backgroundColor = iconColor.copy(alpha = 0.1f),
+            iconSize = 26.dp,
+            iconToCountainerRatio = 2,
+        )
+        Text(
+            modifier = Modifier.padding(vertical = 4.dp),
+            text = title,
+            maxLines = 1,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            text = amount.formatCompact(),
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            softWrap = false,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 

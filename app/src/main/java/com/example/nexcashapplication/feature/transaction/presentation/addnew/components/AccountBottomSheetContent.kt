@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.nexcashapplication.R
 import com.example.nexcashapplication.core.component.AppEmptyState
 import com.example.nexcashapplication.core.extension.formatCurrency
+import com.example.nexcashapplication.core.extension.toShortLabel
 import com.example.nexcashapplication.feature.account.presentation.main.model.AccountUiModel
 
 
@@ -106,20 +109,36 @@ private fun AccountItem(
             MaterialTheme.colorScheme.onSurfaceVariant
         }
 
+        val colorProvider = (account.provider?.color
+            ?: Color.Gray)
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(bgColor),
-            contentAlignment = Alignment.Center
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                colorProvider,
+                                colorProvider.copy(alpha = 0.4f),
+                                colorProvider,
+                            ),
+                            start = Offset(0f, 0f),                          // kiri atas
+                            end = Offset(
+                                Float.POSITIVE_INFINITY,
+                                Float.POSITIVE_INFINITY,
+                            ), // kanan bawah
+                        ),
+                    ),
+            contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = Icons.Default.AccountBalanceWallet,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(24.dp)
+            Text(
+                account.provider?.shortLabel ?: account.name.toShortLabel(),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
             )
         }
+
 
         Column(modifier = Modifier.weight(1f)) {
             Text(

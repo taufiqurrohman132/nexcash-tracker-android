@@ -209,7 +209,7 @@ fun ParentCategoryItem(
         if (isSubCategorized) {
             Icon(
                 imageVector = Icons.Default.NavigateNext,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 contentDescription = null,
             )
         }

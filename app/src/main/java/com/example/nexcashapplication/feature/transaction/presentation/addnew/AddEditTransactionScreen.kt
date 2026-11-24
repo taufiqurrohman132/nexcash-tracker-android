@@ -33,7 +33,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
@@ -90,7 +89,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -184,7 +182,7 @@ fun AddEditTransactionContent(
                         AddEditTransactionEvent.OnAttachmentSelected(
                             filePath = saved.filePath,
                             fileName = saved.fileName,
-                        )
+                        ),
                     )
                 }
             }
@@ -240,7 +238,7 @@ fun AddEditTransactionContent(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.background,
                 ),
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(AddEditTransactionEvent.OnBackClick) })
@@ -466,7 +464,7 @@ fun AddEditTransactionContent(
                     imagePath = state.attachmentPath,
                     onClick = {
                         photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                         )
                     },
                     onRemove = {
@@ -538,6 +536,7 @@ fun AddEditTransactionContent(
             ModalBottomSheet(
                 onDismissRequest = dismissCategorySheet,
                 sheetState = categorySheetState,
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 CategoryBottomSheetContent(
                     parentCategories = parentCategories,
@@ -563,7 +562,7 @@ fun AddEditTransactionContent(
                     },
                     isSubCategorized = { categoryId ->
                         state.keepsCategorySheetOpen(categoryId)
-                    }
+                    },
                 )
             }
         }
@@ -572,6 +571,7 @@ fun AddEditTransactionContent(
             ModalBottomSheet(
                 onDismissRequest = dismissAccountSheet,
                 sheetState = accountSheetState,
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 AccountBottomSheetContent(
                     accounts = state.availableAccounts,
@@ -704,7 +704,8 @@ fun ToggleChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val activeColor = if (selectedColor == Color.Unspecified) MaterialTheme.colorScheme.primary else selectedColor
+    val activeColor =
+        if (selectedColor == Color.Unspecified) MaterialTheme.colorScheme.primary else selectedColor
     val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
     // warna ikut memudar selama pil meluncur, bukan berubah mendadak
     val tint by animateColorAsState(
@@ -741,7 +742,7 @@ fun ToggleChip(
             Text(
                 label,
                 color = tint,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -842,7 +843,11 @@ private fun SelectorRow(
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Icon(
             Icons.Default.KeyboardArrowRight,
@@ -853,8 +858,10 @@ private fun SelectorRow(
 }
 
 @Composable
-private fun CompactSelector(
-    icon: ImageVector,
+fun CompactSelector(
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    label: String? = null,
     text: String,
     isActive: Boolean = false,   // kontrol manual, misal true saat dialog kebuka
     onClick: () -> Unit,
@@ -863,27 +870,42 @@ private fun CompactSelector(
         if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     val boderWidth = if (isActive) 2.dp else 1.dp
 
-    Row(
-        modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .border(BorderStroke(boderWidth, borderColor), RoundedCornerShape(16.dp))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) { onClick() }
-                .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier,
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(text)
+        label?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+
+        Row(
+            modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(BorderStroke(boderWidth, borderColor), RoundedCornerShape(16.dp))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { onClick() }
+                    .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon?.let {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(text)
+        }
     }
 }
 
@@ -897,21 +919,21 @@ private fun AttachmentBox(
     if (imagePath != null) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .border(
-                    BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                    RoundedCornerShape(14.dp),
-                )
-                .clickable { onClick() }
-                .padding(12.dp),
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(
+                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        RoundedCornerShape(14.dp),
+                    )
+                    .clickable { onClick() }
+                    .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
                 AsyncImage(
@@ -950,25 +972,25 @@ private fun AttachmentBox(
     } else {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .border(
-                    BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                    RoundedCornerShape(14.dp),
-                ) // TODO: switch to a dashed border via Modifier.drawBehind + PathEffect for an exact match with the design
-                .clickable { onClick() }
-                .padding(vertical = 24.dp),
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(
+                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        RoundedCornerShape(14.dp),
+                    ) // TODO: switch to a dashed border via Modifier.drawBehind + PathEffect for an exact match with the design
+                    .clickable { onClick() }
+                    .padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        CircleShape,
-                    ),
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            CircleShape,
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

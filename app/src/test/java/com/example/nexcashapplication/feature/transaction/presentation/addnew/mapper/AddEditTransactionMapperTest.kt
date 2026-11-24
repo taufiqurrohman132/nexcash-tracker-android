@@ -97,6 +97,7 @@ class AddEditTransactionMapperTest {
                 id = "acc-1",
                 name = "Dompet",
                 provider = null,
+                type = TypeAccount.CASH,
                 balance = 500_000L,
             )
         )

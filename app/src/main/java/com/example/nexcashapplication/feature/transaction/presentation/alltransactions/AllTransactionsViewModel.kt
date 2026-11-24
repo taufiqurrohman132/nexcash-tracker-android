@@ -70,7 +70,8 @@ class AllTransactionsViewModel internal constructor(
 
             is AllTransactionsEvent.OnTransactionClick -> viewModelScope.launch {
                 sendEffect(
-                    AllTransactionsEffect.NavigateToTransactionDetail(event.transactionId),
+                    if (event.transactionId == null) AllTransactionsEffect.NavigateToAddTransaction
+                    else AllTransactionsEffect.NavigateToTransactionDetail(event.transactionId),
                 )
             }
 

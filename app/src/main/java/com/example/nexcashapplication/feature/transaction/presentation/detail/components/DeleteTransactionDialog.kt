@@ -30,6 +30,7 @@ fun DeleteTransactionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(stringResource(R.string.tx_delete_title)) },
         text = {
             Column {

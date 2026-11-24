@@ -59,6 +59,8 @@ android {
         // melempar "Method not mocked" pada unit test JVM murni.
         unitTests.isReturnDefaultValues = true
     }
+
+
 }
 
 dependencies {
@@ -108,6 +110,7 @@ dependencies {
 
     // coil
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("me.saket.telephoto:zoomable-image-coil:0.14.0") // untuk zoom
 
     implementation(libs.kotlinx.serialization.json)
 

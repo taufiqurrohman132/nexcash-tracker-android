@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.ContentCopy
@@ -34,13 +34,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import com.example.nexcashapplication.core.component.AppBackButton
-import com.example.nexcashapplication.core.component.AppSnackbarHost
-import com.example.nexcashapplication.core.extension.rememberSingleClick
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -55,27 +51,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.nexcashapplication.R
+import com.example.nexcashapplication.core.component.AppBackButton
+import com.example.nexcashapplication.core.component.AppSnackbarHost
 import com.example.nexcashapplication.core.component.IconCircular
 import com.example.nexcashapplication.core.component.IconRounded
+import com.example.nexcashapplication.core.domain.model.TypeCategory
 import com.example.nexcashapplication.core.extension.formatCurrency
-import com.example.nexcashapplication.core.i18n.UiText
+import com.example.nexcashapplication.core.extension.rememberSingleClick
 import com.example.nexcashapplication.core.i18n.resolve
 import com.example.nexcashapplication.core.navigations.Route
 import com.example.nexcashapplication.feature.common.extentions.toAmountColor
 import com.example.nexcashapplication.feature.common.utils.formatDate
 import com.example.nexcashapplication.feature.common.utils.formatTime
-import com.example.nexcashapplication.core.domain.model.TypeCategory
+import com.example.nexcashapplication.feature.transaction.presentation.detail.components.AttachmentPhotoPreview
 import com.example.nexcashapplication.feature.transaction.presentation.detail.components.DeleteTransactionDialog
 import com.example.nexcashapplication.feature.transaction.presentation.detail.model.AttachmentUiModel
 import com.example.nexcashapplication.feature.transaction.presentation.detail.model.DetailTransactionUiModel
@@ -83,7 +83,6 @@ import com.example.nexcashapplication.ui.theme.NexCashApplicationTheme
 import java.time.ZoneId
 import java.time.format.TextStyle
 import kotlin.time.Clock
-import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 fun DetailTransactionScreen(
@@ -126,11 +125,11 @@ fun DetailTransactionScreen(
                         context.getString(R.string.tx_share_chooser),
                     )
                     runCatching { context.startActivity(chooser) }
-                        .onFailure {
-                            snackbarHostState.showSnackbar(
-                                context.getString(R.string.tx_no_share_app),
-                            )
-                        }
+                            .onFailure {
+                                snackbarHostState.showSnackbar(
+                                    context.getString(R.string.tx_no_share_app),
+                                )
+                            }
                 }
 
                 is DetailTransactionEffect.ShowSnackbar -> {
@@ -165,14 +164,13 @@ fun DetailTransactionContent(
                 title = {
                     Text(
                         text = stringResource(R.string.tx_detail_title),
-                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
                 navigationIcon = {
                     AppBackButton(onClick = { onEvent(DetailTransactionEvent.OnBackClick) })
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
@@ -239,7 +237,11 @@ fun DetailTransactionContent(
                         modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant,
+                                    RoundedCornerShape(14.dp),
+                                )
                                 .clickable(onClick = { onEvent(DetailTransactionEvent.OnAttachmentClick) })
                                 .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -299,7 +301,11 @@ fun DetailTransactionContent(
                     modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.outlineVariant,
+                                RoundedCornerShape(20.dp),
+                            )
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .padding(vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -342,6 +348,20 @@ fun DetailTransactionContent(
                 onConfirm = { onEvent(DetailTransactionEvent.OnDeleteConfirm) },
                 onDismiss = { onEvent(DetailTransactionEvent.OnDismissDeleteDialog) },
             )
+        }
+
+        if (state.showAttachmentPreview) {
+            Dialog(
+                onDismissRequest = { onEvent(DetailTransactionEvent.OnAttachmentCloseClick) },
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                state.transaction?.attachment?.thumbnailUri?.let {
+                    AttachmentPhotoPreview(
+                        onCloseClicked = { onEvent(DetailTransactionEvent.OnAttachmentCloseClick) },
+                        photoUri = it,
+                    )
+                }
+            }
         }
     }
 }

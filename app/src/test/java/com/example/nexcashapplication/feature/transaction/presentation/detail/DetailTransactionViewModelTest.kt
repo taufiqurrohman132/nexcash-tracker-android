@@ -276,17 +276,17 @@ class DetailTransactionViewModelTest {
         }
 
     @Test
-    fun `lampiran - klik memberi tahu pengguna bahwa pratinjau belum tersedia`() =
+    fun `lampiran - klik membuka dan menutup dialog pratinjau lampiran`() =
         runTest(testDispatcher) {
-            val (vm, effects) = createViewModel(sampleDetail())
+            val (vm, _) = createViewModel(sampleDetail())
 
             vm.onEvent(DetailTransactionEvent.OnAttachmentClick)
             runCurrent()
+            assertTrue(vm.state.value.showAttachmentPreview)
 
-            assertEquals(
-                uiText(R.string.tx_attachment_preview_unavailable),
-                (effects.single() as DetailTransactionEffect.ShowSnackbar).message,
-            )
+            vm.onEvent(DetailTransactionEvent.OnAttachmentCloseClick)
+            runCurrent()
+            assertFalse(vm.state.value.showAttachmentPreview)
         }
 
     // ── Navigasi ───────────────────────────────────────────────────────

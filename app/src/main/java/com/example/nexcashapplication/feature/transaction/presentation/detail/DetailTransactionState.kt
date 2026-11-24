@@ -6,6 +6,7 @@ import com.example.nexcashapplication.feature.transaction.presentation.detail.st
 data class DetailTransactionState(
     val isLoading: Boolean = true,
     val transaction: DetailTransactionUiModel? = null,
+    val showAttachmentPreview: Boolean = false,
     val isDeleting: Boolean = false,
     val deleteDialogState: DeleteTransactionDialogUiState? = null,
 )
