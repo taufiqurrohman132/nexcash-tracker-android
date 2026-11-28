@@ -23,7 +23,7 @@ import com.monic.app.core.domain.model.AppCurrency
  */
 object AppCurrencyHolder {
 
-    private var state by mutableStateOf(AppCurrency.IDR)
+    private var state by mutableStateOf(AppCurrency.defaultCurrency())
 
     /** Nilai saat ini — aman dibaca dari thread mana pun. */
     val value: AppCurrency

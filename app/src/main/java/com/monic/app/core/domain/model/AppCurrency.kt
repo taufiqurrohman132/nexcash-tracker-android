@@ -2,6 +2,7 @@ package com.monic.app.core.domain.model
 
 import androidx.annotation.StringRes
 import com.monic.app.R
+import java.util.Locale
 
 /**
  * Mata uang yang bisa dipilih di layar pengaturan Mata Uang.
@@ -32,6 +33,32 @@ enum class AppCurrency(
     AUD("AUD", "Dolar Australia", "A$", "A$", R.string.settings_currency_aud);
 
     companion object {
-        fun fromCode(code: String): AppCurrency = entries.find { it.code == code } ?: IDR
+        fun fromCode(code: String): AppCurrency =
+            entries.find { it.code.equals(code, ignoreCase = true) } ?: IDR
+
+        /**
+         * Mendeteksi mata uang default berdasarkan locale perangkat.
+         * Jika mata uang negara perangkat didukung di [AppCurrency], pakai mata uang tersebut.
+         * Jika tidak didukung atau tidak ada info negara, fallback ke USD.
+         */
+        fun defaultCurrency(): AppCurrency {
+            return runCatching {
+                val locale = Locale.getDefault()
+                val javaCurrency = java.util.Currency.getInstance(locale)
+                entries.find { it.code.equals(javaCurrency?.currencyCode, ignoreCase = true) }
+            }.getOrNull() ?: runCatching {
+                when (Locale.getDefault().country.uppercase()) {
+                    "ID" -> IDR
+                    "US" -> USD
+                    "SG" -> SGD
+                    "MY" -> MYR
+                    "JP" -> JPY
+                    "GB", "UK" -> GBP
+                    "AU" -> AUD
+                    "DE", "FR", "ES", "IT", "NL", "BE", "AT", "PT", "IE", "FI", "GR" -> EUR
+                    else -> USD
+                }
+            }.getOrDefault(USD)
+        }
     }
 }

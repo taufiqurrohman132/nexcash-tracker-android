@@ -106,13 +106,13 @@ class MyApps : Application(), Configuration.Provider {
     private fun applyInitialLocale() {
         val stored = runCatching { runBlocking { settingsRepository.settings.first() }.language.code }
                 .onFailure { Log.e(TAG, "Gagal membaca bahasa tersimpan", it) }
-                .getOrNull() ?: AppLanguage.INDONESIA.code
+                .getOrNull() ?: AppLanguage.ENGLISH.code
 
         val system = systemLanguageCode()
         val code = system ?: stored
 
         if (AppLanguage.entries.none { it.code == code }) {
-            AppLocale.apply(AppLanguage.INDONESIA.code)
+            AppLocale.apply(AppLanguage.ENGLISH.code)
             return
         }
         AppLocale.apply(code)

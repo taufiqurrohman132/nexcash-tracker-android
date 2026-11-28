@@ -11,10 +11,10 @@ data class SettingsState(
     val isLoading: Boolean = false,
 
     /** Kode bahasa aktif — nama tampilnya di-resolve dari `settings_lang_*` di layar. */
-    val language: String = AppLanguage.INDONESIA.code,
+    val language: String = AppLanguage.ENGLISH.code,
 
     /** Kode mata uang aktif — nama & kode tampilnya di-resolve dari `AppCurrency` di layar. */
-    val currency: String = AppCurrency.IDR.code,
+    val currency: String = AppCurrency.defaultCurrency().code,
 
     /**
      * Warna aksen terpilih — sudah di-resolve dari hex, jadi siap dipakai sebagai

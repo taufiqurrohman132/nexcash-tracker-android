@@ -18,8 +18,8 @@ class LanguageSettingsStateTest {
         assertFalse(state.isLoading)
         assertEquals("", state.searchQuery)
         assertTrue(state.listLanguage.isEmpty())
-        assertEquals(AppLanguage.INDONESIA.code, state.selectedLanguageId)
-        assertEquals(AppLanguage.INDONESIA.code, state.initialSelectedLanguageId)
+        assertEquals(AppLanguage.ENGLISH.code, state.selectedLanguageId)
+        assertEquals(AppLanguage.ENGLISH.code, state.initialSelectedLanguageId)
         assertNull(state.error)
         assertFalse(state.hasChange)
     }

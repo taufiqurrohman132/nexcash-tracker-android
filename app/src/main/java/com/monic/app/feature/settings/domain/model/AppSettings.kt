@@ -10,7 +10,7 @@ data class AppSettings(
      * memilih, dan presentation-lah yang menerjemahkannya ke warna bawaan.
      */
     val color: String = "",
-    val language: AppLanguage = AppLanguage.INDONESIA,
-    val currency: String = "IDR",
+    val language: AppLanguage = AppLanguage.ENGLISH,
+    val currency: String = com.monic.app.core.domain.model.AppCurrency.defaultCurrency().code,
     val notificationMasterEnabled: Boolean = true,
 )

@@ -12,6 +12,6 @@ enum class AppLanguage(val code: String) {
     JAPANESE("ja");
 
     companion object {
-        fun fromCode(code: String): AppLanguage = entries.find { it.code == code } ?: INDONESIA
+        fun fromCode(code: String): AppLanguage = entries.find { it.code == code } ?: ENGLISH
     }
 }

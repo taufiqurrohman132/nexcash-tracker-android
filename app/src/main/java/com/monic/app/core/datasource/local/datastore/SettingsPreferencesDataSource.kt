@@ -31,10 +31,9 @@ class SettingsPreferencesDataSource @Inject constructor(
             // Kosong kalau belum pernah memilih warna; presentation yang menentukan
             // warna bawaannya (PrimaryCyan) — lihat `String.toComposeColor()`.
             color = it[Keys.COLOR] ?: "",
-            // Bahasa pertama kali: ikut bahasa perangkat kalau didukung, kalau tidak
-            // jatuh ke default aplikasi (Bahasa Indonesia, isi dari res/values).
+            // Default bahasa aplikasi adalah Inggris.
             languageCode = it[Keys.LANGUAGE] ?: defaultLanguageCode(),
-            currency = it[Keys.CURRENCY] ?: "IDR",
+            currency = it[Keys.CURRENCY] ?: defaultCurrencyCode(),
             notificationMasterEnabled = it[Keys.NOTIFICATION_MASTER_ENABLED] ?: true,
         )
     }
@@ -51,13 +50,13 @@ class SettingsPreferencesDataSource @Inject constructor(
         dataStore.edit { it[Keys.NOTIFICATION_MASTER_ENABLED] = enabled }
 
     /**
-     * Bahasa saat pengguna belum pernah memilih: ikut bahasa perangkat kalau didukung
-     * aplikasi, selain itu Bahasa Indonesia (default res/values).
+     * Default bahasa aplikasi adalah Inggris, dengan bahasa lain (seperti Indonesia) sebagai opsi.
      */
-    private fun defaultLanguageCode(): String {
-        val device = Locale.getDefault().language
-        return if (AppLanguage.entries.any { it.code == device }) device
-        else AppLanguage.INDONESIA.code
-    }
+    private fun defaultLanguageCode(): String = AppLanguage.ENGLISH.code
+
+    /**
+     * Default mata uang mengikuti locale perangkat (HP), namun tetap dapat diubah kemudian.
+     */
+    private fun defaultCurrencyCode(): String = com.monic.app.core.domain.model.AppCurrency.defaultCurrency().code
 
 }

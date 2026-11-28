@@ -19,8 +19,8 @@ class SettingsStateTest {
         val state = SettingsState()
 
         assertFalse(state.isLoading)
-        assertEquals(AppLanguage.INDONESIA.code, state.language)
-        assertEquals(AppCurrency.IDR.code, state.currency)
+        assertEquals(AppLanguage.ENGLISH.code, state.language)
+        assertEquals(AppCurrency.defaultCurrency().code, state.currency)
         assertEquals(PrimaryCyan, state.color)
         assertEquals(AppThemeMode.SYSTEM, state.themeMode)
         assertEquals("", state.notificationSummary)

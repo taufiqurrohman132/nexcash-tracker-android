@@ -13,8 +13,8 @@ class AppSettingsTest {
 
         assertEquals(AppThemeMode.SYSTEM, settings.themeMode)
         assertEquals("", settings.color)
-        assertEquals(AppLanguage.INDONESIA, settings.language)
-        assertEquals("IDR", settings.currency)
+        assertEquals(AppLanguage.ENGLISH, settings.language)
+        assertEquals(com.monic.app.core.domain.model.AppCurrency.defaultCurrency().code, settings.currency)
         assertTrue(settings.notificationMasterEnabled)
     }
 

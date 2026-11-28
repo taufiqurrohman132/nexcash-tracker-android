@@ -88,7 +88,7 @@ class LanguageSettingsViewModelTest {
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             // Nilai fallback default state tetap aman dan daftar bahasa tetap termuat
-            assertEquals("id", vm.state.value.selectedLanguageId)
+            assertEquals(AppLanguage.ENGLISH.code, vm.state.value.selectedLanguageId)
             assertEquals(AppLanguage.entries.size, vm.state.value.listLanguage.size)
         }
 
