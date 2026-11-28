@@ -59,15 +59,14 @@ class NotificationSettingsViewModel @Inject constructor(
                 updateState {
                     it.copy(masterEnabled = event.enabled, remindersActive = event.enabled)
                 }
+                viewModelScope.launch {
+                    settingsRepository.updateNotificationEnabled(event.enabled)
+                }
                 // nyalakan tapi izin belum ada → langsung minta
                 Log.d(TAG, "onEvent: enable = ${event.enabled} ${!state.value.permissionGranted}")
                 if (event.enabled && !state.value.permissionGranted) {
                     viewModelScope.launch {
                         sendEffect(NotificationSettingsEffect.RequestNotificationPermission)
-                    }
-                } else {
-                    viewModelScope.launch {
-                        settingsRepository.updateNotificationEnabled(event.enabled)
                     }
                 }
             }

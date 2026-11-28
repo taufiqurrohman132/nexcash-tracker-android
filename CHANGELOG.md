@@ -27,6 +27,14 @@ versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ### Diperbaiki
 
+#### Suara Kustom Notifikasi (res/raw) & Migrasi Notification Channel
+
+- **Akar Masalah**: URI resource audio sebelumnya menyertakan ekstensi `.mp3` (`.../raw/warm_success_notification.mp3`), menyebabkan Android `ContentResolver` gagal memetakan identifier resource (mengembalikan 0/not found) sehingga suara notifikasi bisu. Selain itu, *channel immutability* pada Android 8.0+ mengunci konfigurasi suara lama pada channel yang sudah terlanjur dibuat di HP.
+- **Perbaikan URI Resource**: Menggunakan compile-time safe Resource ID `R.raw.warm_success_notification` dalam skema `android.resource://<package>/<resId>`.
+- **Migrasi Channel Immutability**: Memperbarui Channel ID ke versi 2 (`budget_alert_v2`, `daily_reminder_v2`), menghapus channel lama yang bisu pada `ensureChannels()`, serta menyetel `IMPORTANCE_HIGH` dan `enableVibration(true)` pada kedua channel.
+- **Fallback NotificationCompat**: Menambahkan `setSound(soundUri)` dan `setPriority(PRIORITY_HIGH)` pada `NotificationCompat.Builder` untuk keandalan di seluruh level API.
+- **Sinkronisasi Switch Notifikasi**: Memperbaiki `NotificationSettingsViewModel.MasterToggled` agar selalu memperbarui pengaturan master di repository saat saklar dinyalakan.
+
 #### Deteksi Mata Uang Default Berdasarkan Wilayah Perangkat & Sinkronisasi Snapshot
 
 - **Akar Masalah**: Saat bahasa default aplikasi diatur ke Bahasa Inggris (`"en"`), pemanggilan `Locale.setDefault(Locale.forLanguageTag("en"))` menghapus kode negara (`country = ""`) pada JVM default. Akibatnya `AppCurrency.defaultCurrency()` gagal mendeteksi negara pengguna (Indonesia) dan jatuh ke fallback `USD` (`$`), sehingga nominal di Dashboard, Transaksi, Akun, dan Anggaran tampil dengan simbol dolar meskipun di Settings terpasang Rupiah.

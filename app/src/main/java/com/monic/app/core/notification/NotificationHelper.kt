@@ -43,14 +43,17 @@ class NotificationHelper @Inject constructor(
         // Application context tidak ikut berbahasa, jadi di-wrap dulu.
         val localizedContext = context.withAppLocale()
 
-        // 1. Ambil URI dari file suara di folder raw
-        val soundUri: Uri =
-            (ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.packageName + "/raw/warm_success_notification.mp3").toUri()
+        // 1. Ambil URI dari file suara di folder raw menggunakan Resource ID yang valid
+        val soundUri = getSoundUri()
 
         val audioAttributes = AudioAttributes.Builder()
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .build()
+
+        // Hapus channel lama yang sempat mengunci konfigurasi suara tidak valid
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_BUDGET_ALERT)
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_REMINDER)
 
         manager.createNotificationChannel(
             NotificationChannel(
@@ -59,18 +62,23 @@ class NotificationHelper @Inject constructor(
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 setSound(soundUri, audioAttributes)
+                enableVibration(true)
             },
         )
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_REMINDER,
                 localizedContext.getString(R.string.core_channel_reminder_name),
-                NotificationManager.IMPORTANCE_DEFAULT,
+                NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 setSound(soundUri, audioAttributes)
+                enableVibration(true)
             },
         )
     }
+
+    private fun getSoundUri(): Uri =
+        Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.warm_success_notification}")
 
     /**
      * true kalau notifikasi benar-benar akan sampai. Di API 33+ izin POST_NOTIFICATIONS harus
@@ -114,6 +122,7 @@ class NotificationHelper @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val soundUri = getSoundUri()
         val notification = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_stat_alert)
                 .setContentTitle(title)
@@ -121,14 +130,19 @@ class NotificationHelper @Inject constructor(
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setSound(soundUri)
                 .build()
 
         NotificationManagerCompat.from(context).notify(id, notification)
     }
 
     companion object {
-        const val CHANNEL_BUDGET_ALERT = "budget_alert"
-        const val CHANNEL_REMINDER = "daily_reminder"
+        private const val LEGACY_CHANNEL_BUDGET_ALERT = "budget_alert"
+        private const val LEGACY_CHANNEL_REMINDER = "daily_reminder"
+
+        const val CHANNEL_BUDGET_ALERT = "budget_alert_v2"
+        const val CHANNEL_REMINDER = "daily_reminder_v2"
 
         /** Extra intent yang menentukan layar tujuan setelah notifikasi di-tap. */
         const val EXTRA_DESTINATION =
