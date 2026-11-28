@@ -35,6 +35,10 @@
     <string name="notif_enable_reminders">Enable reminders</string>
     <string name="notif_enable_reminders_desc">Notify me when expenses approach the limit</string>
     <string name="notif_permission_hint">Notification permission has not been granted. Enable it in system settings.</string>
+    <string name="notif_permission_dialog_title">Notification Permission Required</string>
+    <string name="notif_permission_dialog_desc">To receive daily reminders and budget alerts, please enable notification permissions in your device settings.</string>
+    <string name="notif_permission_dialog_action_settings">Open Settings</string>
+    <string name="notif_permission_dialog_action_cancel">Cancel</string>
     <string name="notif_reminder_switch_desc_format">Reminder %1$s</string>
     <string name="notif_remind_at">Remind at</string>
     <string name="notif_threshold_percent_format">%1$d%%</string>

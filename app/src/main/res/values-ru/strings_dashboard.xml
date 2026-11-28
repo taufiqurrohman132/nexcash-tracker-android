@@ -6,6 +6,7 @@
     <string name="dash_expense_label">РАСХОДЫ</string>
 
     <!-- HeaderSection -->
+    <string name="dash_title">Дашборд</string>
     <string name="dash_greeting_format">Привет, %1$s</string>
 
     <!-- QuickActionSection -->

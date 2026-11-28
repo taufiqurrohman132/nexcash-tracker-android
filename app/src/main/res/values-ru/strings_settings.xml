@@ -22,26 +22,25 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_theme_system">Системная</string>
-    <string name="settings_color_primary">Синий NexCash</string>
-    <string name="settings_color_blue">Синий</string>
-    <string name="settings_color_magenta">Маджента</string>
-    <string name="settings_color_green">Зелёный</string>
-    <string name="settings_color_yellow">Жёлтый</string>
-    <string name="settings_color_cyan">Бирюзовый</string>
-    <string name="settings_color_light_gray">Светло-серый</string>
-    <string name="settings_color_black">Чёрный</string>
-    <string name="settings_color_gray">Серый</string>
+    <string name="settings_color_primary">Синий</string>
+    <string name="settings_color_emerald">Изумруд</string>
+    <string name="settings_color_violet">Фиолетовый</string>
+    <string name="settings_color_coral">Коралл</string>
+    <string name="settings_color_teal">Бирюзовый</string>
+    <string name="settings_color_amber">Янтарь</string>
+    <string name="settings_color_rose">Роза</string>
+    <string name="settings_color_indigo">Индиго</string>
 
     <!-- LanguageSettingsScreen -->
     <string name="settings_back">Назад</string>
     <string name="settings_save">Сохранить</string>
     <string name="settings_save_failed">Не удалось сохранить настройки</string>
     <string name="settings_search_language">Поиск языка</string>
-    <string name="settings_language_info">Выбранный язык будет применён ко всему интерфейсу приложения NexCash, чтобы упростить управление вашими финансами.</string>
+    <string name="settings_language_info">Выбранный язык будет применён ко всему интерфейсу приложения Monic, чтобы упростить управление вашими финансами.</string>
 
     <!-- CurrencySettingsScreen -->
     <string name="settings_search_currency">Поиск валюты</string>
-    <string name="settings_currency_info">Выбранная валюта используется для отображения всех сумм в приложении NexCash.</string>
+    <string name="settings_currency_info">Выбранная валюта используется для отображения всех сумм в приложении Monic.</string>
 
     <!-- Nama bahasa dalam bahasanya sendiri — daftar bahasa & baris ringkasan Bahasa -->
     <string name="settings_lang_id">индонезийский</string>

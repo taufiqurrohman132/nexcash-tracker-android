@@ -35,6 +35,10 @@
     <string name="notif_enable_reminders">Aktifkan pengingat</string>
     <string name="notif_enable_reminders_desc">Beri tahu saat pengeluaran mendekati batas</string>
     <string name="notif_permission_hint">Izin notifikasi belum diberikan. Aktifkan lewat pengaturan sistem.</string>
+    <string name="notif_permission_dialog_title">Izin Notifikasi Diperlukan</string>
+    <string name="notif_permission_dialog_desc">Untuk menerima pengingat harian dan peringatan batas anggaran, aktifkan izin notifikasi di pengaturan perangkat.</string>
+    <string name="notif_permission_dialog_action_settings">Buka Pengaturan</string>
+    <string name="notif_permission_dialog_action_cancel">Batal</string>
     <string name="notif_reminder_switch_desc_format">Pengingat %1$s</string>
     <string name="notif_remind_at">Ingatkan di</string>
     <string name="notif_threshold_percent_format">%1$d%%</string>

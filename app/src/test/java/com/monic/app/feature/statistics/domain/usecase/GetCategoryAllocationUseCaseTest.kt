@@ -1,0 +1,139 @@
+package com.monic.app.feature.statistics.domain.usecase
+
+import com.monic.app.core.common.toEndOfMonthMillis
+import com.monic.app.core.common.toStartOfMonthMillis
+import com.monic.app.core.domain.model.Category
+import com.monic.app.core.domain.model.TypeCategory
+import com.monic.app.feature.category.presentation.main.FakeCategoryRepository
+import com.monic.app.feature.category.presentation.main.FakeTransactionRepository
+import com.monic.app.feature.statistics.presentation.main.DistribusiTipe
+import com.monic.app.feature.transaction.domain.model.Transaction
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
+import kotlin.time.Instant
+
+/**
+ * Unit test [GetCategoryAllocationUseCase] — donut "Distribusi Transaksi":
+ * - persentase presisi Float (bukan Long division)
+ * - kategori nominal 0 tidak ikut
+ * - urut nominal menurun
+ * - subkategori digulung ke kategori induk
+ * - mendukung switch tipe transaksi (pengeluaran vs pemasukan)
+ */
+class GetCategoryAllocationUseCaseTest {
+
+    private lateinit var transactionRepository: FakeTransactionRepository
+    private lateinit var categoryRepository: FakeCategoryRepository
+
+    private val bulan = YearMonth.of(2026, 9)
+
+    @BeforeEach
+    fun setUp() {
+        transactionRepository = FakeTransactionRepository()
+        categoryRepository = FakeCategoryRepository()
+        categoryRepository.seed(
+            category("c1", "Makanan"),
+            category("c2", "Transportasi"),
+            category("c3", "Kosong"), // tanpa transaksi
+        )
+    }
+
+    @Test
+    fun `distribusi pengeluaran - memakai pengeluaran aktual per kategori, urut menurun`() = runTest {
+        transactionRepository.seed(
+            tx("e1", 600_000, "c1"),
+            tx("e2", 300_000, "c2"),
+            tx("e3", 100_000, "c3"),
+        )
+
+        val list = useCase(DistribusiTipe.PENGELUARAN).first()
+
+        assertEquals(listOf("c1", "c2", "c3"), list.map { it.kategoriId }) // urut menurun
+        assertEquals(60f, list[0].persentase, 0.001f) // 600rb / 1jt
+        assertEquals(30f, list[1].persentase, 0.001f)
+        assertEquals(10f, list[2].persentase, 0.001f)
+    }
+
+    @Test
+    fun `distribusi pengeluaran - nominal subkategori digulung ke induk`() = runTest {
+        categoryRepository.seed(
+            category("p1", "Makanan"),
+            category("s1", "Bakso", parentId = "p1"),
+        )
+        transactionRepository.seed(
+            tx("e1", 400_000, "p1"),
+            tx("e2", 100_000, "s1"), // sub → masuk p1
+            tx("e3", 300_000, "c2"),
+        )
+
+        val list = useCase(DistribusiTipe.PENGELUARAN).first()
+
+        assertEquals(listOf("p1", "c2"), list.map { it.kategoriId }) // s1 tidak jadi irisan
+        assertEquals(500_000L, list[0].nominal) // 400rb induk + 100rb sub
+        assertEquals(62.5f, list[0].persentase, 0.001f) // 500rb / 800rb
+    }
+
+    @Test
+    fun `distribusi pendapatan - memakai pemasukan, pengeluaran diabaikan`() = runTest {
+        transactionRepository.seed(
+            Transaction(
+                id = "i1",
+                title = "gaji",
+                amount = 900_000,
+                categoryId = "c1",
+                description = null,
+                dateTime = Instant.fromEpochMilliseconds(
+                    LocalDate.of(2026, 9, 15).atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+                ),
+                typeTransaction = TypeCategory.INCOME,
+                accountId = "acc1",
+            ),
+            tx("e1", 600_000, "c1"), // expense tidak ikut donut pendapatan
+            tx("e2", 300_000, "c2"),
+        )
+
+        val list = useCase(DistribusiTipe.PENDAPATAN).first()
+
+        assertEquals(listOf("c1"), list.map { it.kategoriId }) // c2 cuma punya expense
+        assertEquals(900_000L, list[0].nominal)
+        assertEquals(100f, list[0].persentase, 0.001f) // 900rb / 900rb
+    }
+
+    private fun useCase(
+        tipe: DistribusiTipe = DistribusiTipe.PENGELUARAN,
+    ) = GetCategoryAllocationUseCase(
+        transactionRepository, categoryRepository,
+    )(
+        bulan.toStartOfMonthMillis(),
+        bulan.toEndOfMonthMillis(),
+        tipe,
+    )
+
+    private fun category(id: String, name: String, parentId: String? = null) = Category(
+        id = id,
+        parentId = parentId,
+        name = name,
+        type = TypeCategory.EXPENSE,
+        iconId = "ic",
+        color = "#FF6B6B",
+    )
+
+    private fun tx(id: String, amount: Long, categoryId: String) = Transaction(
+        id = id,
+        title = "tx-$id",
+        amount = amount,
+        categoryId = categoryId,
+        description = null,
+        dateTime = Instant.fromEpochMilliseconds(
+            LocalDate.of(2026, 9, 15).atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+        ),
+        typeTransaction = TypeCategory.EXPENSE,
+        accountId = "acc1",
+    )
+}

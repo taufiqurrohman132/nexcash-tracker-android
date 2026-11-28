@@ -22,26 +22,25 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_theme_system">Seguir o sistema</string>
-    <string name="settings_color_primary">Azul NexCash</string>
-    <string name="settings_color_blue">Azul</string>
-    <string name="settings_color_magenta">Magenta</string>
-    <string name="settings_color_green">Verde</string>
-    <string name="settings_color_yellow">Amarelo</string>
-    <string name="settings_color_cyan">Ciano</string>
-    <string name="settings_color_light_gray">Cinza claro</string>
-    <string name="settings_color_black">Preto</string>
-    <string name="settings_color_gray">Cinza</string>
+    <string name="settings_color_primary">Azul</string>
+    <string name="settings_color_emerald">Esmeralda</string>
+    <string name="settings_color_violet">Violeta</string>
+    <string name="settings_color_coral">Coral</string>
+    <string name="settings_color_teal">Ciano</string>
+    <string name="settings_color_amber">Âmbar</string>
+    <string name="settings_color_rose">Rosa</string>
+    <string name="settings_color_indigo">Índigo</string>
 
     <!-- LanguageSettingsScreen -->
     <string name="settings_back">Voltar</string>
     <string name="settings_save">Salvar</string>
     <string name="settings_save_failed">Falha ao salvar as configurações</string>
     <string name="settings_search_language">Pesquisar idioma</string>
-    <string name="settings_language_info">O idioma escolhido será aplicado a toda a interface do aplicativo NexCash para facilitar a gestão das suas finanças.</string>
+    <string name="settings_language_info">O idioma escolhido será aplicado a toda a interface do aplicativo Monic para facilitar a gestão das suas finanças.</string>
 
     <!-- CurrencySettingsScreen -->
     <string name="settings_search_currency">Pesquisar moeda</string>
-    <string name="settings_currency_info">A moeda escolhida é usada para exibir todos os valores no aplicativo NexCash.</string>
+    <string name="settings_currency_info">A moeda escolhida é usada para exibir todos os valores no aplicativo Monic.</string>
 
     <!-- Nama bahasa dalam bahasanya sendiri — daftar bahasa & baris ringkasan Bahasa -->
     <string name="settings_lang_id">indonésio</string>

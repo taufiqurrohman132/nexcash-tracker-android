@@ -58,5 +58,5 @@ We test individual Composables and navigation flows.
 
 ## 3. Running Tests
 *   **All Unit Tests**: `./gradlew test` (atau `./gradlew :app:testDebugUnitTest`)
-*   **Specific Package / Class**: `./gradlew testDebugUnitTest --tests "com.example.nexcashapplication.feature.category.*"`
+*   **Specific Package / Class**: `./gradlew testDebugUnitTest --tests "com.monic.app.feature.category.*"`
 *   **All UI Tests**: `./gradlew connectedAndroidTest`

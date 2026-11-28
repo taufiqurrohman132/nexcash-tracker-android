@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NexCashApplication"
+rootProject.name = "Monic"
 include(":app")
  

@@ -22,26 +22,25 @@
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_dark">深色</string>
     <string name="settings_theme_system">跟随系统</string>
-    <string name="settings_color_primary">NexCash蓝</string>
-    <string name="settings_color_blue">蓝色</string>
-    <string name="settings_color_magenta">洋红色</string>
-    <string name="settings_color_green">绿色</string>
-    <string name="settings_color_yellow">黄色</string>
-    <string name="settings_color_cyan">青色</string>
-    <string name="settings_color_light_gray">浅灰色</string>
-    <string name="settings_color_black">黑色</string>
-    <string name="settings_color_gray">灰色</string>
+    <string name="settings_color_primary">蓝色</string>
+    <string name="settings_color_emerald">翡翠</string>
+    <string name="settings_color_violet">紫罗兰</string>
+    <string name="settings_color_coral">珊瑚</string>
+    <string name="settings_color_teal">水鸭青</string>
+    <string name="settings_color_amber">琥珀</string>
+    <string name="settings_color_rose">玫瑰</string>
+    <string name="settings_color_indigo">靛蓝</string>
 
     <!-- LanguageSettingsScreen -->
     <string name="settings_back">返回</string>
     <string name="settings_save">保存</string>
     <string name="settings_save_failed">设置保存失败</string>
     <string name="settings_search_language">搜索语言</string>
-    <string name="settings_language_info">您选择的语言将应用于 NexCash 应用的整个界面，让您的财务管理更轻松。</string>
+    <string name="settings_language_info">您选择的语言将应用于 Monic 应用的整个界面，让您的财务管理更轻松。</string>
 
     <!-- CurrencySettingsScreen -->
     <string name="settings_search_currency">搜索货币</string>
-    <string name="settings_currency_info">您选择的货币用于显示 NexCash 应用中的所有金额。</string>
+    <string name="settings_currency_info">您选择的货币用于显示 Monic 应用中的所有金额。</string>
 
     <!-- Nama bahasa dalam bahasanya sendiri — daftar bahasa & baris ringkasan Bahasa -->
     <string name="settings_lang_id">印度尼西亚语</string>

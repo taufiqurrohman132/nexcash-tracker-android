@@ -22,15 +22,14 @@
     <string name="settings_theme_light">Terang</string>
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_theme_system">Ikuti Sistem</string>
-    <string name="settings_color_primary">Biru NexCash</string>
-    <string name="settings_color_blue">Biru</string>
-    <string name="settings_color_magenta">Magenta</string>
-    <string name="settings_color_green">Hijau</string>
-    <string name="settings_color_yellow">Kuning</string>
-    <string name="settings_color_cyan">Toska</string>
-    <string name="settings_color_light_gray">Abu Muda</string>
-    <string name="settings_color_black">Hitam</string>
-    <string name="settings_color_gray">Abu</string>
+    <string name="settings_color_primary">Biru</string>
+    <string name="settings_color_emerald">Zamrud</string>
+    <string name="settings_color_violet">Violet</string>
+    <string name="settings_color_coral">Koral</string>
+    <string name="settings_color_teal">Toska</string>
+    <string name="settings_color_amber">Amber</string>
+    <string name="settings_color_rose">Mawar</string>
+    <string name="settings_color_indigo">Indigo</string>
 
     <!-- LanguageSettingsScreen -->
     <string name="settings_back">Kembali</string>
@@ -38,12 +37,12 @@
     <string name="settings_save_failed">Gagal menyimpan pengaturan</string>
     <string name="settings_search_language">Cari Bahasa</string>
     <string name="settings_search_language_empty">Bahasa tidak ditemukan</string>
-    <string name="settings_language_info">Bahasa yang Anda pilih akan diterapkan ke seluruh antarmuka aplikasi NexCash untuk memudahkan pengelolaan finansial Anda.</string>
+    <string name="settings_language_info">Bahasa yang Anda pilih akan diterapkan ke seluruh antarmuka aplikasi Monic untuk memudahkan pengelolaan finansial Anda.</string>
 
     <!-- CurrencySettingsScreen -->
     <string name="settings_search_currency">Cari Mata Uang</string>
     <string name="settings_search_currency_empty">Mata uang tidak ditemukan</string>
-    <string name="settings_currency_info">Mata uang yang Anda pilih dipakai untuk menampilkan seluruh nominal di aplikasi NexCash.</string>
+    <string name="settings_currency_info">Mata uang yang Anda pilih dipakai untuk menampilkan seluruh nominal di aplikasi Monic.</string>
 
     <!-- Nama bahasa dalam bahasanya sendiri — daftar bahasa & baris ringkasan Bahasa -->
     <string name="settings_lang_id">Indonesia</string>
@@ -65,4 +64,16 @@
     <string name="settings_currency_myr">Ringgit Malaysia</string>
     <string name="settings_currency_gbp">Poundsterling Inggris</string>
     <string name="settings_currency_aud">Dolar Australia</string>
+
+    <!-- Pusat Bantuan -->
+    <string name="settings_section_support">Bantuan &amp; Dukungan</string>
+    <string name="settings_help_center">Pusat Bantuan</string>
+    <string name="settings_help_center_subtitle">FAQ, privasi &amp; hubungi kami</string>
+    <string name="settings_help_dialog_title">Pusat Bantuan &amp; FAQ</string>
+    <string name="settings_help_faq_offline_q">Apakah data keuangan saya aman?</string>
+    <string name="settings_help_faq_offline_a">Ya, seluruh data tersimpan secara lokal di perangkat Anda (offline-first) dan tidak dikirimkan ke server mana pun.</string>
+    <string name="settings_help_faq_budget_q">Bagaimana cara kerja batas anggaran?</string>
+    <string name="settings_help_faq_budget_a">Anggaran memantau pengeluaran per kategori. Anda akan menerima peringatan saat pengeluaran mendekati atau melampaui batas.</string>
+    <string name="settings_help_contact_support">Kirim Masukan / Hubungi Kami</string>
+    <string name="settings_close">Tutup</string>
 </resources>

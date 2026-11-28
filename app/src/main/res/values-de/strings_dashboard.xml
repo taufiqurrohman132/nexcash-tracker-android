@@ -6,6 +6,7 @@
     <string name="dash_expense_label">AUSGABEN</string>
 
     <!-- HeaderSection -->
+    <string name="dash_title">Dashboard</string>
     <string name="dash_greeting_format">Hallo, %1$s</string>
 
     <!-- QuickActionSection -->

@@ -1,21 +1,64 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ===================================================================
+# ProGuard / R8 Rules for Monic (NexCashApplication)
+# ===================================================================
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve source file & line numbers for crash reporting (Play Console Stacktraces)
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Preserve Annotations, Signatures & InnerClasses
+-keepattributes *Annotation*,InnerClasses,EnclosingMethod,Signature
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# -------------------------------------------------------------------
+# AndroidX & Jetpack Compose
+# -------------------------------------------------------------------
+-dontwarn androidx.compose.**
+
+# -------------------------------------------------------------------
+# Room Database
+# -------------------------------------------------------------------
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class * { *; }
+-keepclassmembers class * {
+    @androidx.room.TypeConverter *;
+}
+-keep class com.monic.app.core.datasource.local.model.** { *; }
+-dontwarn androidx.room.paging.**
+
+# -------------------------------------------------------------------
+# KotlinX Serialization (Navigation 3 & DTOs)
+# -------------------------------------------------------------------
+-keepattributes *Annotation*,Descriptor
+-keepclassmembers class * {
+    *** Companion;
+}
+-keepclasseswithmembers class * {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,allowobfuscation,allowoptimization class * {
+    @kotlinx.serialization.Serializable class *;
+}
+-keepclassmembers class com.monic.app.core.navigations.** { *; }
+-dontnote kotlinx.serialization.SerializationKt
+
+# -------------------------------------------------------------------
+# Gson
+# -------------------------------------------------------------------
+-keepattributes Signature
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+
+# -------------------------------------------------------------------
+# Hilt / Dagger
+# -------------------------------------------------------------------
+-dontwarn dagger.hilt.**
+
+# -------------------------------------------------------------------
+# Third-Party Libraries (Vico, Coil, Telephoto, WorkManager)
+# -------------------------------------------------------------------
+-dontwarn com.patrykandpatrick.vico.**
+-dontwarn me.saket.telephoto.**
+-dontwarn coil.**
+-dontwarn kotlinx.coroutines.**
+-keep class androidx.work.** { *; }

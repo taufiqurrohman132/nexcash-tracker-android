@@ -6,6 +6,7 @@
     <string name="dash_expense_label">支出</string>
 
     <!-- HeaderSection -->
+    <string name="dash_title">仪表板</string>
     <string name="dash_greeting_format">你好，%1$s</string>
 
     <!-- QuickActionSection -->

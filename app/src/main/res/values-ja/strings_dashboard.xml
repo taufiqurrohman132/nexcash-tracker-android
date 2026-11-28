@@ -6,6 +6,7 @@
     <string name="dash_expense_label">支出</string>
 
     <!-- HeaderSection -->
+    <string name="dash_title">ダッシュボード</string>
     <string name="dash_greeting_format">こんにちは、%1$s</string>
 
     <!-- QuickActionSection -->

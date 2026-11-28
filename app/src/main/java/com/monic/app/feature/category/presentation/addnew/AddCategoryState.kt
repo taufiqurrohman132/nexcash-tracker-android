@@ -1,0 +1,29 @@
+package com.monic.app.feature.category.presentation.addnew
+
+import androidx.compose.ui.graphics.Color
+import com.monic.app.core.domain.model.CategoryIcon
+import com.monic.app.core.domain.model.TypeCategory
+import com.monic.app.feature.category.presentation.addnew.model.BudgetPeriod
+
+data class AddCategoryState(
+    val id: String = "", // bukan form field, ini identitas — kosong = mode tambah baru
+    val name: String = "",
+    val typeCategory: TypeCategory = TypeCategory.EXPENSE,
+    val parentCategory: ParentCategoryUi? = null,
+    val selectedColor: Color = Color(0xFF003DFF),
+    val showColorPalletDialog: Boolean = false,
+    val recentColors: List<Color> = emptyList(),
+    val selectedIcon: CategoryIcon? = null,
+    val recentIcons: List<CategoryIcon> = emptyList(),
+    val note: String = "",
+) {
+    val isValid: Boolean
+        get() = name.isNotBlank()
+}
+
+data class ParentCategoryUi(
+    val id: String,
+    val name: String,
+    val icon: CategoryIcon,
+    val color: Color,
+)

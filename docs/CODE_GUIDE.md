@@ -3,7 +3,7 @@
 ## 1. Directory Structure Details
 
 ```text
-app/src/main/java/com/example/nexcashapplication/
+app/src/main/java/com/monic/app/
 ├── MainActivity.kt           # Entry point, memuat NexcashApp
 ├── NexcashApp.kt             # Scaffold level app: bottom nav visibility + wiring NavHost
 ├── di/                       # Hilt modules (Database, Repository, UseCase, DataStore)

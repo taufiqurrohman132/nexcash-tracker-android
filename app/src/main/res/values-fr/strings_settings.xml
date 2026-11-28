@@ -22,26 +22,25 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_system">Suivre le système</string>
-    <string name="settings_color_primary">Bleu NexCash</string>
-    <string name="settings_color_blue">Bleu</string>
-    <string name="settings_color_magenta">Magenta</string>
-    <string name="settings_color_green">Vert</string>
-    <string name="settings_color_yellow">Jaune</string>
-    <string name="settings_color_cyan">Cyan</string>
-    <string name="settings_color_light_gray">Gris clair</string>
-    <string name="settings_color_black">Noir</string>
-    <string name="settings_color_gray">Gris</string>
+    <string name="settings_color_primary">Bleu</string>
+    <string name="settings_color_emerald">Émeraude</string>
+    <string name="settings_color_violet">Violet</string>
+    <string name="settings_color_coral">Corail</string>
+    <string name="settings_color_teal">Sarcelle</string>
+    <string name="settings_color_amber">Ambre</string>
+    <string name="settings_color_rose">Rose</string>
+    <string name="settings_color_indigo">Indigo</string>
 
     <!-- LanguageSettingsScreen -->
     <string name="settings_back">Retour</string>
     <string name="settings_save">Enregistrer</string>
     <string name="settings_save_failed">Échec de l\'enregistrement des paramètres</string>
     <string name="settings_search_language">Rechercher une langue</string>
-    <string name="settings_language_info">La langue choisie sera appliquée à toute l\'interface de l\'application NexCash pour faciliter la gestion de vos finances.</string>
+    <string name="settings_language_info">La langue choisie sera appliquée à toute l\'interface de l\'application Monic pour faciliter la gestion de vos finances.</string>
 
     <!-- CurrencySettingsScreen -->
     <string name="settings_search_currency">Rechercher une devise</string>
-    <string name="settings_currency_info">La devise choisie est utilisée pour afficher tous les montants dans l\'application NexCash.</string>
+    <string name="settings_currency_info">La devise choisie est utilisée pour afficher tous les montants dans l\'application Monic.</string>
 
     <!-- Nama bahasa dalam bahasanya sendiri — daftar bahasa & baris ringkasan Bahasa -->
     <string name="settings_lang_id">indonésien</string>

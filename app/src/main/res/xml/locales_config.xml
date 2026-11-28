@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Bahasa yang didukung aplikasi — daftar ini yang muncul di System Settings → App languages
-  (API 33+) dan wajib ada supaya sistem memperlakukan NexCash sebagai aplikasi multibahasa.
+  (API 33+) dan wajib ada supaya sistem memperlakukan Monic sebagai aplikasi multibahasa.
   Harus sinkron dengan enum AppLanguage.
   res/values (default) berisi Bahasa Indonesia, jadi "id" tidak perlu folder values-in sendiri.
 -->

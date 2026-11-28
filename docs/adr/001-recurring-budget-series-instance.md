@@ -119,5 +119,5 @@ UPDATE budgets SET recurring_group_id = id WHERE recurring_group_id IS NULL
 ## Referensi
 
 - Spesifikasi aturan bisnis: [`docs/BUDGET_RECURRING.md`](../BUDGET_RECURRING.md)
-- Unit test: `app/src/test/java/com/example/nexcashapplication/feature/budgets/domain/usecase/`
+- Unit test: `app/src/test/java/com/monic/app/feature/budgets/domain/usecase/`
   dan `core/datasource/local/mapper/BudgetMapperTest.kt`

@@ -1,0 +1,18 @@
+package com.monic.app.feature.account.presentation.main
+
+import androidx.compose.runtime.Immutable
+import com.monic.app.core.i18n.UiText
+import com.monic.app.feature.account.presentation.main.model.AccountUiGroupModel
+
+@Immutable
+data class AccountAssetState(
+    // true sampai daftar akun pertama masuk; frame pertama tanpa cache
+    // menampilkan indikator, bukan halaman kosong
+    val isLoading: Boolean = true,
+    val totalBalance: Long = 0L,
+    val isBalanceVisible: Boolean = true,
+    val monthlyChangePercent: Double = 0.0,
+    val activeAssetCount: Int = 0,
+    val groupedAccounts: List<AccountUiGroupModel> = emptyList(),
+    val error: UiText? = null,
+)

@@ -22,26 +22,25 @@
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_theme_system">システムに合わせる</string>
-    <string name="settings_color_primary">NexCashブルー</string>
-    <string name="settings_color_blue">青</string>
-    <string name="settings_color_magenta">マゼンタ</string>
-    <string name="settings_color_green">緑</string>
-    <string name="settings_color_yellow">黄</string>
-    <string name="settings_color_cyan">シアン</string>
-    <string name="settings_color_light_gray">ライトグレー</string>
-    <string name="settings_color_black">黒</string>
-    <string name="settings_color_gray">グレー</string>
+    <string name="settings_color_primary">ブルー</string>
+    <string name="settings_color_emerald">エメラルド</string>
+    <string name="settings_color_violet">バイオレット</string>
+    <string name="settings_color_coral">コーラル</string>
+    <string name="settings_color_teal">ティール</string>
+    <string name="settings_color_amber">アンバー</string>
+    <string name="settings_color_rose">ローズ</string>
+    <string name="settings_color_indigo">インディゴ</string>
 
     <!-- LanguageSettingsScreen -->
     <string name="settings_back">戻る</string>
     <string name="settings_save">保存</string>
     <string name="settings_save_failed">設定の保存に失敗しました</string>
     <string name="settings_search_language">言語を検索</string>
-    <string name="settings_language_info">選択した言語は、NexCash アプリのすべてのインターフェースに適用され、家計管理をより簡単にします。</string>
+    <string name="settings_language_info">選択した言語は、Monic アプリのすべてのインターフェースに適用され、家計管理をより簡単にします。</string>
 
     <!-- CurrencySettingsScreen -->
     <string name="settings_search_currency">通貨を検索</string>
-    <string name="settings_currency_info">選択した通貨は、NexCash アプリ内のすべての金額表示に使用されます。</string>
+    <string name="settings_currency_info">選択した通貨は、Monic アプリ内のすべての金額表示に使用されます。</string>
 
     <!-- Nama bahasa dalam bahasanya sendiri — daftar bahasa & baris ringkasan Bahasa -->
     <string name="settings_lang_id">インドネシア語</string>

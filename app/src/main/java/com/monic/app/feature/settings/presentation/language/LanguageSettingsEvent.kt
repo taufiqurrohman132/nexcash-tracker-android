@@ -1,0 +1,11 @@
+package com.monic.app.feature.settings.presentation.language
+
+import com.monic.app.feature.settings.presentation.main.model.SettingsDestinations
+
+sealed interface LanguageSettingsEvent {
+    object OnSearchClear : LanguageSettingsEvent
+    object OnBackClick : LanguageSettingsEvent
+    object OnSaveClick : LanguageSettingsEvent
+    data class OnItemClick(val itemId: String) : LanguageSettingsEvent
+    data class OnSearchQueryChange(val query: String) : LanguageSettingsEvent
+}

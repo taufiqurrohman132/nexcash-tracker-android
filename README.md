@@ -70,7 +70,7 @@
 ## 📁 Struktur Proyek
 
 ```
-app/src/main/java/com/example/nexcashapplication/
+app/src/main/java/com/monic/app/
 ├── core/
 │   ├── component/        # Komponen UI reusable (AppButton, AppSnackbar, MonthPicker, dsb.)
 │   ├── domain/           # Model domain & base use case
