@@ -13,7 +13,11 @@ fastlane/test_output
 /.idea
 /.kotlin
 .DS_Store
+# Build outputs
 /build
+app/release/
+*.apk
+*.aab
 /captures
 .externalNativeBuild
 .cxx

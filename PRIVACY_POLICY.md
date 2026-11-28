@@ -80,5 +80,5 @@ Perubahan akan diberitahukan melalui pembaruan aplikasi di Google Play Store.
 Jika Anda memiliki pertanyaan atau masukan mengenai Kebijakan Privasi ini, Anda dapat menghubungi
 kami melalui:
 
-- **Email:** monicapp.support@gmail.com *(atau ganti dengan email pengembang Anda)*
+- **Email:** monicapp.support@gmail.com
 - **Nama Aplikasi:** Monic (Manajer Keuangan Pribadi)

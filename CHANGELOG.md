@@ -25,6 +25,19 @@ versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
   - Model domain `WeeklyTrend` diperkaya dengan `totalData`, `directParentSeries`, dan `subSeries` bertipe `CategoryWeeklySeries`.
   - `CategoryRepository.getWeeklyTrend` dan `CategoryRepositoryImpl` mendukung pengambilan multi-kategori untuk seluruh keluarga kategori.
 
+### Diperbaiki
+
+#### Deteksi Mata Uang Default Berdasarkan Wilayah Perangkat & Sinkronisasi Snapshot
+
+- **Akar Masalah**: Saat bahasa default aplikasi diatur ke Bahasa Inggris (`"en"`), pemanggilan `Locale.setDefault(Locale.forLanguageTag("en"))` menghapus kode negara (`country = ""`) pada JVM default. Akibatnya `AppCurrency.defaultCurrency()` gagal mendeteksi negara pengguna (Indonesia) dan jatuh ke fallback `USD` (`$`), sehingga nominal di Dashboard, Transaksi, Akun, dan Anggaran tampil dengan simbol dolar meskipun di Settings terpasang Rupiah.
+- **Peningkatan Deteksi Wilayah**:
+  - `AppCurrency.defaultCurrency()` memprioritaskan konfigurasi perangkat asli dari `Resources.getSystem().configuration.locales[0]` yang tidak terpengaruh oleh bahasa aplikasi.
+  - `AppLocale.apply(tag)` mempertahankan kode negara perangkat saat mengubah bahasa aplikasi jika tag tidak membawa subtag wilayah (misal: `Locale("en", "ID")`).
+- **Sinkronisasi Reaktif Compose Snapshot**:
+  - `AppCurrencyHolder.set()` kini dibungkus dengan `Snapshot.withMutableSnapshot` agar mutasi state mata uang memicu invalidasi snapshot global secara instan.
+  - Koleksi preferensi mata uang di `MyApps.kt` dialirkan pada `Dispatchers.Main.immediate` untuk menjamin recomposition seketika pada main thread.
+- **Unit Test Komprehensif**: Menambahkan `AppCurrencyTest` untuk menguji deteksi otomatis berbagai wilayah (IDR untuk Indonesia, USD untuk AS, SGD untuk Singapura, MYR untuk Malaysia, JPY untuk Jepang, GBP untuk Inggris Raya, EUR untuk zona Euro).
+
 ### Diubah
 
 #### Layout Menu Bahasa & Mata Uang (SettingsScreen)

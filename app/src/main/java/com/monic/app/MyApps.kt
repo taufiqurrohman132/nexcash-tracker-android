@@ -134,7 +134,7 @@ class MyApps : Application(), Configuration.Provider {
             AppCurrencyHolder.set(runBlocking { settingsRepository.settings.first() }.currency)
         }.onFailure { Log.e(TAG, "Gagal membaca mata uang tersimpan", it) }
 
-        applicationScope.launch {
+        applicationScope.launch(Dispatchers.Main.immediate) {
             settingsRepository.settings.collect { AppCurrencyHolder.set(it.currency) }
         }
     }

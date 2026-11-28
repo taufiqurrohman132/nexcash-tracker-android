@@ -3,6 +3,7 @@ package com.monic.app.core.currency
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.monic.app.core.domain.model.AppCurrency
 
 /**
@@ -30,6 +31,11 @@ object AppCurrencyHolder {
         get() = state
 
     fun set(code: String) {
-        state = AppCurrency.fromCode(code)
+        val newCurrency = AppCurrency.fromCode(code)
+        if (state != newCurrency) {
+            Snapshot.withMutableSnapshot {
+                state = newCurrency
+            }
+        }
     }
 }

@@ -2,6 +2,8 @@ package com.monic.app.core.i18n
 
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
+import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
 
@@ -26,8 +28,28 @@ object AppLocale {
     val locale: Locale
         get() = current
 
-    /** Terapkan bahasa dari BCP-47 tag, mis. `"id"`, `"en"`, `"pt"`. */
-    fun apply(tag: String) = apply(Locale.forLanguageTag(tag))
+    /**
+     * Terapkan bahasa dari BCP-47 tag, mis. `"id"`, `"en"`, `"pt"`.
+     * Mempertahankan kode negara perangkat jika tag bahasa tidak membawa subtag wilayah,
+     * agar pengaturan mata uang dan region perangkat tidak terhapus.
+     */
+    fun apply(tag: String) {
+        val systemCountry = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                Resources.getSystem().configuration.locales[0].country
+            } else {
+                @Suppress("DEPRECATION")
+                Resources.getSystem().configuration.locale.country
+            }
+        }.getOrNull() ?: Locale.getDefault().country
+
+        val targetLocale = if (tag.contains("-") || tag.contains("_") || systemCountry.isNullOrBlank()) {
+            Locale.forLanguageTag(tag)
+        } else {
+            Locale(tag, systemCountry)
+        }
+        apply(targetLocale)
+    }
 
     /**
      * Terapkan [locale]: set default JVM (`Locale.setDefault`) supaya `java.time` /
