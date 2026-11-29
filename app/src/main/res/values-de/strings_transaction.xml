@@ -11,8 +11,8 @@
     <string name="tx_add_title">Transaktion hinzufügen</string>
     <string name="tx_save_transaction">Transaktion speichern</string>
     <string name="tx_saving">Wird gespeichert...</string>
-    <string name="tx_amount_out">BETRAG (AUSGABE)</string>
-    <string name="tx_amount_in">BETRAG (EINNAHME)</string>
+    <string name="tx_amount_out">Betrag (Ausgabe)</string>
+    <string name="tx_amount_in">Betrag (Einnahme)</string>
     <string name="tx_date">Datum</string>
     <string name="tx_time">Uhrzeit</string>
     <string name="tx_name">Name</string>
@@ -27,7 +27,7 @@
     <string name="tx_note">Notiz</string>
     <string name="tx_note_placeholder">Notiz hinzufügen...</string>
     <string name="tx_attachment">Anhang</string>
-    <string name="tx_attachment_hint">JPG, PNG ODER PDF (MAX. 5MB)</string>
+    <string name="tx_attachment_hint">JPG, PNG oder PDF (max. 5MB)</string>
     <string name="tx_take_photo">Foto aufnehmen oder Datei auswählen</string>
     <string name="tx_recurring">Wiederkehrende Transaktion</string>
     <string name="tx_save_failed">Transaktion konnte nicht gespeichert werden. Erneut versuchen.</string>
@@ -59,11 +59,11 @@
     <string name="tx_unknown_category">Unbekannte Kategorie</string>
     <string name="tx_unknown_account">Unbekanntes Konto</string>
     <string name="tx_view_fullscreen">Vollbild anzeigen</string>
-    <string name="tx_action_edit">BEARBEITEN</string>
-    <string name="tx_action_duplicate">KOPIEREN</string>
-    <string name="tx_action_share">TEILEN</string>
-    <string name="tx_action_delete">LÖSCHEN</string>
-    <string name="tx_transaction_id">TRANSAKTIONS-ID: %1$s</string>
+    <string name="tx_action_edit">Bearbeiten</string>
+    <string name="tx_action_duplicate">Kopieren</string>
+    <string name="tx_action_share">Teilen</string>
+    <string name="tx_action_delete">Löschen</string>
+    <string name="tx_transaction_id">Transaktions-ID: %1$s</string>
     <string name="tx_date_time">Datum &amp; Uhrzeit</string>
     <string name="tx_date_time_value">%1$s, %2$s %3$s</string>
     <string name="tx_share_chooser">Transaktion teilen</string>

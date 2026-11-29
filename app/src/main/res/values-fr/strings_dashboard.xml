@@ -2,8 +2,8 @@
 <resources>
     <!-- BalanceCard -->
     <string name="dash_total_balance_label">Solde total</string>
-    <string name="dash_income_label">REVENUS</string>
-    <string name="dash_expense_label">DÉPENSES</string>
+    <string name="dash_income_label">Revenus</string>
+    <string name="dash_expense_label">Dépenses</string>
 
     <!-- HeaderSection -->
     <string name="dash_title">Tableau de bord</string>

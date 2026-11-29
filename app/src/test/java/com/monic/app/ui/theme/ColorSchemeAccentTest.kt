@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Test
 class ColorSchemeAccentTest {
 
     @Test
-    fun `PrimaryCyan menggunakan palet bawaan tanpa modifikasi`() {
-        val lightResult = LightColors.withAccentColor(PrimaryCyan, isDark = false)
-        val darkResult = DarkColors.withAccentColor(PrimaryCyan, isDark = true)
+    fun `PrimaryBlue menggunakan palet bawaan tanpa modifikasi`() {
+        val lightResult = LightColors.withAccentColor(PrimaryBlue, isDark = false)
+        val darkResult = DarkColors.withAccentColor(PrimaryBlue, isDark = true)
 
         assertEquals(LightColors.primary, lightResult.primary)
         assertEquals(LightColors.primaryContainer, lightResult.primaryContainer)

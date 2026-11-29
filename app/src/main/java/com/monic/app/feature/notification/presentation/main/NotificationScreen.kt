@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,10 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -212,13 +208,13 @@ private fun NotificationList(
 @Composable
 private fun NotificationItem(item: NotificationUiModel, onClick: () -> Unit) {
     Surface(
+        color = MaterialTheme.colorScheme.surface,
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         tonalElevation = 1.dp,
         modifier = Modifier
                 .fillMaxWidth()
-                .smoothShadow()
-                .background(MaterialTheme.colorScheme.surface),
+                .smoothShadow(),
     ) {
         Row(
             Modifier.padding(16.dp),
@@ -272,8 +268,8 @@ private fun NotificationCategoryIcon(
     val icon = CategoryIcons.fromId(iconId).icon
     Box(
         modifier
-            .size(40.dp)
-            .background(container, RoundedCornerShape(12.dp)),
+                .size(40.dp)
+                .background(container, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))

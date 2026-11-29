@@ -28,7 +28,7 @@
 
     <!-- NotificationEditScreen (pengaturan notifikasi) -->
     <string name="notif_settings_title">Paramètres des notifications</string>
-    <string name="notif_active_budgets_label">BUDGETS ACTIFS</string>
+    <string name="notif_active_budgets_label">Budgets Actifs</string>
     <string name="notif_footnote">Les rappels s\'affichent sous forme de notifications sur cet appareil, une fois par plafond et par période de budget.</string>
     <string name="notif_enable_reminders">Activer les rappels</string>
     <string name="notif_enable_reminders_desc">Alerter lorsque les dépenses approchent du plafond</string>

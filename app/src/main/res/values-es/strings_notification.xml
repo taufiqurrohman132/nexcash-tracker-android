@@ -28,7 +28,7 @@
 
     <!-- NotificationEditScreen (pengaturan notifikasi) -->
     <string name="notif_settings_title">Ajustes de notificaciones</string>
-    <string name="notif_active_budgets_label">PRESUPUESTOS ACTIVOS</string>
+    <string name="notif_active_budgets_label">Presupuestos Activos</string>
     <string name="notif_footnote">Los recordatorios aparecen como notificaciones en este dispositivo, una vez por límite en cada periodo del presupuesto.</string>
     <string name="notif_enable_reminders">Activar recordatorios</string>
     <string name="notif_enable_reminders_desc">Avísame cuando los gastos se acerquen al límite</string>

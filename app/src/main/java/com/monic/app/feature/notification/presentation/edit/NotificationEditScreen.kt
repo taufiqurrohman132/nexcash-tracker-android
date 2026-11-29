@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.ShoppingBag
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -79,15 +78,13 @@ fun NotificationEditScreen(
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var showPermissionSettingsDialog by remember { mutableStateOf(false) }
+    var isRequestingPermission by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
+        isRequestingPermission = false
         viewModel.onEvent(NotificationSettingsEvent.PermissionRequestResult(granted))
-        if (!granted) {
-            showPermissionSettingsDialog = true
-        }
     }
 
     // Cek ulang tiap kembali dari layar pengaturan sistem
@@ -102,54 +99,12 @@ fun NotificationEditScreen(
             when (effect) {
                 NotificationSettingsEffect.NavigateBack -> navController.popBackStack()
                 NotificationSettingsEffect.RequestNotificationPermission ->
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !isRequestingPermission) {
+                        isRequestingPermission = true
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
             }
         }
-    }
-
-    if (showPermissionSettingsDialog) {
-        AlertDialog(
-            onDismissRequest = { showPermissionSettingsDialog = false },
-            icon = {
-                Icon(
-                    imageVector = Icons.Outlined.Notifications,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(R.string.notif_permission_dialog_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(R.string.notif_permission_dialog_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showPermissionSettingsDialog = false
-                        context.openNotificationSettings()
-                    },
-                ) {
-                    Text(stringResource(R.string.notif_permission_dialog_action_settings))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showPermissionSettingsDialog = false },
-                ) {
-                    Text(stringResource(R.string.notif_permission_dialog_action_cancel))
-                }
-            },
-        )
     }
 
     NotificationSettingsContent(
@@ -219,8 +174,8 @@ fun NotificationSettingsContent(
         ) {
             item(key = "master") {
                 MasterToggleCard(
-                    checked = state.remindersActive,
-                    showPermissionHint = !state.permissionGranted,
+                    checked = state.masterEnabled,
+                    showPermissionHint = state.masterEnabled && !state.permissionGranted,
                     onToggle = { onEvent(NotificationSettingsEvent.MasterToggled(it)) },
                     onOpenSettings = onOpenSettings,
                 )
@@ -317,6 +272,7 @@ private fun MasterToggleCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+
                     .padding(horizontal = 4.dp,),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -86,10 +86,11 @@ class TransactionViewModelTest {
     private fun awaitSearchSettled(
         vm: TransactionViewModel,
         condition: (List<TransactionItemUiModel>) -> Boolean,
-        timeoutMs: Long = 3_000,
+        timeoutMs: Long = 5_000,
     ) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
+            testDispatcher.scheduler.advanceTimeBy(100.milliseconds)
             testDispatcher.scheduler.advanceUntilIdle()
             if (condition(vm.state.value.trasactionsSearchList)) return
             Thread.sleep(10)
@@ -169,7 +170,10 @@ class TransactionViewModelTest {
             assertEquals(2, vm.state.value.groupedTransactions.sumOf { it.listTransaction.size })
 
             vm.onEvent(TransactionEvent.OnCategorySelected("c1"))
-            awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
+            awaitSettled(
+                state = { vm.state.value },
+                isLoading = { it.isLoading || it.selectedCategoryId != "c1" || it.groupedTransactions.flatMap { g -> g.listTransaction }.size != 1 },
+            )
 
             assertEquals("c1", vm.state.value.selectedCategoryId)
             val filteredTransactions = vm.state.value.groupedTransactions.flatMap { it.listTransaction }

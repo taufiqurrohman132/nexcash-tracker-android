@@ -8,9 +8,9 @@
     <string name="stat_savings_rate_title">Taux d\'épargne</string>
 
     <!-- Badge status anggaran (BudgetStatus) -->
-    <string name="stat_status_safe">SÛR</string>
-    <string name="stat_status_warning">ATTENTION</string>
-    <string name="stat_status_over">DÉPASSÉ</string>
+    <string name="stat_status_safe">Sûr</string>
+    <string name="stat_status_warning">Attention</string>
+    <string name="stat_status_over">Dépassé</string>
 
     <!-- Kartu Alokasi Dana -->
     <string name="stat_allocation_title">Allocation des fonds</string>

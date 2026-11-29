@@ -146,6 +146,7 @@ class GetBudgetAlertsUseCaseTest {
         val alert = alerts.first()
         assertEquals("b1-80", alert.id)
         assertEquals("b1", alert.budgetId)
+        assertEquals(foodCategory.id, alert.categoryId)
         assertEquals("Makanan", alert.categoryName)
         assertEquals("food", alert.categoryIconId)
         assertEquals(85, alert.percentUsed)

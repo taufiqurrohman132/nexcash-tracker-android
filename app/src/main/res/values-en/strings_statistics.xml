@@ -8,9 +8,9 @@
     <string name="stat_savings_rate_title">Savings Rate</string>
 
     <!-- Badge status anggaran (BudgetStatus) -->
-    <string name="stat_status_safe">SAFE</string>
-    <string name="stat_status_warning">WARNING</string>
-    <string name="stat_status_over">OVER</string>
+    <string name="stat_status_safe">Safe</string>
+    <string name="stat_status_warning">Warning</string>
+    <string name="stat_status_over">Over</string>
 
     <!-- Kartu Alokasi Dana -->
     <string name="stat_allocation_title">Fund Allocation</string>

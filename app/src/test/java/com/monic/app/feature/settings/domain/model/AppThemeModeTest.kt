@@ -19,13 +19,13 @@ class AppThemeModeTest {
     }
 
     @Test
-    fun `nilai tak dikenal jatuh ke SYSTEM bukan crash`() {
+    fun `nilai tak dikenal jatuh ke LIGHT bukan crash`() {
         // "tes" bukan kebetulan: nilai ini pernah dibandingkan secara harfiah di
         // SettingsRepositoryImpl (themeLight = it.themeMode == "tes") dan menghasilkan
         // false terus-menerus.
-        assertEquals(AppThemeMode.SYSTEM, AppThemeMode.from(""))
-        assertEquals(AppThemeMode.SYSTEM, AppThemeMode.from("tes"))
-        assertEquals(AppThemeMode.SYSTEM, AppThemeMode.from("LIGHT")) // huruf besar bukan formatnya
+        assertEquals(AppThemeMode.LIGHT, AppThemeMode.from(""))
+        assertEquals(AppThemeMode.LIGHT, AppThemeMode.from("tes"))
+        assertEquals(AppThemeMode.LIGHT, AppThemeMode.from("LIGHT")) // huruf besar bukan formatnya
     }
 
     @Test

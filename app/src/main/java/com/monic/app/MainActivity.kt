@@ -87,8 +87,35 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Terjemahkan extra yang ditanam `NotificationHelper.post` menjadi route aplikasi. */
-private fun Intent?.toDestinationRoute(): Route? =
-    when (this?.getStringExtra(NotificationHelper.EXTRA_DESTINATION)) {
+internal fun Intent?.toDestinationRoute(): Route? =
+    resolveDestinationRoute(
+        destination = this?.getStringExtra(NotificationHelper.EXTRA_DESTINATION),
+        categoryId = this?.getStringExtra(NotificationHelper.EXTRA_CATEGORY_ID),
+        budgetId = this?.getStringExtra(NotificationHelper.EXTRA_BUDGET_ID),
+    )
+
+internal fun resolveDestinationRoute(
+    destination: String?,
+    categoryId: String? = null,
+    budgetId: String? = null,
+): Route? =
+    when (destination) {
+        NotificationHelper.DEST_ADD_TRANSACTION -> Route.TransactionRoute.AddEdit()
+        NotificationHelper.DEST_CATEGORY_DETAIL -> {
+            if (!categoryId.isNullOrBlank()) {
+                Route.CategoryRoute.Detail(categoryId = categoryId)
+            } else {
+                Route.NotificationRoute.Main
+            }
+        }
+        NotificationHelper.DEST_BUDGET_DETAIL -> {
+            if (!budgetId.isNullOrBlank()) {
+                Route.BudgetRoute.AddEdit(budgetId = budgetId)
+            } else {
+                Route.NotificationRoute.Main
+            }
+        }
+        NotificationHelper.DEST_TRANSACTIONS -> Route.TransactionRoute.Main
         NotificationHelper.DEST_NOTIFICATIONS -> Route.NotificationRoute.Main
         else -> null
     }

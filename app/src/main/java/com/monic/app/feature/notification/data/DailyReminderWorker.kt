@@ -9,8 +9,10 @@ import com.monic.app.core.i18n.withAppLocale
 import com.monic.app.core.notification.NotificationHelper
 import com.monic.app.feature.notification.domain.repository.NotificationHistoryRepository
 import com.monic.app.feature.notification.domain.usecase.HasTransactionTodayUseCase
+import com.monic.app.feature.settings.domain.repository.SettingsRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 /**
@@ -19,8 +21,6 @@ import java.time.LocalDate
  * Dijadwalkan WorkManager (lihat `MyApps.scheduleDailyReminder`) dengan initial delay menuju
  * pukul 21.00 — **bukan alarm eksak**: periode berikutnya dihitung WorkManager dari titik jalan
  * pertama, jadi jamnya bisa bergeser. Sifatnya "sekitar malam", bukan tepat 21.00.
- *
- * Tidak punya toggle sendiri; hanya izin sistem yang menentukan (lihat [NotificationHelper.canPost]).
  */
 @HiltWorker
 class DailyReminderWorker @AssistedInject constructor(
@@ -29,10 +29,16 @@ class DailyReminderWorker @AssistedInject constructor(
     private val hasTransactionToday: HasTransactionTodayUseCase,
     private val notificationHistoryRepository: NotificationHistoryRepository,
     private val notificationHelper: NotificationHelper,
+    private val settingsRepository: SettingsRepository,
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result = runCatching {
+        // Cek master toggle pengguna — kalau dinonaktifkan, lewati.
+        val settings = settingsRepository.settings.first()
+        if (!settings.notificationMasterEnabled) return@runCatching
+
         // Sudah catat hari ini → tidak usah diingatkan.
+        if (hasTransactionToday()) return@runCatching
 
         val today = LocalDate.now()
         val id = "reminder@${today.toEpochDay()}"
@@ -52,14 +58,14 @@ class DailyReminderWorker @AssistedInject constructor(
             channelId = NotificationHelper.CHANNEL_REMINDER,
             title = title,
             body = body,
-            destination = NotificationHelper.DEST_NOTIFICATIONS,
+            destination = NotificationHelper.DEST_ADD_TRANSACTION,
         )
         notificationHistoryRepository.record(
             id = id,
             type = "reminder",
             title = title,
             body = body,
-            deepLink = NotificationHelper.DEST_NOTIFICATIONS,
+            deepLink = NotificationHelper.DEST_ADD_TRANSACTION,
         )
     }.fold(
         onSuccess = { Result.success() },

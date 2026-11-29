@@ -43,7 +43,7 @@ import com.monic.app.ui.theme.AccentSunsetCoral
 import com.monic.app.ui.theme.AccentTeal
 import com.monic.app.ui.theme.AccentViolet
 import com.monic.app.ui.theme.NexCashApplicationTheme
-import com.monic.app.ui.theme.PrimaryCyan
+import com.monic.app.ui.theme.PrimaryBlue
 
 /**
  * Bottom sheet pilih tema & warna aksen.
@@ -70,10 +70,10 @@ private class ColorOption(val color: Color, @StringRes val labelRes: Int)
 /**
  * Pilihan warna aksen terkurasi untuk Light & Dark Mode yang sesuai untuk
  * target pengguna anak muda, profesional, dan keluarga.
- * [PrimaryCyan] didahulukan karena merupakan warna bawaan aplikasi.
+ * [PrimaryBlue] didahulukan karena merupakan warna bawaan aplikasi.
  */
 private val ColorOptions = listOf(
-    ColorOption(PrimaryCyan, R.string.settings_color_primary),
+    ColorOption(PrimaryBlue, R.string.settings_color_primary),
     ColorOption(AccentEmerald, R.string.settings_color_emerald),
     ColorOption(AccentViolet, R.string.settings_color_violet),
     ColorOption(AccentSunsetCoral, R.string.settings_color_coral),
@@ -145,7 +145,7 @@ fun ThemeCardOption(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    // Ikuti warna aksen yang sedang dipilih, bukan PrimaryCyan tetap — kalau tidak,
+    // Ikuti warna aksen yang sedang dipilih, bukan PrimaryBlue tetap — kalau tidak,
     // kartu yang terpilih selalu menyala biru walau warna app sudah diganti.
     val accent = MaterialTheme.colorScheme.primary
 
@@ -221,7 +221,7 @@ private fun ThemeColorSheetPreview() {
             onThemeClick = {},
             onColorClick = {},
             themeMode = AppThemeMode.SYSTEM,
-            initialColorSelected = PrimaryCyan,
+            initialColorSelected = PrimaryBlue,
         )
     }
 }

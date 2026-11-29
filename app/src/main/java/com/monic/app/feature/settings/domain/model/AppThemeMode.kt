@@ -22,9 +22,9 @@ enum class AppThemeMode(val raw: String) {
 
         /**
          * Nilai tak dikenal — file DataStore versi lama atau enum yang bertambah —
-         * jatuh ke [SYSTEM], bukan melempar. Tema yang salah lebih baik daripada crash.
+         * jatuh ke [LIGHT], bukan melempar. Tema yang salah lebih baik daripada crash.
          */
         fun from(raw: String): AppThemeMode =
-            entries.firstOrNull { it.raw == raw } ?: SYSTEM
+            entries.firstOrNull { it.raw == raw } ?: LIGHT
     }
 }

@@ -13,8 +13,8 @@
     <string name="budget_new_limit_title">Nuevo límite de presupuesto</string>
     <string name="budget_previous_limit">El límite anterior era %1$s</string>
     <string name="budget_effective_period_title">Periodo efectivo</string>
-    <string name="budget_start_label">INICIO</string>
-    <string name="budget_end_label">FIN</string>
+    <string name="budget_start_label">Inicio</string>
+    <string name="budget_end_label">Fin</string>
     <string name="budget_duration_days">Duración: %1$d días</string>
     <string name="budget_recurring_settings_title">Ajustes recurrentes</string>
 
@@ -27,7 +27,7 @@
     <string name="budget_this_category">esta categoría</string>
 
     <!-- Ringkasan perubahan (ChangeSummaryCard) -->
-    <string name="budget_change_summary_title">RESUMEN DE CAMBIOS</string>
+    <string name="budget_change_summary_title">Resumen de Cambios</string>
     <string name="budget_old_value_label">Anterior</string>
     <string name="budget_new_value_label">Nuevo</string>
 
@@ -45,7 +45,7 @@
     <!-- Layar edit alokasi banyak kategori (EditPresentageBudgetScreen) -->
     <string name="budget_edit_allocations_title">Editar presupuesto</string>
     <string name="budget_expense_categories_title">Categorías de gastos</string>
-    <string name="budget_active_categories_count">%1$d CATEGORÍAS ACTIVAS</string>
+    <string name="budget_active_categories_count">%1$d Categorías Activas</string>
     <string name="budget_allocation_ready">Total asignado %1$d%% — listo para guardar</string>
     <string name="budget_allocation_invalid_hint">Total asignado %1$d%% (máx. 100%%) • cada categoría debe ser mayor que 0</string>
     <string name="budget_delete_allocation_cd">Eliminar asignación %1$s</string>

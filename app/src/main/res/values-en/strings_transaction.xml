@@ -11,8 +11,8 @@
     <string name="tx_add_title">Add Transaction</string>
     <string name="tx_save_transaction">Save Transaction</string>
     <string name="tx_saving">Saving...</string>
-    <string name="tx_amount_out">AMOUNT (OUT)</string>
-    <string name="tx_amount_in">AMOUNT (IN)</string>
+    <string name="tx_amount_out">Amount (Out)</string>
+    <string name="tx_amount_in">Amount (In)</string>
     <string name="tx_date">Date</string>
     <string name="tx_time">Time</string>
     <string name="tx_name">Name</string>
@@ -27,7 +27,7 @@
     <string name="tx_note">Note</string>
     <string name="tx_note_placeholder">Add a note here...</string>
     <string name="tx_attachment">Attachment</string>
-    <string name="tx_attachment_hint">JPG, PNG OR PDF (MAX. 5MB)</string>
+    <string name="tx_attachment_hint">JPG, PNG or PDF (max. 5MB)</string>
     <string name="tx_take_photo">Take a photo or choose a file</string>
     <string name="tx_change_attachment">Tap to change photo</string>
     <string name="tx_recurring">Recurring Transaction</string>
@@ -67,11 +67,11 @@
     <string name="tx_unknown_category">Unknown Category</string>
     <string name="tx_unknown_account">Unknown Account</string>
     <string name="tx_view_fullscreen">View Fullscreen</string>
-    <string name="tx_action_edit">EDIT</string>
-    <string name="tx_action_duplicate">DUPLICATE</string>
-    <string name="tx_action_share">SHARE</string>
-    <string name="tx_action_delete">DELETE</string>
-    <string name="tx_transaction_id">TRANSACTION ID: %1$s</string>
+    <string name="tx_action_edit">Edit</string>
+    <string name="tx_action_duplicate">Duplicate</string>
+    <string name="tx_action_share">Share</string>
+    <string name="tx_action_delete">Delete</string>
+    <string name="tx_transaction_id">Transaction ID: %1$s</string>
     <string name="tx_date_time">Date &amp; Time</string>
     <string name="tx_date_time_value">%1$s, %2$s %3$s</string>
     <string name="tx_share_chooser">Share transaction</string>

@@ -259,7 +259,7 @@ fun AddEditTransactionContent(
             Surface(shadowElevation = 8.dp) {
                 Box(modifier = Modifier.padding(16.dp)) {
                     // AppButton sudah fillMaxWidth + 52.dp + radius 16.dp,
-                    // warna default PrimaryCyan sama dengan `accent` di layar ini
+                    // warna default PrimaryBlue sama dengan `accent` di layar ini
                     AppButton(
                         isEnabled = state.isValid && !state.isSaving,
                         // AppButton belum punya state simpan, jadi teksnya yang menandai proses

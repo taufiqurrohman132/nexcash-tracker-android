@@ -13,8 +13,8 @@
     <string name="budget_new_limit_title">Nouveau plafond de budget</string>
     <string name="budget_previous_limit">Le plafond précédent était de %1$s</string>
     <string name="budget_effective_period_title">Période effective</string>
-    <string name="budget_start_label">DÉBUT</string>
-    <string name="budget_end_label">FIN</string>
+    <string name="budget_start_label">Début</string>
+    <string name="budget_end_label">Fin</string>
     <string name="budget_duration_days">Durée : %1$d jours</string>
     <string name="budget_recurring_settings_title">Réglages récurrents</string>
 
@@ -27,7 +27,7 @@
     <string name="budget_this_category">cette catégorie</string>
 
     <!-- Ringkasan perubahan (ChangeSummaryCard) -->
-    <string name="budget_change_summary_title">RÉSUMÉ DES MODIFICATIONS</string>
+    <string name="budget_change_summary_title">Résumé des Modifications</string>
     <string name="budget_old_value_label">Ancien</string>
     <string name="budget_new_value_label">Nouveau</string>
 
@@ -45,7 +45,7 @@
     <!-- Layar edit alokasi banyak kategori (EditPresentageBudgetScreen) -->
     <string name="budget_edit_allocations_title">Modifier les budgets</string>
     <string name="budget_expense_categories_title">Catégories de dépenses</string>
-    <string name="budget_active_categories_count">%1$d CATÉGORIES ACTIVES</string>
+    <string name="budget_active_categories_count">%1$d Catégories Actives</string>
     <string name="budget_allocation_ready">Allocation totale : %1$d%% — prêt à enregistrer</string>
     <string name="budget_allocation_invalid_hint">Allocation totale : %1$d%% (max 100%%) • chaque catégorie doit être supérieure à 0</string>
     <string name="budget_delete_allocation_cd">Supprimer l\'allocation %1$s</string>

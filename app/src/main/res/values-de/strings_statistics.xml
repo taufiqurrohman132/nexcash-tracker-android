@@ -8,9 +8,9 @@
     <string name="stat_savings_rate_title">Sparquote</string>
 
     <!-- Badge status anggaran (BudgetStatus) -->
-    <string name="stat_status_safe">SICHER</string>
-    <string name="stat_status_warning">WARNUNG</string>
-    <string name="stat_status_over">ÜBERSCHRITTEN</string>
+    <string name="stat_status_safe">Sicher</string>
+    <string name="stat_status_warning">Warnung</string>
+    <string name="stat_status_over">Überschritten</string>
 
     <!-- Kartu Alokasi Dana -->
     <string name="stat_allocation_title">Mittelallokation</string>

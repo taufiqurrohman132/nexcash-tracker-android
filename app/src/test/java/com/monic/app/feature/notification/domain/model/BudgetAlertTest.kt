@@ -11,6 +11,7 @@ class BudgetAlertTest {
         val alert = BudgetAlert(
             id = "budget-1-80",
             budgetId = "budget-1",
+            categoryId = "cat-123",
             categoryName = "Belanja",
             percentUsed = 85,
             threshold = 80,
@@ -20,6 +21,7 @@ class BudgetAlertTest {
 
         assertEquals("budget-1-80", alert.id)
         assertEquals("budget-1", alert.budgetId)
+        assertEquals("cat-123", alert.categoryId)
         assertEquals("Belanja", alert.categoryName)
         assertEquals(85, alert.percentUsed)
         assertEquals(80, alert.threshold)

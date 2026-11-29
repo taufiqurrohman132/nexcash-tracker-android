@@ -6,6 +6,30 @@ versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+### Diubah
+
+#### Default Mode Tema Terang (LIGHT) & Penyelarasan Preferensi Bawaan
+
+- **Mode Tema Bawaan Terang (`LIGHT`)**:
+  - Mengubah fallback `themeMode` saat aplikasi pertama kali diinstal dari `"system"` (ikut OS) menjadi `"light"` (`AppThemeMode.LIGHT`).
+  - Menyelaraskan seluruh lapisan arsitektur: DataStore preference mapping ([SettingsPreferencesDataSource.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/core/datasource/local/datastore/SettingsPreferencesDataSource.kt)), domain model ([AppSettings.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/feature/settings/domain/model/AppSettings.kt)), UI state ([SettingsState.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/feature/settings/presentation/main/SettingsState.kt)), serta fallback parser [AppThemeMode.from](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/feature/settings/domain/model/AppThemeMode.kt).
+- **Default Switch Notifikasi Master Mati (`false`)**:
+  - Mengubah nilai bawaan master switch notifikasi dari `true` (opt-in otomatis) menjadi `false` (mati secara bawaan) pada [SettingsPreferencesDataSource.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/core/datasource/local/datastore/SettingsPreferencesDataSource.kt), [AppSettings.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/feature/settings/domain/model/AppSettings.kt), dan [NotificationSettingsState.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/feature/notification/presentation/edit/NotificationSettingsState.kt).
+- **Penyelarasan Warna Aksen & Chip Pemasukan**:
+  - Fallback warna aksen DataStore kini secara eksplisit mengarah ke `md_theme_light_primary.toHex()` (`#003DFF` / `PrimaryBlue`).
+  - Chip ringkasan pemasukan pada [BalanceCard.kt](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/java/com/monic/app/feature/dashboard/presentation/ui/components/BalanceCard.kt) kini menggunakan warna semantik `MaterialTheme.colorScheme.income` (hijau semantik finansial), menggantikan hardcoded `tertiary` (cyan/teal) agar konsisten dengan tema warna aplikasi.
+
+### Diperbaiki
+
+#### Pencegahan Restore Otomatis DataStore oleh Google Cloud Backup (Auto-Backup)
+
+- **Akar Masalah**: Pada perangkat Android fisik (Android 12+ / API 31+), jika akun Google aktif di perangkat, OS secara otomatis mencadangkan file DataStore ke Google Cloud. Saat aplikasi di-uninstall lalu di-run ulang selama proses development, Google Play Services secara otomatis memulihkan (*restore*) file DataStore lama, sehingga preferensi pengujian sebelumnya (misal warna tema Teal atau status saklar lama) kembali aktif dan menimpa nilai default kode.
+- **Penyelesaian**:
+  - Menambahkan `android:allowBackup="false"` pada `<application>` di [AndroidManifest.xml](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/AndroidManifest.xml).
+  - Menambahkan konfigurasi pengecualian `<exclude domain="sharedpref" path="." />` pada [data_extraction_rules.xml](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/res/xml/data_extraction_rules.xml) dan [backup_rules.xml](file:///C:/AndroidProject/Compose/NexCashApplication/app/src/main/res/xml/backup_rules.xml) guna menjamin DataStore selalu bersih saat aplikasi diinstal ulang.
+- **Pembaruan Unit Test**:
+  - Menyesuaikan `AppSettingsTest`, `AppThemeModeTest`, `SettingsStateTest`, `SettingsViewModelTest`, `FakeSettingsRepository`, dan `NotificationSettingsViewModelTest` dengan kontrak default yang baru.
+
 ### Ditambahkan
 
 #### Visualisasi Tren Multi-Line & Filter Chip pada Detail Kategori (DetailCategoryScreen)

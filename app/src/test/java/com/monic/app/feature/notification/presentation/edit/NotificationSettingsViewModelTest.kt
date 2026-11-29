@@ -66,7 +66,7 @@ class NotificationSettingsViewModelTest {
         categoryRepository = FakeCategoryRepository()
         budgetRepository = FakeBudgetRepository()
         notificationPreferenceRepository = FakeNotificationPreferenceRepository()
-        settingsRepository = FakeSettingsRepository()
+        settingsRepository = FakeSettingsRepository(initialNotificationMasterEnabled = true)
     }
 
     @AfterEach
@@ -193,13 +193,36 @@ class NotificationSettingsViewModelTest {
             val vm = createViewModel()
             advanceUntilIdle()
 
-            assertTrue(vm.state.value.permissionGranted)
+            assertFalse(vm.state.value.permissionGranted)
+            assertFalse(vm.state.value.remindersActive)
 
+            // Izin diberikan
+            vm.onEvent(NotificationSettingsEvent.PermissionChecked(true))
+            assertTrue(vm.state.value.permissionGranted)
+            assertTrue(vm.state.value.remindersActive)
+
+            // Izin dicabut saat master switch aktif
             vm.onEvent(NotificationSettingsEvent.PermissionChecked(false))
             assertFalse(vm.state.value.permissionGranted)
+            assertFalse(vm.state.value.remindersActive)
+            assertTrue(vm.state.value.masterEnabled) // Preferensi master tetap ON
 
+            // Izin ditolak dari dialog izin sistem
+            vm.onEvent(NotificationSettingsEvent.PermissionRequestResult(false))
+            assertFalse(vm.state.value.permissionGranted)
+            assertFalse(vm.state.value.remindersActive)
+            assertTrue(vm.state.value.masterEnabled) // Tidak mental ke false
+
+            // Izin diberikan
             vm.onEvent(NotificationSettingsEvent.PermissionRequestResult(true))
             assertTrue(vm.state.value.permissionGranted)
+            assertTrue(vm.state.value.remindersActive)
+            assertTrue(vm.state.value.masterEnabled)
+
+            // Kembali dari pengaturan sistem dengan izin aktif
+            vm.onEvent(NotificationSettingsEvent.PermissionChecked(true))
+            assertTrue(vm.state.value.permissionGranted)
+            assertTrue(vm.state.value.remindersActive)
         }
 
     @Test

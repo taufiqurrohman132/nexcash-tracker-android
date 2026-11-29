@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 class FakeSettingsRepository(
     initialCurrency: String = "IDR",
     initialLanguage: AppLanguage = AppLanguage.INDONESIA,
-    initialThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    initialThemeMode: AppThemeMode = AppThemeMode.LIGHT,
     initialColor: String = "",
-    initialNotificationMasterEnabled: Boolean = true,
+    initialNotificationMasterEnabled: Boolean = false,
 ) : SettingsRepository {
 
     private val _settings = MutableStateFlow(

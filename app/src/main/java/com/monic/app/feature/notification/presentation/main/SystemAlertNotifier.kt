@@ -53,20 +53,28 @@ class SystemAlertNotifier @Inject constructor(
         val text = alert.toNotificationText()
         val title = text.title.asString(context)
         val body = text.body.asString(context)
+        val destination = if (alert.categoryId.isNotBlank()) {
+            NotificationHelper.DEST_CATEGORY_DETAIL
+        } else {
+            NotificationHelper.DEST_BUDGET_DETAIL
+        }
+
         notificationHelper.post(
             id = key.hashCode(),
             channelId = NotificationHelper.CHANNEL_BUDGET_ALERT,
             title = title,
             body = body,
-            destination = NotificationHelper.DEST_NOTIFICATIONS,
+            destination = destination,
+            categoryId = alert.categoryId.ifBlank { null },
+            budgetId = alert.budgetId,
         )
         notificationHistoryRepository.record(
             id = key,
             type = "budget_alert",
             title = title,
             body = body,
-            deepLink = NotificationHelper.DEST_NOTIFICATIONS,
-            refId = alert.budgetId,
+            deepLink = destination,
+            refId = alert.categoryId.ifBlank { alert.budgetId },
         )
     }
 

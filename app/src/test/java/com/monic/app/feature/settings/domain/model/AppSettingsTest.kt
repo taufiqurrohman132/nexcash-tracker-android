@@ -1,8 +1,10 @@
 package com.monic.app.feature.settings.domain.model
 
 import com.monic.app.core.domain.model.AppLanguage
+import com.monic.app.ui.theme.md_theme_light_primary
+import com.monic.app.ui.theme.toHex
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 class AppSettingsTest {
@@ -11,11 +13,11 @@ class AppSettingsTest {
     fun `default values sesuai kontrak domain`() {
         val settings = AppSettings()
 
-        assertEquals(AppThemeMode.SYSTEM, settings.themeMode)
-        assertEquals("", settings.color)
+        assertEquals(AppThemeMode.LIGHT, settings.themeMode)
+        assertEquals(md_theme_light_primary.toHex(), settings.color)
         assertEquals(AppLanguage.ENGLISH, settings.language)
         assertEquals(com.monic.app.core.domain.model.AppCurrency.defaultCurrency().code, settings.currency)
-        assertTrue(settings.notificationMasterEnabled)
+        assertFalse(settings.notificationMasterEnabled)
     }
 
     @Test
@@ -26,13 +28,13 @@ class AppSettingsTest {
             color = "#123456",
             language = AppLanguage.ENGLISH,
             currency = "USD",
-            notificationMasterEnabled = false,
+            notificationMasterEnabled = true,
         )
 
         assertEquals(AppThemeMode.DARK, updated.themeMode)
         assertEquals("#123456", updated.color)
         assertEquals(AppLanguage.ENGLISH, updated.language)
         assertEquals("USD", updated.currency)
-        assertEquals(false, updated.notificationMasterEnabled)
+        assertEquals(true, updated.notificationMasterEnabled)
     }
 }

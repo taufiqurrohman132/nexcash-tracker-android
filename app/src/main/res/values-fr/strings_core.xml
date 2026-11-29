@@ -19,8 +19,8 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">Accueil</string>
-    <string name="nav_transaction">Transactions</string>
+    <string name="nav_transaction">Activité</string>
     <string name="nav_asset">Actifs</string>
     <string name="nav_insight">Analyses</string>
-    <string name="nav_settings">Paramètres</string>
+    <string name="nav_settings">Réglages</string>
 </resources>

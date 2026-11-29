@@ -7,13 +7,13 @@ data class NotificationSettingsState(
     val isLoading: Boolean = true,
 
     /** Saklar utama "Aktifkan pengingat" (master switch). */
-    val masterEnabled: Boolean = true,
+    val masterEnabled: Boolean = false,
 
     /** Izin POST_NOTIFICATIONS sudah diberikan — mengontrol hint izin & permintaan izin. */
-    val permissionGranted: Boolean = true,
+    val permissionGranted: Boolean = false,
 
     /** Nilai saklar utama yang tampil; sama dengan [masterEnabled] selama belum ada override. */
-    val remindersActive: Boolean = true,
+    val remindersActive: Boolean = false,
 
     /** Kartu per-budget, hanya anggaran expense yang sedang aktif. */
     val budgets: List<BudgetAlertUi> = emptyList(),

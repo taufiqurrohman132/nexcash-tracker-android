@@ -25,4 +25,5 @@ data class BudgetAlert(
     val periodLabel: String,
     val periodStart: Long,
     val categoryIconId: String = "",
+    val categoryId: String = "",
 )

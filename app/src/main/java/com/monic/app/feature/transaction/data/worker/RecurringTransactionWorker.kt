@@ -36,7 +36,7 @@ class RecurringTransactionWorker @AssistedInject constructor(
                 channelId = NotificationHelper.CHANNEL_REMINDER,
                 title = title,
                 body = body,
-                destination = NotificationHelper.DEST_NOTIFICATIONS,
+                destination = NotificationHelper.DEST_TRANSACTIONS,
             )
         }
         Result.success()

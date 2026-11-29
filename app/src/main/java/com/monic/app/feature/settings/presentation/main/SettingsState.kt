@@ -5,7 +5,7 @@ import com.monic.app.core.domain.model.AppCurrency
 import com.monic.app.core.domain.model.AppLanguage
 import com.monic.app.core.i18n.UiText
 import com.monic.app.feature.settings.domain.model.AppThemeMode
-import com.monic.app.ui.theme.PrimaryCyan
+import com.monic.app.ui.theme.PrimaryBlue
 
 data class SettingsState(
     val isLoading: Boolean = false,
@@ -20,13 +20,13 @@ data class SettingsState(
      * Warna aksen terpilih — sudah di-resolve dari hex, jadi siap dipakai sebagai
      * seed color tema maupun sebagai pratinjau di baris "Tema & Warna".
      */
-    val color: Color = PrimaryCyan,
+    val color: Color = PrimaryBlue,
 
     /**
      * Mode tema terpilih. Nilai ini bukan untuk dirender di layar Settings —
      * `MainActivity` yang membacanya langsung dari repository untuk mengubah tema.
      */
-    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val themeMode: AppThemeMode = AppThemeMode.LIGHT,
 
     val notificationSummary: String = "",                        // "Saldo, Pengingat Budget"
     val appVersion: String = "",

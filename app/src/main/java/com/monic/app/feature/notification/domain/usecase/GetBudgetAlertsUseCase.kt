@@ -177,6 +177,7 @@ class GetBudgetAlertsUseCase @Inject constructor(
         return BudgetAlert(
             id = "${budget.id}-$threshold",
             budgetId = budget.id!!,
+            categoryId = budget.categoryId,
             categoryName = name,
             percentUsed = percentUsed,
             threshold = threshold,

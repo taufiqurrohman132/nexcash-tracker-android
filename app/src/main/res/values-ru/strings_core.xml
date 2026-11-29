@@ -19,7 +19,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">Главная</string>
-    <string name="nav_transaction">Транзакции</string>
+    <string name="nav_transaction">Операции</string>
     <string name="nav_asset">Активы</string>
     <string name="nav_insight">Аналитика</string>
     <string name="nav_settings">Настройки</string>

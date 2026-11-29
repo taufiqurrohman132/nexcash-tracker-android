@@ -19,7 +19,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">Inicio</string>
-    <string name="nav_transaction">Transacciones</string>
+    <string name="nav_transaction">Actividad</string>
     <string name="nav_asset">Activos</string>
     <string name="nav_insight">Análisis</string>
     <string name="nav_settings">Ajustes</string>

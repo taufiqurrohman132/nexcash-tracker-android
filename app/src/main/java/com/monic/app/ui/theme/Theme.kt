@@ -26,7 +26,7 @@ import androidx.core.view.WindowCompat
 @Composable
 fun NexCashApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    accentColor: Color = PrimaryCyan,
+    accentColor: Color = PrimaryBlue,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,

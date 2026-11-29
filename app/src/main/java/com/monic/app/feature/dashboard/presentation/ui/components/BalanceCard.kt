@@ -1,5 +1,6 @@
 package com.monic.app.feature.dashboard.presentation.ui.components
 
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.monic.app.core.extension.smoothShadow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,18 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.monic.app.R
+import com.monic.app.core.extension.smoothShadow
 import com.monic.app.core.extension.toFormatCurrencyVisibility
-
+import com.monic.app.ui.theme.income
 
 @Composable
 fun BalanceCard(
@@ -62,99 +61,99 @@ fun BalanceCard(
 
     Column(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .smoothShadow(
-                elevation = 12.dp,
-                shape = shape,
-                ambientColor = MaterialTheme.colorScheme.primary,
-                spotColor = MaterialTheme.colorScheme.primary,
-            )
-            .clip(shape)
-            .background(brush = backgroundBrush)
-            .padding(24.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .smoothShadow(
+                    elevation = 12.dp,
+                    shape = shape,
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                )
+                .clip(shape)
+                .background(brush = backgroundBrush)
+                .padding(24.dp),
     ) {
 
+        Text(
+            text = stringResource(R.string.dash_total_balance_label),
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+
+        Spacer(
+            modifier = Modifier.height(8.dp),
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // helper sudah membawa prefix mata uang dan menyamarkan saldo tersembunyi
             Text(
-                text = stringResource(R.string.dash_total_balance_label),
+                modifier = Modifier
+                        .weight(1f),
+                text = totalBalance.toFormatCurrencyVisibility(isVisible, isTotalSaldoOverflow),
+                style =
+                    MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary,
+                maxLines = 1,
+                onTextLayout = { result ->
+                    if (result.hasVisualOverflow) {
+                        isTotalSaldoOverflow = result.hasVisualOverflow
+                    }
+                },
             )
 
-            Spacer(
-                modifier = Modifier.height(8.dp),
-            )
+            Spacer(modifier = Modifier.width(16.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // helper sudah membawa prefix mata uang dan menyamarkan saldo tersembunyi
-                Text(
-                    modifier = Modifier
-                            .weight(1f),
-                    text = totalBalance.toFormatCurrencyVisibility(isVisible, isTotalSaldoOverflow),
-                    style =
-                        MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    maxLines = 1,
-                    onTextLayout = { result ->
-                        if (result.hasVisualOverflow) {
-                            isTotalSaldoOverflow = result.hasVisualOverflow
-                        }
-                    },
-                )
+            Box(
+                modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
+                            shape = CircleShape,
+                        )
+                        .clip(CircleShape)
+                        .clickable { onEyeClick() },
+                contentAlignment = Alignment.Center,
 
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Box(
-                    modifier = Modifier
-                            .size(40.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
-                                shape = CircleShape,
-                            )
-                            .clip(CircleShape)
-                            .clickable { onEyeClick() },
-                    contentAlignment = Alignment.Center,
-
-                    ) {
-                    Icon(
-                        painter = painterResource(R.drawable.eye_show),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-
-            Spacer(
-                modifier = Modifier.height(20.dp),
-            )
-
-            Row {
-
-                SummaryChip(
-                    title = stringResource(R.string.dash_income_label),
-                    value = income,
-                    modifier = Modifier.weight(1f),
-                    icon = painterResource(R.drawable.down),
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-
-                Spacer(
-                    modifier = Modifier.width(12.dp),
-                )
-
-                SummaryChip(
-                    title = stringResource(R.string.dash_expense_label),
-                    value = expense,
-                    modifier = Modifier.weight(1f),
-                    icon = painterResource(R.drawable.up),
-                    color = MaterialTheme.colorScheme.error,
+                ) {
+                Icon(
+                    painter = painterResource(R.drawable.eye_show),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
+
+        Spacer(
+            modifier = Modifier.height(20.dp),
+        )
+
+        Row {
+
+            SummaryChip(
+                title = stringResource(R.string.dash_income_label),
+                value = income,
+                modifier = Modifier.weight(1f),
+                icon = painterResource(R.drawable.down),
+                color = MaterialTheme.colorScheme.income,
+            )
+
+            Spacer(
+                modifier = Modifier.width(12.dp),
+            )
+
+            SummaryChip(
+                title = stringResource(R.string.dash_expense_label),
+                value = expense,
+                modifier = Modifier.weight(1f),
+                icon = painterResource(R.drawable.up),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
+}
 
 @Preview
 @Composable

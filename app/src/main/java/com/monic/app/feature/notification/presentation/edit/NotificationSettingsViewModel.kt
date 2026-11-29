@@ -56,15 +56,19 @@ class NotificationSettingsViewModel @Inject constructor(
                 viewModelScope.launch { sendEffect(NotificationSettingsEffect.NavigateBack) }
 
             is NotificationSettingsEvent.MasterToggled -> {
+                val hasPermission = state.value.permissionGranted
                 updateState {
-                    it.copy(masterEnabled = event.enabled, remindersActive = event.enabled)
+                    it.copy(
+                        masterEnabled = event.enabled,
+                        remindersActive = event.enabled && hasPermission,
+                    )
                 }
                 viewModelScope.launch {
                     settingsRepository.updateNotificationEnabled(event.enabled)
                 }
                 // nyalakan tapi izin belum ada → langsung minta
-                Log.d(TAG, "onEvent: enable = ${event.enabled} ${!state.value.permissionGranted}")
-                if (event.enabled && !state.value.permissionGranted) {
+                Log.d(TAG, "onEvent: enable = ${event.enabled} ${!hasPermission}")
+                if (event.enabled && !hasPermission) {
                     viewModelScope.launch {
                         sendEffect(NotificationSettingsEffect.RequestNotificationPermission)
                     }
@@ -92,11 +96,11 @@ class NotificationSettingsViewModel @Inject constructor(
                 }
 
             is NotificationSettingsEvent.PermissionChecked -> {
-                updateState { it.copy(permissionGranted = event.granted) }
-                if (event.granted && state.value.masterEnabled) {
-                    viewModelScope.launch {
-                        settingsRepository.updateNotificationEnabled(true)
-                    }
+                updateState {
+                    it.copy(
+                        permissionGranted = event.granted,
+                        remindersActive = it.masterEnabled && event.granted,
+                    )
                 }
             }
 
@@ -104,13 +108,8 @@ class NotificationSettingsViewModel @Inject constructor(
                 updateState {
                     it.copy(
                         permissionGranted = event.granted,
-                        masterEnabled = event.granted,
-                        remindersActive = event.granted,
+                        remindersActive = it.masterEnabled && event.granted,
                     )
-                }
-
-                viewModelScope.launch {
-                    settingsRepository.updateNotificationEnabled(event.granted)
                 }
             }
         }
@@ -122,7 +121,10 @@ class NotificationSettingsViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .onEach { enabled ->
                     updateState {
-                        it.copy(masterEnabled = enabled, remindersActive = enabled)
+                        it.copy(
+                            masterEnabled = enabled,
+                            remindersActive = enabled && it.permissionGranted,
+                        )
                     }
                 }
                 // DataStore gagal baca → jangan crash; saklar tetap di nilai default

@@ -28,7 +28,7 @@
 
     <!-- NotificationEditScreen (pengaturan notifikasi) -->
     <string name="notif_settings_title">Configurações de notificação</string>
-    <string name="notif_active_budgets_label">ORÇAMENTOS ATIVOS</string>
+    <string name="notif_active_budgets_label">Orçamentos Ativos</string>
     <string name="notif_footnote">Os lembretes aparecem como notificações neste dispositivo, uma vez por limite em cada período do orçamento.</string>
     <string name="notif_enable_reminders">Ativar lembretes</string>
     <string name="notif_enable_reminders_desc">Avisar quando as despesas se aproximarem do limite</string>

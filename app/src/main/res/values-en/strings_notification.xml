@@ -28,7 +28,7 @@
 
     <!-- NotificationEditScreen (pengaturan notifikasi) -->
     <string name="notif_settings_title">Notification Settings</string>
-    <string name="notif_active_budgets_label">ACTIVE BUDGETS</string>
+    <string name="notif_active_budgets_label">Active Budgets</string>
     <string name="notif_no_budgets_title">No budgets yet</string>
     <string name="notif_no_budgets_desc">Create a budget first to enable notification reminders.</string>
     <string name="notif_footnote">Reminders appear as notifications on this device, once per limit in each budget period.</string>

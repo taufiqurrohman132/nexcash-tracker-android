@@ -44,6 +44,13 @@
 *   **Issue**: Errors when saving `List` or complex objects to `PreferencesRepository`.
 *   **Solution**: Use `ListSerializer(T.serializer())` when calling `saveList` or `getList`. Ensure `T` is `@Serializable`.
 
+### Google Cloud Auto-Backup Restoring Stale DataStore Preferences
+*   **Issue**: After uninstalling the app from a physical phone and re-running it, old settings (such as a previously tested theme color like Teal or old toggle states) reappear instead of resetting to the codebase defaults.
+*   **Solution**: On Android 12+ (API 31+), Google Play Services automatically restores backed-up DataStore preferences from Google Drive upon reinstall.
+    1. In `AndroidManifest.xml`, set `android:allowBackup="false"`.
+    2. In `data_extraction_rules.xml` and `backup_rules.xml`, exclude preferences via `<exclude domain="sharedpref" path="." />`.
+    3. During development on a physical device, clear the state immediately via **App Info > Storage > Clear Storage / Clear Data**.
+
 ### Unimplemented Features (TODOs)
 *   **Issue**: App crashes with `kotlin.NotImplementedError: An operation is not implemented.`
 *   **Solution**: Several methods in `RepositoryImpl` and event handlers in `ViewModels` are currently marked with `TODO()`. Check the stack trace to identify the missing implementation.

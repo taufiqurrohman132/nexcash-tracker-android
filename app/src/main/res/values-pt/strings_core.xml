@@ -22,5 +22,5 @@
     <string name="nav_transaction">Transações</string>
     <string name="nav_asset">Ativos</string>
     <string name="nav_insight">Análises</string>
-    <string name="nav_settings">Configurações</string>
+    <string name="nav_settings">Ajustes</string>
 </resources>

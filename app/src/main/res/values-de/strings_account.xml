@@ -9,8 +9,8 @@
     <string name="acct_empty_title">Noch keine Konten</string>
     <string name="acct_empty_subtitle">Fügen Sie ein Konto oder E-Wallet hinzu, um Vermögenswerte zu erfassen.</string>
     <string name="acct_total_balance_combined">Gesamtguthaben (kombiniert)</string>
-    <string name="acct_this_month">DIESEN MONAT</string>
-    <string name="acct_active_assets">AKTIVE VERMÖGENSWERTE</string>
+    <string name="acct_this_month">Diesen Monat</string>
+    <string name="acct_active_assets">Aktive Vermögenswerte</string>
     <string name="acct_active_account_count">%1$d Konten</string>
     <string name="acct_provider_undefined">Nicht festgelegt</string>
 
@@ -19,7 +19,7 @@
     <string name="acct_transaction">Transaktion</string>
     <string name="acct_recent_transactions">Letzte Transaktionen</string>
     <string name="acct_see_all">Alle anzeigen</string>
-    <string name="acct_asset_settings">EINSTELLUNGEN DER VERMÖGENSWERTE</string>
+    <string name="acct_asset_settings">Einstellungen der Vermögenswerte</string>
     <string name="acct_edit_asset">Vermögenswert bearbeiten</string>
     <string name="acct_delete_this_asset">Diesen Vermögenswert löschen</string>
     <string name="acct_total_balance">Gesamtguthaben</string>
@@ -38,7 +38,7 @@
     <string name="acct_name_hint">Verwenden Sie einen leicht zu merkenden Namen</string>
     <string name="acct_name_required">Der Name des Vermögenswerts ist erforderlich</string>
     <string name="acct_asset_type">Art des Vermögenswerts</string>
-    <string name="acct_locked">GESPERRT</string>
+    <string name="acct_locked">Gesperrt</string>
     <string name="acct_initial_balance">Anfangsguthaben</string>
     <string name="acct_balance_hint">Aktuelles Guthaben dieses Vermögenswerts</string>
     <string name="acct_step_last">Letzter Schritt</string>

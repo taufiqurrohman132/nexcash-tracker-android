@@ -19,7 +19,7 @@ import java.util.Locale
 // ============================================================================
 
 /** Warna bawaan aplikasi — dipakai ketika pengguna belum pernah memilih warna. */
-private val DefaultAccent = PrimaryCyan
+private val DefaultAccent = PrimaryBlue
 
 /** `Color` → `#RRGGBB`. Semua warna di palet app ini opaque, jadi alpha aman dibuang. */
 fun Color.toHex(): String =
@@ -160,7 +160,7 @@ val ColorScheme.warningContainer: Color
  * serta background adaptif (Dynamic Tinting) sesuai dengan [accentColor] yang dipilih pengguna.
  */
 fun ColorScheme.withAccentColor(accentColor: Color, isDark: Boolean): ColorScheme {
-    if (accentColor == PrimaryCyan) return this
+    if (accentColor == PrimaryBlue) return this
 
     val isBright = accentColor.luminance() > 0.5f
 

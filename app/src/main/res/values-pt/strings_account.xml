@@ -9,8 +9,8 @@
     <string name="acct_empty_title">Nenhuma conta ainda</string>
     <string name="acct_empty_subtitle">Adicione uma conta ou carteira eletrônica para começar a registrar ativos.</string>
     <string name="acct_total_balance_combined">Saldo total combinado</string>
-    <string name="acct_this_month">ESTE MÊS</string>
-    <string name="acct_active_assets">CONTAS ATIVAS</string>
+    <string name="acct_this_month">Este Mês</string>
+    <string name="acct_active_assets">Contas Ativas</string>
     <string name="acct_active_account_count">%1$d contas</string>
     <string name="acct_provider_undefined">Não definido</string>
 
@@ -19,7 +19,7 @@
     <string name="acct_transaction">Transação</string>
     <string name="acct_recent_transactions">Transações recentes</string>
     <string name="acct_see_all">Ver todos</string>
-    <string name="acct_asset_settings">CONFIGURAÇÕES DE ATIVOS</string>
+    <string name="acct_asset_settings">Configurações de Ativos</string>
     <string name="acct_edit_asset">Editar ativo</string>
     <string name="acct_delete_this_asset">Excluir este ativo</string>
     <string name="acct_total_balance">Saldo total</string>
@@ -38,7 +38,7 @@
     <string name="acct_name_hint">Use um nome fácil de lembrar</string>
     <string name="acct_name_required">O nome do ativo é obrigatório</string>
     <string name="acct_asset_type">Tipo de ativo</string>
-    <string name="acct_locked">BLOQUEADO</string>
+    <string name="acct_locked">Bloqueado</string>
     <string name="acct_initial_balance">Saldo inicial</string>
     <string name="acct_balance_hint">Saldo atual desse ativo</string>
     <string name="acct_step_last">Última etapa</string>

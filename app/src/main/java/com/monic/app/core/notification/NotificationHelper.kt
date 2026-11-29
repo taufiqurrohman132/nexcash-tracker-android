@@ -107,6 +107,8 @@ class NotificationHelper @Inject constructor(
         title: String,
         body: String,
         destination: String,
+        categoryId: String? = null,
+        budgetId: String? = null,
     ) {
         if (!canPost()) return
 
@@ -115,6 +117,8 @@ class NotificationHelper @Inject constructor(
             id,
             Intent(context, MainActivity::class.java).apply {
                 putExtra(EXTRA_DESTINATION, destination)
+                if (categoryId != null) putExtra(EXTRA_CATEGORY_ID, categoryId)
+                if (budgetId != null) putExtra(EXTRA_BUDGET_ID, budgetId)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -124,7 +128,7 @@ class NotificationHelper @Inject constructor(
 
         val soundUri = getSoundUri()
         val notification = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_stat_alert)
+                .setSmallIcon(R.drawable.ic_notification_monic)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -148,7 +152,27 @@ class NotificationHelper @Inject constructor(
         const val EXTRA_DESTINATION =
             "com.monic.app.EXTRA_NOTIFICATION_DESTINATION"
 
+        /** Extra intent opsional untuk ID kategori tujuan. */
+        const val EXTRA_CATEGORY_ID =
+            "com.monic.app.EXTRA_CATEGORY_ID"
+
+        /** Extra intent opsional untuk ID anggaran tujuan. */
+        const val EXTRA_BUDGET_ID =
+            "com.monic.app.EXTRA_BUDGET_ID"
+
         /** Nilai [EXTRA_DESTINATION] untuk notifikasi apa pun — layar daftar notifikasi. */
         const val DEST_NOTIFICATIONS = "notifications"
+
+        /** Nilai [EXTRA_DESTINATION] untuk pengingat mencatat transaksi baru. */
+        const val DEST_ADD_TRANSACTION = "add_transaction"
+
+        /** Nilai [EXTRA_DESTINATION] untuk peringatan anggaran -> detail kategori. */
+        const val DEST_CATEGORY_DETAIL = "category_detail"
+
+        /** Nilai [EXTRA_DESTINATION] untuk peringatan anggaran -> ubah anggaran. */
+        const val DEST_BUDGET_DETAIL = "budget_detail"
+
+        /** Nilai [EXTRA_DESTINATION] untuk riwayat transaksi (mis. pencatatan berulang). */
+        const val DEST_TRANSACTIONS = "transactions"
     }
 }

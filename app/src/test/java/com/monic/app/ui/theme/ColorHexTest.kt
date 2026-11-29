@@ -15,7 +15,7 @@ class ColorHexTest {
 
     @Test
     fun `warna membulat balik ke hex dan kembali utuh`() {
-        listOf(PrimaryCyan, Color.Blue, Color.Yellow, Color.Black, Color.LightGray)
+        listOf(PrimaryBlue, Color.Blue, Color.Yellow, Color.Black, Color.LightGray)
                 .forEach { color ->
                     assertEquals(color, color.toHex().toComposeColor(), "gagal untuk ${color.toHex()}")
                 }
@@ -23,7 +23,7 @@ class ColorHexTest {
 
     @Test
     fun `toHex menghasilkan format yang diharapkan`() {
-        assertEquals("#003DFF", PrimaryCyan.toHex())
+        assertEquals("#003DFF", PrimaryBlue.toHex())
         assertEquals("#0000FF", Color.Blue.toHex())
     }
 
@@ -34,13 +34,13 @@ class ColorHexTest {
 
     @Test
     fun `string kosong jatuh ke warna bawaan, bukan hitam`() {
-        assertEquals(PrimaryCyan, "".toComposeColor())
+        assertEquals(PrimaryBlue, "".toComposeColor())
     }
 
     @Test
     fun `string tak terbaca jatuh ke warna bawaan`() {
-        assertEquals(PrimaryCyan, "#GGGGGG".toComposeColor())
-        assertEquals(PrimaryCyan, "#123".toComposeColor())
-        assertEquals(PrimaryCyan, "biru".toComposeColor())
+        assertEquals(PrimaryBlue, "#GGGGGG".toComposeColor())
+        assertEquals(PrimaryBlue, "#123".toComposeColor())
+        assertEquals(PrimaryBlue, "biru".toComposeColor())
     }
 }

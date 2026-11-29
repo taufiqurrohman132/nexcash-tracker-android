@@ -6,12 +6,17 @@ import androidx.compose.ui.graphics.Color
 // Primary / Brand
 // ===============================
 val SecondaryIndigoPurple = Color(0xFF7C6FE0)
-val PrimaryCyan = Color(0xFF003DFF)
-val PrimaryCyanDisable = Color(0xFF809EFF)
+val PrimaryBlue = Color(0xFF003DFF)
+val PrimaryBlueDisable = Color(0xFF809EFF)
 val SecondaryDeepPurple = Color(0xFF001147)
 
-val LightCyan = Color(0xFFEBEFFF)
+val LightBlue = Color(0xFFEBEFFF)
 val LightPurpleLavender = Color(0xFFE8E6F7)
+
+/** Alias untuk kompatibilitas */
+val PrimaryCyan = PrimaryBlue
+val PrimaryCyanDisable = PrimaryBlueDisable
+val LightCyan = LightBlue
 
 // ===============================
 // Semantic Colors

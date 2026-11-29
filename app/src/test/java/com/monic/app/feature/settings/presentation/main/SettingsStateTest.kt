@@ -5,7 +5,7 @@ import com.monic.app.core.domain.model.AppCurrency
 import com.monic.app.core.domain.model.AppLanguage
 import com.monic.app.core.i18n.UiText
 import com.monic.app.feature.settings.domain.model.AppThemeMode
-import com.monic.app.ui.theme.PrimaryCyan
+import com.monic.app.ui.theme.PrimaryBlue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -21,8 +21,8 @@ class SettingsStateTest {
         assertFalse(state.isLoading)
         assertEquals(AppLanguage.ENGLISH.code, state.language)
         assertEquals(AppCurrency.defaultCurrency().code, state.currency)
-        assertEquals(PrimaryCyan, state.color)
-        assertEquals(AppThemeMode.SYSTEM, state.themeMode)
+        assertEquals(PrimaryBlue, state.color)
+        assertEquals(AppThemeMode.LIGHT, state.themeMode)
         assertEquals("", state.notificationSummary)
         assertEquals("", state.appVersion)
         assertNull(state.error)

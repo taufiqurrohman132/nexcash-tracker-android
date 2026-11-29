@@ -11,8 +11,8 @@
     <string name="tx_add_title">Añadir transacción</string>
     <string name="tx_save_transaction">Guardar transacción</string>
     <string name="tx_saving">Guardando...</string>
-    <string name="tx_amount_out">IMPORTE (GASTO)</string>
-    <string name="tx_amount_in">IMPORTE (INGRESO)</string>
+    <string name="tx_amount_out">Importe (Gasto)</string>
+    <string name="tx_amount_in">Importe (Ingreso)</string>
     <string name="tx_date">Fecha</string>
     <string name="tx_time">Hora</string>
     <string name="tx_name">Nombre</string>
@@ -27,7 +27,7 @@
     <string name="tx_note">Nota</string>
     <string name="tx_note_placeholder">Añade una nota aquí...</string>
     <string name="tx_attachment">Adjunto</string>
-    <string name="tx_attachment_hint">JPG, PNG O PDF (MÁX. 5MB)</string>
+    <string name="tx_attachment_hint">JPG, PNG o PDF (máx. 5MB)</string>
     <string name="tx_take_photo">Hacer una foto o elegir un archivo</string>
     <string name="tx_recurring">Transacción recurrente</string>
     <string name="tx_save_failed">Error al guardar la transacción. Inténtalo de nuevo.</string>
@@ -59,11 +59,11 @@
     <string name="tx_unknown_category">Categoría desconocida</string>
     <string name="tx_unknown_account">Cuenta desconocida</string>
     <string name="tx_view_fullscreen">Ver en pantalla completa</string>
-    <string name="tx_action_edit">EDITAR</string>
-    <string name="tx_action_duplicate">DUPLICAR</string>
-    <string name="tx_action_share">COMPARTIR</string>
-    <string name="tx_action_delete">ELIMINAR</string>
-    <string name="tx_transaction_id">ID DE LA TRANSACCIÓN: %1$s</string>
+    <string name="tx_action_edit">Editar</string>
+    <string name="tx_action_duplicate">Duplicar</string>
+    <string name="tx_action_share">Compartir</string>
+    <string name="tx_action_delete">Eliminar</string>
+    <string name="tx_transaction_id">ID de la transacción: %1$s</string>
     <string name="tx_date_time">Fecha y hora</string>
     <string name="tx_date_time_value">%1$s, %2$s %3$s</string>
     <string name="tx_share_chooser">Compartir transacción</string>

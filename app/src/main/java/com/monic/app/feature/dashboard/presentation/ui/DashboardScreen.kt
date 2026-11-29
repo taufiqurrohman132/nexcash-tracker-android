@@ -89,7 +89,13 @@ fun DashboardScreen(
                     navController.navigate(Route.CategoryRoute.Main)
 
                 DashboardEffect.NavigateToAddAccount ->
-                    navController.navigate(Route.AccountRoute.AddEditTypeAccount)
+                    navController.navigate(Route.AccountRoute.AddEditTypeAccount){
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        restoreState = true
+                        launchSingleTop = true
+                    }
 
                 DashboardEffect.NavigateToStatistics -> {
                     navController.navigate(Route.StatisticRoute.Main) {

@@ -6,7 +6,7 @@ import com.monic.app.core.domain.model.AppLanguage
 import com.monic.app.feature.settings.domain.model.AppThemeMode
 import com.monic.app.feature.settings.presentation.currency.FakeSettingsRepository
 import com.monic.app.feature.settings.presentation.main.model.SettingsDestinations
-import com.monic.app.ui.theme.PrimaryCyan
+import com.monic.app.ui.theme.PrimaryBlue
 import com.monic.app.ui.theme.toHex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -68,12 +68,12 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `inisialisasi dengan warna kosong menggunakan PrimaryCyan bawaan`() = runTest(testDispatcher) {
+    fun `inisialisasi dengan warna kosong menggunakan PrimaryBlue bawaan`() = runTest(testDispatcher) {
         settingsRepository = FakeSettingsRepository(initialColor = "")
         val vm = createViewModel()
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
-        assertEquals(PrimaryCyan, vm.state.value.color)
+        assertEquals(PrimaryBlue, vm.state.value.color)
     }
 
     @Test
@@ -85,8 +85,8 @@ class SettingsViewModelTest {
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         // State tetap memakai default tanpa crash
-        assertEquals(PrimaryCyan, vm.state.value.color)
-        assertEquals(AppThemeMode.SYSTEM, vm.state.value.themeMode)
+        assertEquals(PrimaryBlue, vm.state.value.color)
+        assertEquals(AppThemeMode.LIGHT, vm.state.value.themeMode)
     }
 
     // ── Menu Navigation ──────────────────────────────────────────────

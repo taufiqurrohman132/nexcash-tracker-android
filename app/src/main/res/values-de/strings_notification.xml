@@ -28,7 +28,7 @@
 
     <!-- NotificationEditScreen (pengaturan notifikasi) -->
     <string name="notif_settings_title">Benachrichtigungseinstellungen</string>
-    <string name="notif_active_budgets_label">AKTIVE BUDGETS</string>
+    <string name="notif_active_budgets_label">Aktive Budgets</string>
     <string name="notif_footnote">Erinnerungen erscheinen als Benachrichtigungen auf diesem Gerät, einmal pro Limit in jedem Budgetzeitraum.</string>
     <string name="notif_enable_reminders">Erinnerungen aktivieren</string>
     <string name="notif_enable_reminders_desc">Benachrichtigen, wenn sich die Ausgaben dem Limit nähern</string>
