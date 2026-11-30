@@ -16,8 +16,8 @@ android {
     defaultConfig {
         applicationId = "com.monic.app"
         minSdk = 28
-        targetSdk = 34
-        versionCode = 1
+        targetSdk = 36
+        versionCode = 2
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -34,6 +34,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"  // atau 'FULL' untuk info lebih detail
+            }
         }
     }
     lint {
