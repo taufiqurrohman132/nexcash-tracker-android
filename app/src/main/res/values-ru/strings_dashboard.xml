@@ -21,6 +21,10 @@
     <string name="dash_remaining_suffix">осталось</string>
     <string name="dash_budget_used_format">%1$d%% израсходовано</string>
     <string name="dash_budget_tip">Совет: расходы на еду выросли на 15% на этой неделе.</string>
+    <string name="dash_budget_tip_over">Внимание: Расходы превысили лимит бюджета.</string>
+    <string name="dash_budget_tip_warning">Внимание: Расходы достигли %1$d%% от лимита бюджета.</string>
+    <string name="dash_budget_tip_safe">Ваши расходы находятся в пределах нормы бюджета.</string>
+    <string name="dash_budget_tip_empty">Следите за расходами, чтобы контролировать бюджет.</string>
 
     <!-- DashboardScreen -->
     <string name="dash_recent_transactions">Последние транзакции</string>

@@ -21,6 +21,10 @@
     <string name="dash_remaining_suffix">verbleibend</string>
     <string name="dash_budget_used_format">%1$d%% verwendet</string>
     <string name="dash_budget_tip">Tipp: Ihre Ausgaben für Essen sind diese Woche um 15% gestiegen.</string>
+    <string name="dash_budget_tip_over">Warnung: Die Ausgaben haben Ihr Budgetlimit überschritten.</string>
+    <string name="dash_budget_tip_warning">Achtung: Die Ausgaben haben %1$d%% Ihres Budgets erreicht.</string>
+    <string name="dash_budget_tip_safe">Ihre Ausgaben liegen gut im Budgetrahmen.</string>
+    <string name="dash_budget_tip_empty">Behalten Sie Ausgaben im Blick, um Ihr Budget einzuhalten.</string>
 
     <!-- DashboardScreen -->
     <string name="dash_recent_transactions">Letzte Transaktionen</string>

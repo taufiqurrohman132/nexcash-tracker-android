@@ -21,6 +21,10 @@
     <string name="dash_remaining_suffix">残り</string>
     <string name="dash_budget_used_format">%1$d%% 使用</string>
     <string name="dash_budget_tip">ヒント: 今週、食費の支出が15%増加しました。</string>
+    <string name="dash_budget_tip_over">警告: 支出が予算上限を超過しました。</string>
+    <string name="dash_budget_tip_warning">注意: 支出が予算上限の%1$d%%に達しました。</string>
+    <string name="dash_budget_tip_safe">支出は予算上限内で順調に管理されています。</string>
+    <string name="dash_budget_tip_empty">支出を記録して予算を適切にコントロールしましょう。</string>
 
     <!-- DashboardScreen -->
     <string name="dash_recent_transactions">最近の取引</string>

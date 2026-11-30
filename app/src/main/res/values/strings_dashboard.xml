@@ -21,6 +21,10 @@
     <string name="dash_remaining_suffix">tersisa</string>
     <string name="dash_budget_used_format">%1$d%% Terpakai</string>
     <string name="dash_budget_tip">Tip: Pengeluaran makan Anda naik 15% minggu ini.</string>
+    <string name="dash_budget_tip_over">Peringatan: Pengeluaran telah melampaui batas anggaran.</string>
+    <string name="dash_budget_tip_warning">Perhatian: Pengeluaran sudah mencapai %1$d%% dari anggaran.</string>
+    <string name="dash_budget_tip_safe">Pengeluaran Anda masih aman dalam batas anggaran.</string>
+    <string name="dash_budget_tip_empty">Pantau pengeluaran Anda agar anggaran tetap terkendali.</string>
 
     <!-- DashboardScreen -->
     <string name="dash_recent_transactions">Transaksi Terakhir</string>

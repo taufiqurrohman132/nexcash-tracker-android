@@ -32,4 +32,5 @@
     <!-- Kartu Total Pengeluaran -->
     <string name="stat_total_expense">Gasto total</string>
     <string name="stat_load_failed">Error al cargar las estadísticas</string>
+    <string name="stat_percent_format">%1$s%%</string>
 </resources>

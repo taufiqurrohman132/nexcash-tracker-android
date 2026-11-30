@@ -433,7 +433,7 @@ private fun HelpCenterBottomSheet(
                 title = stringResource(R.string.settings_help_contact_support),
                 onClick = {
                     val intent = Intent(Intent.ACTION_SENDTO).apply {
-                        data = Uri.parse("monicapp.support@gmail.com")
+                        data = Uri.parse("mailto:monicapp.support@gmail.com")
                         putExtra(Intent.EXTRA_SUBJECT, "Monic Feedback / Support")
                     }
                     runCatching { context.startActivity(intent) }

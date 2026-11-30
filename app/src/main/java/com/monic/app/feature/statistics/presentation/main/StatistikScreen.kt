@@ -488,7 +488,7 @@ private fun LegendItem(item: AlokasiKategoriUi, modifier: Modifier = Modifier) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    item.persentase.formatDecimal2(),
+                    text = stringResource(R.string.stat_percent_format, item.persentase.formatDecimal2()),
                     style = MaterialTheme.typography.bodySmall,
                     color = dotColor,
                 )

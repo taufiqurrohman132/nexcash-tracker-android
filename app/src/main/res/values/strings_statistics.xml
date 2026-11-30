@@ -34,6 +34,7 @@
     <!-- Kartu Total Pengeluaran -->
     <string name="stat_total_expense">Total Pengeluaran</string>
     <string name="stat_load_failed">Gagal memuat statistik</string>
+    <string name="stat_percent_format">%1$s%%</string>
 
     <!-- Evaluasi Anggaran & Distribusi Baru -->
     <string name="stat_distribution_title">Distribusi Transaksi</string>

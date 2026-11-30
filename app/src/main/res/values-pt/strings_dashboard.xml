@@ -21,6 +21,10 @@
     <string name="dash_remaining_suffix">restante</string>
     <string name="dash_budget_used_format">%1$d%% usado</string>
     <string name="dash_budget_tip">Dica: suas despesas com alimentação aumentaram 15% nesta semana.</string>
+    <string name="dash_budget_tip_over">Aviso: As despesas ultrapassaram o limite do orçamento.</string>
+    <string name="dash_budget_tip_warning">Atenção: As despesas atingiram %1$d%% do limite do orçamento.</string>
+    <string name="dash_budget_tip_safe">Seus gastos estão bem controlados dentro do orçamento.</string>
+    <string name="dash_budget_tip_empty">Acompanhe seus gastos para manter o orçamento sob controle.</string>
 
     <!-- DashboardScreen -->
     <string name="dash_recent_transactions">Transações recentes</string>
