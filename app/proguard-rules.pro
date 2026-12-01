@@ -7,7 +7,7 @@
 -renamesourcefileattribute SourceFile
 
 # Preserve Annotations, Signatures & InnerClasses
--keepattributes *Annotation*,InnerClasses,EnclosingMethod,Signature
+-keepattributes *Annotation*,InnerClasses,EnclosingMethod,Signature,RuntimeVisibleAnnotations,AnnotationDefault
 
 # -------------------------------------------------------------------
 # AndroidX & Jetpack Compose
@@ -28,23 +28,28 @@
 # -------------------------------------------------------------------
 # KotlinX Serialization (Navigation 3 & DTOs)
 # -------------------------------------------------------------------
--keepattributes *Annotation*,Descriptor
 -keepclassmembers class * {
     *** Companion;
 }
 -keepclasseswithmembers class * {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,allowobfuscation,allowoptimization class * {
-    @kotlinx.serialization.Serializable class *;
-}
--keepclassmembers class com.monic.app.core.navigations.** { *; }
+
+# Keep the NAMES of all @Serializable classes (routes, arguments, DTOs).
+# Navigation looks them up by fully qualified name via reflection.
+-keepnames @kotlinx.serialization.Serializable class *
+
+# Keep enums used as route arguments (e.g. TypeCategory)
+-keep enum com.monic.app.** { *; }
+
+# Keep navigation routes: names and members
+-keep class com.monic.app.core.navigations.** { *; }
+
 -dontnote kotlinx.serialization.SerializationKt
 
 # -------------------------------------------------------------------
 # Gson
 # -------------------------------------------------------------------
--keepattributes Signature
 -keepclassmembers,allowobfuscation class * {
     @com.google.gson.annotations.SerializedName <fields>;
 }

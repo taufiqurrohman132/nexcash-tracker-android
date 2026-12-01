@@ -37,6 +37,7 @@ android {
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"  // atau 'FULL' untuk info lebih detail
             }
+            signingConfig = signingConfigs.getByName("debug") // hanya untuk tes lokal
         }
     }
     lint {
