@@ -19,7 +19,7 @@ app/src/main/java/com/monic/app/
 │   ├── notification/         # Kanal notifikasi
 │   └── ui/                   # Wrapper UiState
 ├── feature/                  # Satu paket per fitur (MVI/MVVM mandiri)
-│   ├── account/  budgets/  category/  dashboard/  insight/
+│   ├── account/  budgets/  category/  dashboard/
 │   ├── notification/  settings/  statistics/  transaction/
 │   └── common/               # components, extentions, transformation, utils lintas feature
 └── ui/theme/                 # Material 3 theme, colors, typography

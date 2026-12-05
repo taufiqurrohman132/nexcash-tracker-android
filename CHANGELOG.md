@@ -6,6 +6,8 @@ versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-01
+
 #### Crash Saat Start pada Build Release (R8/ProGuard) — Navigasi Type-Safe
 
 - **Gejala**: Aplikasi normal saat dijalankan dari Android Studio (debug), tetapi langsung

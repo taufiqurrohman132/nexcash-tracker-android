@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-6650a4?logo=jetpackcompose" />
   <img src="https://img.shields.io/badge/Architecture-MVVM_+_Clean-blue" />
   <img src="https://img.shields.io/badge/Language-Kotlin-orange?logo=kotlin" />
-  <img src="https://img.shields.io/badge/Version-1.0-brightgreen" />
+  <img src="https://img.shields.io/badge/Version-1.0.1-brightgreen" />
 </p>
 
 **NexCash** adalah aplikasi manajemen keuangan pribadi modern yang dibangun dengan **Jetpack Compose** dan **Material 3**. Membantu pengguna melacak pengeluaran, mengelola anggaran, dan mengorganisir transaksi keuangan berdasarkan kategori.
@@ -23,7 +23,8 @@
 | 🎯 **Anggaran** | Anggaran per kategori dengan dukungan **recurring** (bulanan/mingguan/kustom) |
 | 📈 **Statistik** | Donut chart interaktif, perbandingan alokasi vs realisasi |
 | 🔔 **Notifikasi** | Notifikasi keuangan dengan mark-as-read |
-| ⚙️ **Pengaturan** | Mata uang, bahasa, preferensi tampilan |
+| 🔁 **Transaksi Berulang** | Transaksi recurring dengan eksekusi hibrida otomatis |
+| ⚙️ **Pengaturan** | Mata uang (deteksi otomatis dari lokale), bahasa (default English), tema terang default, backup/restore cloud |
 
 ---
 
@@ -83,7 +84,6 @@ app/src/main/java/com/monic/app/
     ├── budgets/          # Anggaran (termasuk recurring)
     ├── category/         # Kategori & sub-kategori
     ├── dashboard/        # Layar utama & ringkasan
-    ├── insight/          # Insight keuangan
     ├── notification/     # Notifikasi
     ├── settings/         # Pengaturan aplikasi
     ├── statistics/       # Statistik & grafik
