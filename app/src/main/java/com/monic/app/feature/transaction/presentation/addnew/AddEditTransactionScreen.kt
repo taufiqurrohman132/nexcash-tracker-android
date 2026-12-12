@@ -84,6 +84,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
@@ -309,6 +310,7 @@ fun AddEditTransactionContent(
                 onAmountChange = {
                     onEvent(AddEditTransactionEvent.OnAmountChange(it))
                 },
+                modifier = Modifier.testTag("tx_input_amount"),
                 // tombol Next di keyboard: lompat ke field Nama
                 imeAction = ImeAction.Next,
                 onImeAction = { nameFocus.requestFocus() },
@@ -373,7 +375,8 @@ fun AddEditTransactionContent(
                     onValueChange = { onEvent(AddEditTransactionEvent.OnNameTransactionChange(it)) },
                     modifier = Modifier
                             .fillMaxWidth()
-                            .focusRequester(nameFocus),
+                            .focusRequester(nameFocus)
+                            .testTag("tx_input_name"),
                     shape = RoundedCornerShape(16.dp),
                     placeholder = { Text(stringResource(R.string.tx_name_placeholder)) },
                     singleLine = true,

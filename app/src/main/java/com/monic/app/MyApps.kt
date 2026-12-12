@@ -3,7 +3,6 @@ package com.monic.app
 import android.app.Application
 import android.app.LocaleManager
 import android.os.Build
-import android.os.LocaleList
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
@@ -83,9 +82,9 @@ class MyApps : Application(), Configuration.Provider {
         // Flow Room akan re-emit begitu baris baru masuk, jadi UI ikut tersinkron.
         applicationScope.launch {
             runCatching { ensureUpToDateBudgets() }
-                .onFailure { Log.e(TAG, "Gagal generate periode anggaran", it) }
+                    .onFailure { Log.e(TAG, "Gagal generate periode anggaran", it) }
             runCatching { processRecurringTransactions() }
-                .onFailure { Log.e(TAG, "Gagal memproses transaksi berulang", it) }
+                    .onFailure { Log.e(TAG, "Gagal memproses transaksi berulang", it) }
         }
 
         // Alert budget: reaktif terhadap transaksi, tanpa WorkManager — lihat kelasnya.
@@ -104,9 +103,10 @@ class MyApps : Application(), Configuration.Provider {
      * supaya keduanya tidak pernah bentrok; kalau berbeda, DataStore ikut disinkronkan.
      */
     private fun applyInitialLocale() {
-        val stored = runCatching { runBlocking { settingsRepository.settings.first() }.language.code }
-                .onFailure { Log.e(TAG, "Gagal membaca bahasa tersimpan", it) }
-                .getOrNull() ?: AppLanguage.ENGLISH.code
+        val stored =
+            runCatching { runBlocking { settingsRepository.settings.first() }.language.code }
+                    .onFailure { Log.e(TAG, "Gagal membaca bahasa tersimpan", it) }
+                    .getOrNull() ?: AppLanguage.ENGLISH.code
 
         val system = systemLanguageCode()
         val code = system ?: stored
@@ -142,8 +142,9 @@ class MyApps : Application(), Configuration.Provider {
     /** Bahasa per-aplikasi yang diatur di System Settings — null kalau belum pernah diatur. */
     private fun systemLanguageCode(): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-        val locales = runCatching { getSystemService(LocaleManager::class.java)?.applicationLocales }
-                .getOrNull() ?: return null
+        val locales =
+            runCatching { getSystemService(LocaleManager::class.java)?.applicationLocales }
+                    .getOrNull() ?: return null
         return if (locales.isEmpty) null else locales[0].language
     }
 
@@ -158,8 +159,14 @@ class MyApps : Application(), Configuration.Provider {
                 .setInitialDelay(millisUntilNext(DAILY_REMINDER_HOUR), TimeUnit.MILLISECONDS)
                 .build()
 
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            DailyReminderWorker.UNIQUE_NAME,
+        val workManager = WorkManager.getInstance(this)
+        // Nama berversi jam: ganti DAILY_REMINDER_HOUR → jadwal lama dibatalkan, jadwal baru dibuat.
+        workManager.cancelUniqueWork(DailyReminderWorker.UNIQUE_NAME)
+        for (h in 0..23) {
+            if (h != DAILY_REMINDER_HOUR) workManager.cancelUniqueWork("${DailyReminderWorker.UNIQUE_NAME}_h$h")
+        }
+        workManager.enqueueUniquePeriodicWork(
+            "${DailyReminderWorker.UNIQUE_NAME}_h$DAILY_REMINDER_HOUR",
             ExistingPeriodicWorkPolicy.KEEP,
             request,
         )

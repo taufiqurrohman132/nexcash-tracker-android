@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -304,7 +305,8 @@ fun FormFieldEdit(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 ),
                 modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .testTag("acct_input_name"),
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -365,7 +367,8 @@ fun FormFieldEdit(
                     disabledTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .testTag("acct_input_name"),
             )
         }
 
@@ -379,6 +382,7 @@ fun FormFieldEdit(
                     onSaldoAwalChange(newValue)
                 },
                 textStyle = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("acct_input_balance"),
                 prefix = {
                     Text(AppCurrencyHolder.value.prefix)
                 },

@@ -66,7 +66,8 @@ class GetBudgetAlertsUseCaseTest {
         transactionRepository = FakeTransactionRepository()
         getBudgetPeriodUseCase = GetBudgetPeriodUseCase()
         notificationPreferenceRepository = FakeNotificationPreferenceRepository()
-        settingsRepository = FakeSettingsRepository()
+        // Default aplikasi: notifikasi nonaktif, jadi diaktifkan eksplisit agar alert bisa dihitung.
+        settingsRepository = FakeSettingsRepository(initialNotificationMasterEnabled = true)
 
         useCase = GetBudgetAlertsUseCase(
             categoryRepository = categoryRepository,

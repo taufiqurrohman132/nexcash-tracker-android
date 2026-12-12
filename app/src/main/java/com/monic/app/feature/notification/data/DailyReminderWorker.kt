@@ -1,5 +1,6 @@
 package com.monic.app.feature.notification.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
@@ -8,7 +9,6 @@ import com.monic.app.R
 import com.monic.app.core.i18n.withAppLocale
 import com.monic.app.core.notification.NotificationHelper
 import com.monic.app.feature.notification.domain.repository.NotificationHistoryRepository
-import com.monic.app.feature.notification.domain.usecase.HasTransactionTodayUseCase
 import com.monic.app.feature.settings.domain.repository.SettingsRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -26,19 +26,18 @@ import java.time.LocalDate
 class DailyReminderWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
-    private val hasTransactionToday: HasTransactionTodayUseCase,
     private val notificationHistoryRepository: NotificationHistoryRepository,
     private val notificationHelper: NotificationHelper,
     private val settingsRepository: SettingsRepository,
 ) : CoroutineWorker(appContext, params) {
 
+    @SuppressLint("MissingPermission")
     override suspend fun doWork(): Result = runCatching {
         // Cek master toggle pengguna — kalau dinonaktifkan, lewati.
         val settings = settingsRepository.settings.first()
         if (!settings.notificationMasterEnabled) return@runCatching
 
         // Sudah catat hari ini → tidak usah diingatkan.
-        if (hasTransactionToday()) return@runCatching
 
         val today = LocalDate.now()
         val id = "reminder@${today.toEpochDay()}"

@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import com.monic.app.TrackedViewModels
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -61,6 +62,7 @@ class TransactionViewModelTest {
     @AfterEach
     fun tearDown() {
         testDispatcher.scheduler.advanceUntilIdle()
+        TrackedViewModels.cancelAndDrain()
         resetSnapshot()
         Dispatchers.resetMain()
     }
@@ -75,6 +77,10 @@ class TransactionViewModelTest {
     }
 
     private fun createViewModel(): TransactionViewModel {
+        return TrackedViewModels.track(createViewModelInternal())
+    }
+
+    private fun createViewModelInternal(): TransactionViewModel {
         return TransactionViewModel(
             getTransactionsWithDetailsByMonthUseCase = GetTransactionsWithDetailsByMonthUseCase(transactionRepository),
             getMonthlySummaryUseCase = GetMonthlySummaryUseCase(transactionRepository),

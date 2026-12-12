@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import com.monic.app.TrackedViewModels
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -41,6 +42,7 @@ class AccountAssetViewModelTest {
 
     @AfterEach
     fun tearDown() {
+        TrackedViewModels.cancelAndDrain()
         AccountAssetViewModel.lastSnapshot = null
         Dispatchers.resetMain()
     }
@@ -69,7 +71,7 @@ class AccountAssetViewModelTest {
                 ),
             )
 
-            val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+            val viewModel = TrackedViewModels.track(AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository))
             awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
 
             val state = viewModel.state.value
@@ -81,7 +83,7 @@ class AccountAssetViewModelTest {
 
     @Test
     fun `toggle visibilitas saldo - mengubah nilai isBalanceVisible`() = runTest(testDispatcher) {
-        val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+        val viewModel = TrackedViewModels.track(AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository))
         awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
 
         val initialVisibility = viewModel.state.value.isBalanceVisible
@@ -94,7 +96,7 @@ class AccountAssetViewModelTest {
 
     @Test
     fun `klik item akun - mengirim efek NavigateToAccountDetail`() = runTest(testDispatcher) {
-        val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+        val viewModel = TrackedViewModels.track(AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository))
         val effects = mutableListOf<AccountAssetEffect>()
         backgroundScope.launch { viewModel.effect.collect { effects += it } }
 
@@ -106,7 +108,7 @@ class AccountAssetViewModelTest {
 
     @Test
     fun `klik tambah akun - mengirim efek NavigateToAddAccount`() = runTest(testDispatcher) {
-        val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+        val viewModel = TrackedViewModels.track(AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository))
         val effects = mutableListOf<AccountAssetEffect>()
         backgroundScope.launch { viewModel.effect.collect { effects += it } }
 
@@ -122,7 +124,7 @@ class AccountAssetViewModelTest {
             accountRepository.failGetAll = true
             val effects = mutableListOf<AccountAssetEffect>()
 
-            val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+            val viewModel = TrackedViewModels.track(AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository))
             backgroundScope.launch { viewModel.effect.collect { effects += it } }
             awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
             runCurrent()
@@ -135,7 +137,7 @@ class AccountAssetViewModelTest {
     @Test
     fun `retry setelah gagal - mereset error dan memuat ulang data`() = runTest(testDispatcher) {
         accountRepository.failGetAll = true
-        val viewModel = AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository)
+        val viewModel = TrackedViewModels.track(AccountAssetViewModel(getMonthlySummaryUseCase, accountRepository))
         awaitSettled(state = { viewModel.state.value }, isLoading = { it.isLoading })
 
         // Sembuhkan repository dan lakukan retry

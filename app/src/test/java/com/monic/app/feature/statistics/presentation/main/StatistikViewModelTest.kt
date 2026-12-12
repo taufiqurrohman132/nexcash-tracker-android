@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import com.monic.app.TrackedViewModels
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -68,6 +69,7 @@ class StatistikViewModelTest {
 
     @AfterEach
     fun tearDown() {
+        TrackedViewModels.cancelAndDrain()
         Dispatchers.resetMain()
     }
 
@@ -77,7 +79,7 @@ class StatistikViewModelTest {
     fun `semua kartu terisi - bukan angka default`() = runTest(testDispatcher) {
         seedDasar()
 
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         val state = vm.state.value
@@ -97,7 +99,7 @@ class StatistikViewModelTest {
         categoryRepository.seed(category("c1", "Makanan"))
         transactionRepository.seed(tx("expense", 250_000, TypeCategory.EXPENSE, bulanIni, day = 15))
 
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         val state = vm.state.value
@@ -115,7 +117,7 @@ class StatistikViewModelTest {
         budgetRepository.seed(budget("b1", "c1", 100_000))
         transactionRepository.seed(tx("expense", 250_000, TypeCategory.EXPENSE, bulanIni, day = 15))
 
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         assertEquals(-150_000L, vm.state.value.sisaAnggaran)
@@ -129,7 +131,7 @@ class StatistikViewModelTest {
             budgetRepository.seed(budget("b1", "c1", 300_000))
             transactionRepository.seed(tx("expense", 250_000, TypeCategory.EXPENSE, bulanIni, day = 15))
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             // terpakai 83,3% → sisa 50rb < 20% dari 300rb
@@ -143,7 +145,7 @@ class StatistikViewModelTest {
         runTest(testDispatcher) {
             seedDasar()
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             vm.onEvent(StatistikEvent.OnDistribusiTipeChange(DistribusiTipe.PENDAPATAN))
@@ -168,7 +170,7 @@ class StatistikViewModelTest {
     fun `OnDistribusiTipeChange - tidak menyalakan isLoading global`() = runTest(testDispatcher) {
         seedDasar()
 
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         vm.onEvent(StatistikEvent.OnDistribusiTipeChange(DistribusiTipe.PENDAPATAN))
@@ -180,12 +182,12 @@ class StatistikViewModelTest {
         runTest(testDispatcher) {
             seedDasar()
 
-            val vm1 = createViewModel()
+            val vm1 = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm1.state.value }, isLoading = { it.isLoading })
 
             assertEquals(250_000L, StatistikViewModel.lastSnapshot?.totalPengeluaran)
 
-            val vm2 = createViewModel()
+            val vm2 = TrackedViewModels.track(createViewModel())
             assertFalse(vm2.state.value.isLoading)
             assertEquals(250_000L, vm2.state.value.totalPengeluaran)
         }
@@ -194,7 +196,7 @@ class StatistikViewModelTest {
     fun `bulan - picker membuka, memilih menutup dan reload data`() = runTest(testDispatcher) {
         seedDasar()
 
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         vm.onEvent(StatistikEvent.OnGantiBulanClick)
@@ -213,7 +215,7 @@ class StatistikViewModelTest {
 
     @Test
     fun `OnUbahAlokasiClick - mengirim effect navigasi`() = runTest(testDispatcher) {
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         val effects = collectEffects(vm)
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 

@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import com.monic.app.TrackedViewModels
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -73,7 +74,8 @@ class NotificationViewModelTest {
         budgetRepository = FakeBudgetRepository()
         transactionRepository = FakeTransactionRepository()
         notificationPreferenceRepository = FakeNotificationPreferenceRepository()
-        settingsRepository = FakeSettingsRepository()
+        // Default aplikasi: notifikasi nonaktif, jadi diaktifkan eksplisit agar alert tampil.
+        settingsRepository = FakeSettingsRepository(initialNotificationMasterEnabled = true)
 
         getBudgetAlertsUseCase = GetBudgetAlertsUseCase(
             categoryRepository = categoryRepository,
@@ -87,6 +89,7 @@ class NotificationViewModelTest {
 
     @AfterEach
     fun tearDown() {
+        TrackedViewModels.cancelAndDrain()
         Dispatchers.resetMain()
     }
 
@@ -108,7 +111,7 @@ class NotificationViewModelTest {
             // 85% pemakaian -> menghasilkan 1 alert (threshold 80)
             seedExpense(850_000L)
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             val state = vm.state.value
@@ -137,7 +140,7 @@ class NotificationViewModelTest {
             )
             seedExpense(850_000L)
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             val effects = collectEffects(vm)
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
@@ -169,7 +172,7 @@ class NotificationViewModelTest {
             // 100% -> menghasilkan 2 alert (threshold 100 dan threshold 80)
             seedExpense(1_000_000L)
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertEquals(2, vm.state.value.unreadCount)
@@ -184,7 +187,7 @@ class NotificationViewModelTest {
     @Test
     fun `BackClicked dan SettingsClicked - mengirim effect navigasi yang sesuai`() =
         runTest(testDispatcher) {
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             val effects = collectEffects(vm)
             advanceUntilIdle()
 
@@ -206,7 +209,7 @@ class NotificationViewModelTest {
         runTest(testDispatcher) {
             categoryRepository.throwOnLoad = RuntimeException("Database error")
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertFalse(vm.state.value.isLoading)

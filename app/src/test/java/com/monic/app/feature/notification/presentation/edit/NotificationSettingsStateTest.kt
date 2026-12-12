@@ -13,9 +13,10 @@ class NotificationSettingsStateTest {
     fun `default values NotificationSettingsState sesuai harapan`() {
         val state = NotificationSettingsState()
 
-        assertTrue(state.masterEnabled)
-        assertTrue(state.remindersActive)
-        assertTrue(state.permissionGranted)
+        // Default notifikasi nonaktif (commit 5825f2d): pengguna harus mengaktifkan sendiri.
+        assertFalse(state.masterEnabled)
+        assertFalse(state.remindersActive)
+        assertFalse(state.permissionGranted)
         assertTrue(state.budgets.isEmpty())
         assertTrue(state.isLoading)
         assertNull(state.error)

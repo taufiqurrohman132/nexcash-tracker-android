@@ -15,10 +15,10 @@ android {
 
     defaultConfig {
         applicationId = "com.monic.app"
-        minSdk = 28
+        minSdk = 24 // sementara, nanti di update ke 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

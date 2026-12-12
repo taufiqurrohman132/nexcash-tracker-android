@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import com.monic.app.TrackedViewModels
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -70,6 +71,7 @@ class DashboardViewModelTest {
     @AfterEach
     fun tearDown() {
         testDispatcher.scheduler.advanceUntilIdle()
+        TrackedViewModels.cancelAndDrain()
         Dispatchers.resetMain()
         DashboardViewModel.lastSnapshot = null
     }
@@ -90,7 +92,7 @@ class DashboardViewModelTest {
                 )
             }
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             // hasil mapping sampai lewat Dispatchers.Default → tunggu state mengendap
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
@@ -102,7 +104,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `transaksi terakhir - tanpa data daftar kosong tanpa crash`() = runTest(testDispatcher) {
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
         assertTrue(vm.state.value.transactions.isEmpty())
@@ -114,7 +116,7 @@ class DashboardViewModelTest {
         runTest(testDispatcher) {
             transactionRepository.shouldFailGetRecentTransactions = true
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertFalse(vm.state.value.isLoading)
@@ -135,7 +137,7 @@ class DashboardViewModelTest {
             DashboardViewModel.lastSnapshot = DashboardSnapshot(transactions = cachedItems)
             transactionRepository.shouldFailGetRecentTransactions = true
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertFalse(vm.state.value.isLoading)
@@ -153,7 +155,7 @@ class DashboardViewModelTest {
             )
             DashboardViewModel.lastSnapshot = DashboardSnapshot(transactions = cachedItems)
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
 
             // State langsung berisi transaksi dari snapshot sebelum repository mengembalikan emisi baru
             assertEquals(cachedItems, vm.state.value.transactions)
@@ -166,7 +168,7 @@ class DashboardViewModelTest {
                 withDetails(id = "tx-1", catId = "c1", hoursAgo = 1),
             )
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertEquals(1, DashboardViewModel.lastSnapshot?.transactions?.size)
@@ -177,7 +179,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `OnToggleBalanceVisibility - membalik visibilitas saldo`() = runTest(testDispatcher) {
-        val vm = createViewModel()
+        val vm = TrackedViewModels.track(createViewModel())
         advanceUntilIdle()
 
         val awal = vm.state.value.isBalanceVisible
@@ -192,7 +194,7 @@ class DashboardViewModelTest {
     @Test
     fun `semua event navigasi - mengirim effect yang sesuai, tidak TODO crash`() =
         runTest(testDispatcher) {
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             val effects = collectEffects(vm)
             advanceUntilIdle()
 
@@ -231,7 +233,7 @@ class DashboardViewModelTest {
                 AccountModel(id = "a2", name = "Dompet", currentBalance = 500_000L, accountType = TypeAccount.CASH, lastUpdateAt = 0L),
             )
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertEquals(2_000_000L, vm.state.value.totalBalance)
@@ -250,7 +252,7 @@ class DashboardViewModelTest {
                 ),
             )
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertEquals(7_000_000L, vm.state.value.income)
@@ -271,7 +273,7 @@ class DashboardViewModelTest {
                 ),
             )
 
-            val vm = createViewModel()
+            val vm = TrackedViewModels.track(createViewModel())
             awaitSettled(state = { vm.state.value }, isLoading = { it.isLoading })
 
             assertEquals(3_000_000L, vm.state.value.remainingBudget)
